@@ -4,7 +4,7 @@
 
 **Material Design 3 Pastel · Open Canvas · Zero-Overlap Android Head Unit Launcher**
 
-Native Kotlin launcher engineered for **Avante AC8257** (`1280×800`) automotive head units in a **Nissan March (K13)** (RHD & LHD), featuring realistic Abu Metalik rolling physics, adaptive MET Norway 1-hour weather, BitChord (`MediaSession`) synced lyrics, and direct HCN hardware amplifier control.
+Native Kotlin launcher engineered for **Avante AC8257** (`1280×800`) automotive head units in a **Nissan March (K13)** (RHD & LHD), featuring realistic Abu Metalik rolling physics, adaptive BMKG 1-hour weather (with MET Norway international fallback), BitChord (`MediaSession`) synced lyrics, and direct HCN hardware amplifier control.
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Android API](https://img.shields.io/badge/API-22%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/about/versions/lollipop)
@@ -15,6 +15,10 @@ Native Kotlin launcher engineered for **Avante AC8257** (`1280×800`) automotive
 [Demo & Screenshots](#-demo--ui-showcase) · [Features](#-design-pillars--features) · [AC8257 Quirks](#-ac8257-hardware-compatibility--quirks) · [Tech Stack](#-tech-stack--architecture) · [Build & Test](#-getting-started) · [Wi-Fi ADB Deploy](#-deploying-to-ac8257-via-wi-fi-adb)
 
 </div>
+
+> [!IMPORTANT]
+> **Hardware Compatibility Notice:** **CabinUI** is specifically designed, tuned, and tested for the **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek AC8257 · `1280×800` @ `160 dpi` · Android 9 HCN firmware) head unit.
+> **Other head unit brands, chipsets (e.g., TS10, FYT/UIS7862, Allwinner, NWD), screen resolutions, or firmware variants are not guaranteed to run smoothly** and may experience layout clipping or non-functional hardware volume control (`hcnhw/audio_amp_percentage` is specific to HCN firmware).
 
 ---
 
@@ -54,7 +58,7 @@ Designed specifically for the **1280×800** (`160 dpi` / `mdpi`) landscape canva
 
 - **Clean `0–160 km/h` Speedometer & Adaptive Weather**
   - Pure Canvas `60 FPS` `SpeedometerView` (`240°` sweep) free of `Alt` or `Trip` cockpit clutter, driven by native `LocationManager.GPS_PROVIDER` (no Google Play Services dependency) with a low-pass filter (`alpha = 0.45f`) and `< 2.5 km/h` stationary deadband.
-  - Adaptive weather powered by **MET Norway (`api.met.no`)** refreshed every 1 hour (`Cerah Berawan`, `Berawan Teduh`, `Hujan Ringan`), **Wet Road** badge during rain, `+1h / +3h / +5h` forecasts, GPS reverse geocoding, and offline Room persistence (`weather_cache`).
+  - Adaptive weather powered by **BMKG (`api.bmkg.go.id`)** primary in Indonesia (offline Kemendagri `adm4` Haversine lookup) with automatic **MET Norway (`api.met.no`)** international/error fallback, refreshed every 1 hour (`Cerah Berawan`, `Berawan`, `Hujan Ringan`), **Wet Road** badge during rain, `+3h / +6h / +9h` (BMKG) or `+1h / +3h / +5h` (MET Norway) forecasts, GPS reverse geocoding, and offline Room persistence (`weather_cache`).
 
 - **Realistic Nissan March (K13) Abu Metalik Showcase & 30fps Weather FX**
   - `MarchShowcaseView` pairs a high-resolution Nano Banana transparent **Nissan March (K13) Abu Metalik** studio body asset (`res/drawable-nodpi/img_nissan_march_k13.png`) with real-time Canvas physics: hollow tires revealing stationary cross-drilled brake rotors and calipers, clockwise `TE37` / `RPF1` / `WORK` spokes synchronized to `9.5×` speed road parallax (zero `stroke-dashoffset` artifacts), aerodynamic slipstream lines, dynamic headlight/taillight glow, and micro-suspension dynamics.
@@ -77,6 +81,8 @@ Designed specifically for the **1280×800** (`160 dpi` / `mdpi`) landscape canva
 ---
 
 ## AC8257 Hardware Compatibility & Quirks
+
+> **Compatibility Reminder:** CabinUI is engineered exclusively for the Avante AC8257 (`1280×800`, Android 9 HCN firmware); other head unit brands, chipsets, screen resolutions, or firmware variants are not guaranteed to run smoothly and may experience layout clipping or non-functional hardware volume control.
 
 Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek AC8257 Quad-core Cortex-A53 · PowerVR Rogue GE8300 · Android 9 Pie API 28 · `1280×800` @ `160 dpi`).
 
@@ -102,9 +108,9 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
 | **SDK & ABI Targets** | `minSdk = 22` · `targetSdk = 22` · `compileSdk = 34` · ABIs `armeabi-v7a`, `arm64-v8a` |
 | **UI & Architecture** | XML Views + ViewBinding · Material Components `1.12.0` · MVVM (`StateFlow`, Coroutines `1.8.1`) · `Plus Jakarta Sans` |
 | **Local Persistence** | Room `2.6.1` (`lyrics_cache`, `pinned_apps`, `weather_cache`) + `SharedPreferences` (`LauncherPrefs`) |
-| **Networking** | Retrofit `2.11.0` · OkHttp `4.12.0` · `kotlinx-serialization-json:1.6.3` (MET Norway `api.met.no` 1-hour weather & LRCLIB) |
+| **Networking** | Retrofit `2.11.0` · OkHttp `4.12.0` · `kotlinx-serialization-json:1.6.3` (**BMKG** `api.bmkg.go.id` primary in Indonesia + MET Norway `api.met.no` international fallback, 1-hour refresh & LRCLIB) |
 | **Media & Colors** | Coil `2.6.0` · AndroidX Palette `1.0.0` · `MediaSessionManager` + `NotificationListenerService` |
-| **Unit Testing** | JUnit `4.13.2` (**47 unit tests** across 8 JUnit 4 suites covering speed math, LRC parsing, Ganjil/Genap, greetings, weather mapping, localization, theme/vehicle models & HCN volume helper) |
+| **Unit Testing** | JUnit `4.13.2` (**52 unit tests** across 8 JUnit 4 suites covering speed math, LRC parsing, Ganjil/Genap, greetings, BMKG/MET Norway weather mapping, localization, theme/vehicle models & HCN volume helper) |
 
 ### Repository Structure
 
@@ -130,7 +136,7 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
         │   │   │   ├── lyrics/                     # LrcParser, LrclibApi, LyricsRepository (MediaSession + LRCLIB + 100ms ticker)
         │   │   │   ├── media/                      # MediaNotificationListener, BitChordMediaController
         │   │   │   ├── model/                      # App, Media, Speed, System, Vehicle & Weather models
-        │   │   │   └── weather/                    # MetNoWeatherApi (1-hour MET Norway), WeatherRepository
+        │   │   │   └── weather/                    # BmkgWeatherApi, BmkgRegionResolver, MetNoWeatherApi (fallback), WeatherRepository (1-hour refresh)
         │   │   ├── ui/
         │   │   │   ├── MainViewModel.kt            # Unified StateFlow UI coordinator
         │   │   │   ├── apps/                       # AllAppsOverlayController, AllAppsAdapter, GanjilGenapDialog, NavChooserDialog
@@ -141,7 +147,7 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
         │   │   │   └── theme/                      # PaletteThemeManager (4 M3 pastel palettes Light/Dark)
         │   │   └── util/                           # AudioVolumeHelper, BrightnessHelper, GanjilGenapHelper, GreetingHelper, SystemStatusHelper
         │   └── res/                                # XML layouts, vector drawables, drawable-nodpi/img_nissan_march_k13.png, Plus Jakarta Sans font, day/night tokens, values & values-en strings
-        └── test/java/com/avante/launcher/          # 47 unit tests across 8 JUnit 4 suites
+        └── test/java/com/avante/launcher/          # 52 unit tests across 8 JUnit 4 suites
 ```
 
 ---

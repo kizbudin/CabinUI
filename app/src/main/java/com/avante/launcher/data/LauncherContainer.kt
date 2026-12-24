@@ -8,6 +8,7 @@ import com.avante.launcher.data.location.GpsSpeedRepository
 import com.avante.launcher.data.lyrics.LrclibApi
 import com.avante.launcher.data.lyrics.LyricsRepository
 import com.avante.launcher.data.media.BitChordMediaController
+import com.avante.launcher.data.weather.BmkgWeatherApi
 import com.avante.launcher.data.weather.MetNoWeatherApi
 import com.avante.launcher.data.weather.WeatherRepository
 import com.avante.launcher.util.AudioVolumeHelper
@@ -34,7 +35,8 @@ class LauncherContainer private constructor(context: Context) {
         .build()
 
     val lrclibApi: LrclibApi = LrclibApi.create(okHttpClient)
-    val weatherApi: MetNoWeatherApi = MetNoWeatherApi.create(okHttpClient)
+    val bmkgWeatherApi: BmkgWeatherApi = BmkgWeatherApi.create(okHttpClient)
+    val metNoWeatherApi: MetNoWeatherApi = MetNoWeatherApi.create(okHttpClient)
 
     val mediaController: BitChordMediaController = BitChordMediaController(appContext)
     val lyricsRepository: LyricsRepository = LyricsRepository(
@@ -56,7 +58,8 @@ class LauncherContainer private constructor(context: Context) {
 
     val weatherRepository: WeatherRepository = WeatherRepository(
         context = appContext,
-        weatherApi = weatherApi,
+        bmkgWeatherApi = bmkgWeatherApi,
+        metNoWeatherApi = metNoWeatherApi,
         weatherCacheDao = database.weatherCacheDao(),
         speedState = gpsSpeedRepository.speedState,
         prefs = prefs,
