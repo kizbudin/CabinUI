@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="top"
+    android:minHeight="@dimen/touch_min_size"
+    android:orientation="horizontal"
+    android:paddingTop="9dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="9dp">
+
+    <View
+        android:id="@+id/viewLyricDot"
+        android:layout_width="@dimen/lyric_fs_dot_size"
+        android:layout_height="@dimen/lyric_fs_dot_size"
+        android:layout_marginTop="15dp"
+        android:layout_marginEnd="13dp"
+        android:background="@drawable/bg_lyric_dot"
+        android:visibility="invisible"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvLyricText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFamily="@font/plus_jakarta_sans"
+        android:includeFontPadding="false"
+        android:lineSpacingMultiplier="1.15"
+        android:textColor="@color/md_on_surface"
+        android:textSize="@dimen/lyrics_fs_line_size"
+        tools:text="Setir bergerak pelan menyusuri jalanan" />
+
+</LinearLayout>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 3 Pastel Tokens — LIGHT MODE (Default: Sage Mint, zero #FFFFFF/#000000) -->
+    <color name="md_surface">#F4F5F0</color>
+    <color name="md_surface_elevated">#FAFAF6</color>
+    <color name="md_surface_container_high">#E8ECE4</color>
+    <color name="md_outline_variant">#1C1D2420</color>
+
+    <color name="md_primary">#4B8B7B</color>
+    <color name="md_on_primary">#F4F5F0</color>
+    <color name="md_primary_container">#D8EFE8</color>
+    <color name="md_on_primary_container">#143D32</color>
+
+    <color name="md_secondary">#6B74B8</color>
+    <color name="md_on_secondary">#F4F5F0</color>
+    <color name="md_secondary_container">#E6E9FA</color>
+    <color name="md_on_secondary_container">#202759</color>
+
+    <color name="md_tertiary">#D48257</color>
+    <color name="md_on_tertiary">#F4F5F0</color>
+    <color name="md_tertiary_container">#FCE5D8</color>
+    <color name="md_on_tertiary_container">#4E2714</color>
+
+    <color name="md_error">#C95B5B</color>
+    <color name="md_on_error">#F4F5F0</color>
+    <color name="md_error_container">#F9DFDF</color>
+    <color name="md_on_error_container">#5F1E1E</color>
+
+    <color name="md_on_surface">#1D2420</color>
+    <color name="md_on_surface_variant">#58635D</color>
+    <color name="md_on_surface_dim">#7A857F</color>
+
+    <!-- Subtle Hairlines, Tracks & Scrims -->
+    <color name="hairline">#1C1D2420</color>
+    <color name="track_subtle">#141D2420</color>
+    <color name="scrim_backdrop">#6B0A0E0C</color>
+    <color name="volume_grip">#CCF6F9F7</color>
+    <color name="surface_transparent">#00F4F5F0</color>
+
+    <!-- Ambient Weather & Music Washes -->
+    <color name="amb_weather_sunny">#E0FCE5D8</color>
+    <color name="amb_weather_cloudy">#DBDAE6E1</color>
+    <color name="amb_weather_rain">#E6D2E0FA</color>
+    <color name="amb_music_default">#C2D8EFE8</color>
+
+    <!-- Rear Camera / AVM Overlay Tokens (Always Dark-Tinted) -->
+    <color name="camera_surface">#0E1211</color>
+    <color name="camera_on_surface">#ECEFE9</color>
+    <color name="camera_control_bg">#222826</color>
+    <color name="camera_control_stroke">#1FECEFE9</color>
+    <color name="camera_guide_near">#F09999</color>
+    <color name="camera_guide_mid">#F4BFA2</color>
+    <color name="camera_guide_far">#A3D9C9</color>
+    <color name="camera_reverse_badge_bg">#4A2323</color>
+    <color name="camera_reverse_badge_fg">#FCE2E2</color>
+
+    <!-- Two-Tone Weather Icon Palette -->
+    <color name="weather_sun_core">#F2B37E</color>
+    <color name="weather_sun_rays">#EFA985</color>
+    <color name="weather_cloud_front">#F3F5F0</color>
+    <color name="weather_cloud_back">#9CB2AA</color>
+    <color name="weather_cloud_rain">#89A8E2</color>
+    <color name="weather_rain_drop">#5B7EC5</color>
+
+    <!-- Nissan March (K13) Abu Metalik, Road & Caliper Tokens -->
+    <color name="caliper_red">#D64545</color>
+    <color name="caliper_silver">#AAB3BB</color>
+    <color name="caliper_mint">#7EB5A6</color>
+    <color name="march_body_top">#A8B2BC</color>
+    <color name="march_body_mid">#75808A</color>
+    <color name="march_body_low">#4B545E</color>
+    <color name="march_body_shadow">#252B31</color>
+    <color name="car_glass_1">#3F4E57</color>
+    <color name="car_glass_2">#1A2329</color>
+    <color name="road_base">#141E2622</color>
+    <color name="road_dash">#571E2622</color>
+    <color name="road_curb">#291E2622</color>
+    <color name="floor_shadow">#2B161C19</color>
+    <color name="tire_shadow">#6B0E1210</color>
+
+    <!-- Palette Swatch Dots -->
+    <color name="palette_swatch_sage">#4B8B7B</color>
+    <color name="palette_swatch_terracotta">#B56E52</color>
+    <color name="palette_swatch_sky">#5A8DB8</color>
+    <color name="palette_swatch_rose">#B47285</color>
+
+    <!-- ===================================================================== -->
+    <!-- 4 M3 PASTEL PALETTES — LIGHT MODE TOKENS FOR PaletteThemeManager      -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Sage Mint (Light) -->
+    <color name="palette_sage_surface">#F4F5F0</color>
+    <color name="palette_sage_surface_elevated">#FAFAF6</color>
+    <color name="palette_sage_surface_container_high">#E8ECE4</color>
+    <color name="palette_sage_on_surface">#1D2420</color>
+    <color name="palette_sage_on_surface_variant">#58635D</color>
+    <color name="palette_sage_on_surface_dim">#7A857F</color>
+    <color name="palette_sage_outline">#1C1D2420</color>
+    <color name="palette_sage_primary">#4B8B7B</color>
+    <color name="palette_sage_on_primary">#F4F5F0</color>
+    <color name="palette_sage_primary_container">#D8EFE8</color>
+    <color name="palette_sage_on_primary_container">#143D32</color>
+    <color name="palette_sage_secondary">#6B74B8</color>
+    <color name="palette_sage_on_secondary">#F4F5F0</color>
+    <color name="palette_sage_secondary_container">#E6E9FA</color>
+    <color name="palette_sage_on_secondary_container">#202759</color>
+    <color name="palette_sage_tertiary">#D48257</color>
+    <color name="palette_sage_on_tertiary">#F4F5F0</color>
+    <color name="palette_sage_tertiary_container">#FCE5D8</color>
+    <color name="palette_sage_on_tertiary_container">#4E2714</color>
+    <color name="palette_sage_error">#C95B5B</color>
+    <color name="palette_sage_on_error">#F4F5F0</color>
+    <color name="palette_sage_error_container">#F9DFDF</color>
+    <color name="palette_sage_on_error_container">#5F1E1E</color>
+    <color name="palette_sage_amb_sunny">#E0FCE5D8</color>
+    <color name="palette_sage_amb_cloudy">#DBDAE6E1</color>
+    <color name="palette_sage_amb_rain">#E6D2E0FA</color>
+    <color name="palette_sage_car_glass_1">#3F4E57</color>
+    <color name="palette_sage_car_glass_2">#1A2329</color>
+    <color name="palette_sage_road_base">#141E2622</color>
+    <color name="palette_sage_road_dash">#571E2622</color>
+    <color name="palette_sage_road_curb">#291E2622</color>
+    <color name="palette_sage_floor_shadow">#2B161C19</color>
+    <color name="palette_sage_tire_shadow">#6B0E1210</color>
+
+    <!-- 2. Earth Terracotta (Light) -->
+    <color name="palette_terracotta_surface">#F7F3EE</color>
+    <color name="palette_terracotta_surface_elevated">#FCF9F5</color>
+    <color name="palette_terracotta_surface_container_high">#ECE3D8</color>
+    <color name="palette_terracotta_on_surface">#2B211C</color>
+    <color name="palette_terracotta_on_surface_variant">#6A584E</color>
+    <color name="palette_terracotta_on_surface_dim">#8E7B70</color>
+    <color name="palette_terracotta_outline">#1C2B211C</color>
+    <color name="palette_terracotta_primary">#B56E52</color>
+    <color name="palette_terracotta_on_primary">#F7F3EE</color>
+    <color name="palette_terracotta_primary_container">#F5DDD2</color>
+    <color name="palette_terracotta_on_primary_container">#4A2416</color>
+    <color name="palette_terracotta_secondary">#7E8E6E</color>
+    <color name="palette_terracotta_on_secondary">#F7F3EE</color>
+    <color name="palette_terracotta_secondary_container">#E3EAD9</color>
+    <color name="palette_terracotta_on_secondary_container">#2A351E</color>
+    <color name="palette_terracotta_tertiary">#C9985A</color>
+    <color name="palette_terracotta_on_tertiary">#F7F3EE</color>
+    <color name="palette_terracotta_tertiary_container">#F8E9D0</color>
+    <color name="palette_terracotta_on_tertiary_container">#4B3314</color>
+    <color name="palette_terracotta_error">#C2534D</color>
+    <color name="palette_terracotta_on_error">#F7F3EE</color>
+    <color name="palette_terracotta_error_container">#F7DCD9</color>
+    <color name="palette_terracotta_on_error_container">#5C1D1A</color>
+    <color name="palette_terracotta_amb_sunny">#DBF8E0C8</color>
+    <color name="palette_terracotta_amb_cloudy">#DBE4E0D6</color>
+    <color name="palette_terracotta_amb_rain">#DBD4DAE2</color>
+    <color name="palette_terracotta_car_glass_1">#4A4643</color>
+    <color name="palette_terracotta_car_glass_2">#1E1A18</color>
+    <color name="palette_terracotta_road_base">#142B211C</color>
+    <color name="palette_terracotta_road_dash">#572B211C</color>
+    <color name="palette_terracotta_road_curb">#292B211C</color>
+    <color name="palette_terracotta_floor_shadow">#2E2B211C</color>
+    <color name="palette_terracotta_tire_shadow">#6B1A120E</color>
+
+    <!-- 3. Sky Breeze (Light) -->
+    <color name="palette_sky_surface">#F2F5F8</color>
+    <color name="palette_sky_surface_elevated">#F8FBFD</color>
+    <color name="palette_sky_surface_container_high">#E2EAF0</color>
+    <color name="palette_sky_on_surface">#1A232B</color>
+    <color name="palette_sky_on_surface_variant">#52626F</color>
+    <color name="palette_sky_on_surface_dim">#758694</color>
+    <color name="palette_sky_outline">#1C1A232B</color>
+    <color name="palette_sky_primary">#5A8DB8</color>
+    <color name="palette_sky_on_primary">#F2F5F8</color>
+    <color name="palette_sky_primary_container">#D8E9F7</color>
+    <color name="palette_sky_on_primary_container">#153752</color>
+    <color name="palette_sky_secondary">#7C82C4</color>
+    <color name="palette_sky_on_secondary">#F2F5F8</color>
+    <color name="palette_sky_secondary_container">#E5E6F9</color>
+    <color name="palette_sky_on_secondary_container">#24265B</color>
+    <color name="palette_sky_tertiary">#C99A73</color>
+    <color name="palette_sky_on_tertiary">#F2F5F8</color>
+    <color name="palette_sky_tertiary_container">#F7E8D9</color>
+    <color name="palette_sky_on_tertiary_container">#4C2F18</color>
+    <color name="palette_sky_error">#C75A63</color>
+    <color name="palette_sky_on_error">#F2F5F8</color>
+    <color name="palette_sky_error_container">#F8DFE1</color>
+    <color name="palette_sky_on_error_container">#5E1D23</color>
+    <color name="palette_sky_amb_sunny">#E6DCEEFC</color>
+    <color name="palette_sky_amb_cloudy">#E0DCE6EE</color>
+    <color name="palette_sky_amb_rain">#E6CEDCF8</color>
+    <color name="palette_sky_car_glass_1">#3B4C5A</color>
+    <color name="palette_sky_car_glass_2">#16212B</color>
+    <color name="palette_sky_road_base">#141A232B</color>
+    <color name="palette_sky_road_dash">#571A232B</color>
+    <color name="palette_sky_road_curb">#291A232B</color>
+    <color name="palette_sky_floor_shadow">#2E14202C</color>
+    <color name="palette_sky_tire_shadow">#6B0C1218</color>
+
+    <!-- 4. Rose Quartz (Light) -->
+    <color name="palette_rose_surface">#F8F3F4</color>
+    <color name="palette_rose_surface_elevated">#FCF8F9</color>
+    <color name="palette_rose_surface_container_high">#EDE2E5</color>
+    <color name="palette_rose_on_surface">#291F23</color>
+    <color name="palette_rose_on_surface_variant">#68565D</color>
+    <color name="palette_rose_on_surface_dim">#8D7880</color>
+    <color name="palette_rose_outline">#1C291F23</color>
+    <color name="palette_rose_primary">#B47285</color>
+    <color name="palette_rose_on_primary">#F8F3F4</color>
+    <color name="palette_rose_primary_container">#F4DDE4</color>
+    <color name="palette_rose_on_primary_container">#4B2130</color>
+    <color name="palette_rose_secondary">#8A7BB0</color>
+    <color name="palette_rose_on_secondary">#F8F3F4</color>
+    <color name="palette_rose_secondary_container">#EAE4F6</color>
+    <color name="palette_rose_on_secondary_container">#2F244B</color>
+    <color name="palette_rose_tertiary">#C99672</color>
+    <color name="palette_rose_on_tertiary">#F8F3F4</color>
+    <color name="palette_rose_tertiary_container">#F8E8DC</color>
+    <color name="palette_rose_on_tertiary_container">#4E2F1A</color>
+    <color name="palette_rose_error">#C5565B</color>
+    <color name="palette_rose_on_error">#F8F3F4</color>
+    <color name="palette_rose_error_container">#F8DFE0</color>
+    <color name="palette_rose_on_error_container">#5E1E21</color>
+    <color name="palette_rose_amb_sunny">#E0FAE8E0</color>
+    <color name="palette_rose_amb_cloudy">#E0E8E0E6</color>
+    <color name="palette_rose_amb_rain">#E0DCDAF0</color>
+    <color name="palette_rose_car_glass_1">#4A3E44</color>
+    <color name="palette_rose_car_glass_2">#1D1619</color>
+    <color name="palette_rose_road_base">#14291F23</color>
+    <color name="palette_rose_road_dash">#57291F23</color>
+    <color name="palette_rose_road_curb">#29291F23</color>
+    <color name="palette_rose_floor_shadow">#2E291F23</color>
+    <color name="palette_rose_tire_shadow">#6B161012</color>
+</resources>

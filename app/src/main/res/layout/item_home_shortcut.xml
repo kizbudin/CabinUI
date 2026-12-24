@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/shortcut_item_width"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/shortcut_gap"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:minHeight="@dimen/touch_min_size"
+    android:orientation="vertical"
+    android:paddingVertical="2dp">
+
+    <FrameLayout
+        android:id="@+id/shortcutTile"
+        android:layout_width="@dimen/shortcut_tile_size"
+        android:layout_height="@dimen/shortcut_tile_size"
+        android:background="@drawable/bg_shortcut_tile">
+
+        <ImageView
+            android:id="@+id/ivShortcutIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvShortcutLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/md_on_surface_variant"
+        android:textSize="10.5sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

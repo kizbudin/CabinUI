@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Sun Core -->
+    <path
+        android:fillColor="@color/weather_sun_core"
+        android:pathData="M15.5,24 A12.5,12.5 0 1,0 40.5,24 A12.5,12.5 0 1,0 15.5,24 Z" />
+    <!-- Sun Rays -->
+    <path
+        android:pathData="M28,5V9M28,39V43M9,24H13M43,24H47M15,11L18,14M38,34L41,37M41,11L38,14M18,34L15,37"
+        android:strokeColor="@color/weather_sun_rays"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <!-- Foreground Cloud Puff -->
+    <path
+        android:fillAlpha="0.92"
+        android:fillColor="@color/weather_cloud_front"
+        android:pathData="M20.5,31 A9.5,9.5 0 1,0 39.5,31 A9.5,9.5 0 1,0 20.5,31 Z" />
+    <!-- Foreground Cloud Base -->
+    <path
+        android:fillAlpha="0.92"
+        android:fillColor="@color/weather_cloud_front"
+        android:pathData="M29,31 H43 A9,9 0 0,1 52,40 A9,9 0 0,1 43,49 H29 A9,9 0 0,1 20,40 A9,9 0 0,1 29,31 Z" />
+</vector>

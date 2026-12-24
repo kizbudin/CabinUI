@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Rain Cloud Puff -->
+    <path
+        android:fillColor="@color/weather_cloud_rain"
+        android:pathData="M17.5,17 A10.5,10.5 0 1,0 38.5,17 A10.5,10.5 0 1,0 17.5,17 Z" />
+    <!-- Rain Cloud Base -->
+    <path
+        android:fillColor="@color/weather_cloud_rain"
+        android:pathData="M23.5,16 H40.5 A9.5,9.5 0 0,1 50,25.5 A9.5,9.5 0 0,1 40.5,35 H23.5 A9.5,9.5 0 0,1 14,25.5 A9.5,9.5 0 0,1 23.5,16 Z" />
+    <!-- Rain Drops -->
+    <path
+        android:pathData="M22,43L19,51M33,43L30,51M44,43L41,51"
+        android:strokeColor="@color/weather_rain_drop"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>

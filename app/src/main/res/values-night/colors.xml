@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 3 Pastel Tokens — DARK MODE (Default: Sage Mint, zero #FFFFFF/#000000) -->
+    <color name="md_surface">#131715</color>
+    <color name="md_surface_elevated">#1A201E</color>
+    <color name="md_surface_container_high">#202724</color>
+    <color name="md_outline_variant">#1AECEFE9</color>
+
+    <color name="md_primary">#A3D9C9</color>
+    <color name="md_on_primary">#143D32</color>
+    <color name="md_primary_container">#204239</color>
+    <color name="md_on_primary_container">#DCF5ED</color>
+
+    <color name="md_secondary">#B8C1EC</color>
+    <color name="md_on_secondary">#202759</color>
+    <color name="md_secondary_container">#2A304E</color>
+    <color name="md_on_secondary_container">#E8ECFF</color>
+
+    <color name="md_tertiary">#F4BFA2</color>
+    <color name="md_on_tertiary">#4E2714</color>
+    <color name="md_tertiary_container">#4A2E20</color>
+    <color name="md_on_tertiary_container">#FDE7DB</color>
+
+    <color name="md_error">#F09999</color>
+    <color name="md_on_error">#5F1E1E</color>
+    <color name="md_error_container">#4A2323</color>
+    <color name="md_on_error_container">#FCE2E2</color>
+
+    <color name="md_on_surface">#ECEFE9</color>
+    <color name="md_on_surface_variant">#A4B0AA</color>
+    <color name="md_on_surface_dim">#6E7A74</color>
+
+    <!-- Subtle Hairlines, Tracks & Scrims -->
+    <color name="hairline">#1AECEFE9</color>
+    <color name="track_subtle">#1AECEFE9</color>
+    <color name="scrim_backdrop">#6B0A0E0C</color>
+    <color name="volume_grip">#CCF6F9F7</color>
+    <color name="surface_transparent">#00131715</color>
+
+    <!-- Ambient Weather & Music Washes -->
+    <color name="amb_weather_sunny">#8F4A2E20</color>
+    <color name="amb_weather_cloudy">#A8222E2B</color>
+    <color name="amb_weather_rain">#B81E304E</color>
+    <color name="amb_music_default">#AD204239</color>
+
+    <!-- Two-Tone Weather Icon Palette -->
+    <color name="weather_cloud_front">#E8F0ED</color>
+
+    <!-- Nissan March (K13) Glass & Road Tokens -->
+    <color name="car_glass_1">#28363F</color>
+    <color name="car_glass_2">#0D1317</color>
+    <color name="road_base">#0FECEFE9</color>
+    <color name="road_dash">#57ECEFE9</color>
+    <color name="road_curb">#26ECEFE9</color>
+    <color name="floor_shadow">#8F0A0E0C</color>
+    <color name="tire_shadow">#CC0A0E0C</color>
+
+    <!-- ===================================================================== -->
+    <!-- 4 M3 PASTEL PALETTES — DARK MODE TOKENS FOR PaletteThemeManager       -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Sage Mint (Dark) -->
+    <color name="palette_sage_surface">#131715</color>
+    <color name="palette_sage_surface_elevated">#1A201E</color>
+    <color name="palette_sage_surface_container_high">#202724</color>
+    <color name="palette_sage_on_surface">#ECEFE9</color>
+    <color name="palette_sage_on_surface_variant">#A4B0AA</color>
+    <color name="palette_sage_on_surface_dim">#6E7A74</color>
+    <color name="palette_sage_outline">#1AECEFE9</color>
+    <color name="palette_sage_primary">#A3D9C9</color>
+    <color name="palette_sage_on_primary">#143D32</color>
+    <color name="palette_sage_primary_container">#204239</color>
+    <color name="palette_sage_on_primary_container">#DCF5ED</color>
+    <color name="palette_sage_secondary">#B8C1EC</color>
+    <color name="palette_sage_on_secondary">#202759</color>
+    <color name="palette_sage_secondary_container">#2A304E</color>
+    <color name="palette_sage_on_secondary_container">#E8ECFF</color>
+    <color name="palette_sage_tertiary">#F4BFA2</color>
+    <color name="palette_sage_on_tertiary">#4E2714</color>
+    <color name="palette_sage_tertiary_container">#4A2E20</color>
+    <color name="palette_sage_on_tertiary_container">#FDE7DB</color>
+    <color name="palette_sage_error">#F09999</color>
+    <color name="palette_sage_on_error">#5F1E1E</color>
+    <color name="palette_sage_error_container">#4A2323</color>
+    <color name="palette_sage_on_error_container">#FCE2E2</color>
+    <color name="palette_sage_amb_sunny">#8F4A2E20</color>
+    <color name="palette_sage_amb_cloudy">#A8222E2B</color>
+    <color name="palette_sage_amb_rain">#B81E304E</color>
+    <color name="palette_sage_car_glass_1">#28363F</color>
+    <color name="palette_sage_car_glass_2">#0D1317</color>
+    <color name="palette_sage_road_base">#0FECEFE9</color>
+    <color name="palette_sage_road_dash">#57ECEFE9</color>
+    <color name="palette_sage_road_curb">#26ECEFE9</color>
+    <color name="palette_sage_floor_shadow">#8F0A0E0C</color>
+    <color name="palette_sage_tire_shadow">#CC0A0E0C</color>
+
+    <!-- 2. Earth Terracotta (Dark) -->
+    <color name="palette_terracotta_surface">#171412</color>
+    <color name="palette_terracotta_surface_elevated">#201A17</color>
+    <color name="palette_terracotta_surface_container_high">#27201C</color>
+    <color name="palette_terracotta_on_surface">#F2EAE3</color>
+    <color name="palette_terracotta_on_surface_variant">#B7A69B</color>
+    <color name="palette_terracotta_on_surface_dim">#7F6F65</color>
+    <color name="palette_terracotta_outline">#1AF2EAE3</color>
+    <color name="palette_terracotta_primary">#E8A589</color>
+    <color name="palette_terracotta_on_primary">#4A2416</color>
+    <color name="palette_terracotta_primary_container">#4C2C20</color>
+    <color name="palette_terracotta_on_primary_container">#FBE4DA</color>
+    <color name="palette_terracotta_secondary">#B9C8A6</color>
+    <color name="palette_terracotta_on_secondary">#2A351E</color>
+    <color name="palette_terracotta_secondary_container">#303926</color>
+    <color name="palette_terracotta_on_secondary_container">#E6EEDF</color>
+    <color name="palette_terracotta_tertiary">#EAC48E</color>
+    <color name="palette_terracotta_on_tertiary">#4B3314</color>
+    <color name="palette_terracotta_tertiary_container">#49361D</color>
+    <color name="palette_terracotta_on_tertiary_container">#FBEDD5</color>
+    <color name="palette_terracotta_error">#F09993</color>
+    <color name="palette_terracotta_on_error">#5C1D1A</color>
+    <color name="palette_terracotta_error_container">#4A2422</color>
+    <color name="palette_terracotta_on_error_container">#FCE2E0</color>
+    <color name="palette_terracotta_amb_sunny">#9E4E2E1E</color>
+    <color name="palette_terracotta_amb_cloudy">#A82C2622</color>
+    <color name="palette_terracotta_amb_rain">#B8222A36</color>
+    <color name="palette_terracotta_car_glass_1">#342E2B</color>
+    <color name="palette_terracotta_car_glass_2">#110E0D</color>
+    <color name="palette_terracotta_road_base">#0FF2EAE3</color>
+    <color name="palette_terracotta_road_dash">#57F2EAE3</color>
+    <color name="palette_terracotta_road_curb">#26F2EAE3</color>
+    <color name="palette_terracotta_floor_shadow">#940D0A09</color>
+    <color name="palette_terracotta_tire_shadow">#CC0D0A09</color>
+
+    <!-- 3. Sky Breeze (Dark) -->
+    <color name="palette_sky_surface">#12161C</color>
+    <color name="palette_sky_surface_elevated">#181F27</color>
+    <color name="palette_sky_surface_container_high">#1E2630</color>
+    <color name="palette_sky_on_surface">#EAF0F5</color>
+    <color name="palette_sky_on_surface_variant">#9EB0BF</color>
+    <color name="palette_sky_on_surface_dim">#687A88</color>
+    <color name="palette_sky_outline">#1AEAF0F5</color>
+    <color name="palette_sky_primary">#9AC6EB</color>
+    <color name="palette_sky_on_primary">#153752</color>
+    <color name="palette_sky_primary_container">#1E3B52</color>
+    <color name="palette_sky_on_primary_container">#DCEEFB</color>
+    <color name="palette_sky_secondary">#B9BCF0</color>
+    <color name="palette_sky_on_secondary">#24265B</color>
+    <color name="palette_sky_secondary_container">#2D2E55</color>
+    <color name="palette_sky_on_secondary_container">#E8E9FC</color>
+    <color name="palette_sky_tertiary">#EAC4A2</color>
+    <color name="palette_sky_on_tertiary">#4C2F18</color>
+    <color name="palette_sky_tertiary_container">#493420</color>
+    <color name="palette_sky_on_tertiary_container">#FBEBD9</color>
+    <color name="palette_sky_error">#EE99A0</color>
+    <color name="palette_sky_on_error">#5E1D23</color>
+    <color name="palette_sky_error_container">#492327</color>
+    <color name="palette_sky_on_error_container">#FCE2E4</color>
+    <color name="palette_sky_amb_sunny">#A31C344A</color>
+    <color name="palette_sky_amb_cloudy">#AD1E2832</color>
+    <color name="palette_sky_amb_rain">#BF1A2C4E</color>
+    <color name="palette_sky_car_glass_1">#263644</color>
+    <color name="palette_sky_car_glass_2">#0C1217</color>
+    <color name="palette_sky_road_base">#0FEAF0F5</color>
+    <color name="palette_sky_road_dash">#57EAF0F5</color>
+    <color name="palette_sky_road_curb">#26EAF0F5</color>
+    <color name="palette_sky_floor_shadow">#8F0A0E12</color>
+    <color name="palette_sky_tire_shadow">#CC0A0E12</color>
+
+    <!-- 4. Rose Quartz (Dark) -->
+    <color name="palette_rose_surface">#181416</color>
+    <color name="palette_rose_surface_elevated">#20191C</color>
+    <color name="palette_rose_surface_container_high">#282024</color>
+    <color name="palette_rose_on_surface">#F1E9EC</color>
+    <color name="palette_rose_on_surface_variant">#B5A2AA</color>
+    <color name="palette_rose_on_surface_dim">#7C6B72</color>
+    <color name="palette_rose_outline">#1AF1E9EC</color>
+    <color name="palette_rose_primary">#E4A8BA</color>
+    <color name="palette_rose_on_primary">#4B2130</color>
+    <color name="palette_rose_primary_container">#4B2935</color>
+    <color name="palette_rose_on_primary_container">#FBE4EB</color>
+    <color name="palette_rose_secondary">#C4B8E4</color>
+    <color name="palette_rose_on_secondary">#2F244B</color>
+    <color name="palette_rose_secondary_container">#332B4A</color>
+    <color name="palette_rose_on_secondary_container">#ECE6FA</color>
+    <color name="palette_rose_tertiary">#EBC1A1</color>
+    <color name="palette_rose_on_tertiary">#4E2F1A</color>
+    <color name="palette_rose_tertiary_container">#4A3322</color>
+    <color name="palette_rose_on_tertiary_container">#FCEAD9</color>
+    <color name="palette_rose_error">#EF999D</color>
+    <color name="palette_rose_on_error">#5E1E21</color>
+    <color name="palette_rose_error_container">#4A2326</color>
+    <color name="palette_rose_on_error_container">#FCE2E3</color>
+    <color name="palette_rose_amb_sunny">#9E4A2A30</color>
+    <color name="palette_rose_amb_cloudy">#A82A2228</color>
+    <color name="palette_rose_amb_rain">#B8282642</color>
+    <color name="palette_rose_car_glass_1">#34292E</color>
+    <color name="palette_rose_car_glass_2">#120D0F</color>
+    <color name="palette_rose_road_base">#0FF1E9EC</color>
+    <color name="palette_rose_road_dash">#57F1E9EC</color>
+    <color name="palette_rose_road_curb">#26F1E9EC</color>
+    <color name="palette_rose_floor_shadow">#94100A0C</color>
+    <color name="palette_rose_tire_shadow">#CC100A0C</color>
+</resources>

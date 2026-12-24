@@ -1,0 +1,1416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootCanvas"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_surface"
+    tools:context=".MainActivity">
+
+    <!-- Lightweight Radial Ambient Washes (No RenderEffect / Blur) -->
+    <View
+        android:id="@+id/weatherWashView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_ambient_weather_sunny" />
+
+    <View
+        android:id="@+id/musicWashView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_ambient_music_default" />
+
+    <!-- Strict Zero-Overlap 3-Row Vertical Grid:
+         Row 1 (48dp): Top Status Bar
+         Row 2 (weight 1 / 668dp): Workspace + Bounded Overlays
+         Row 3 (84dp): Dedicated Bottom Dock Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- =============================================================== -->
+        <!-- ROW 1: TOP STATUS BAR (48dp)                                    -->
+        <!-- =============================================================== -->
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/topbar_height"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/topbar_padding_horizontal">
+
+                <!-- Left: GPS Status Pill + BT Audio Pill -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/pillGpsStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_pill_container_high"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:id="@+id/ivGpsDot"
+                            android:layout_width="6dp"
+                            android:layout_height="6dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_gps_dot" />
+
+                        <TextView
+                            android:id="@+id/tvGpsStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/status_gps_connected"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            tools:text="Parung Panjang • GPS Terhubung" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/pillBtStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill_container_high"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:id="@+id/ivBtIcon"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_bluetooth" />
+
+                        <TextView
+                            android:id="@+id/tvBtStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/status_bt_audio"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Right: Optional Permission Pill + Weather Compact Pill + Theme Pill + Settings Button -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnPermissionPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_pill_error_container"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="10dp"
+                        android:text="@string/lyrics_permission_cta"
+                        android:textColor="@color/md_on_error_container"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/btnTopWeather"
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_pill_container_high"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <TextView
+                            android:id="@+id/tvTopWeather"
+                            style="@style/TextAppearance.Avante.Tabular"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            tools:text="29°C • Cerah" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnThemeToggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill_container_high"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_toggle_theme"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:id="@+id/ivThemeIcon"
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_theme_sun" />
+
+                        <TextView
+                            android:id="@+id/tvThemeLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/theme_auto_light"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnSettings"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="4dp"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_settings"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivSettingsBtnCircle"
+                            android:layout_width="@dimen/topbar_settings_btn_size"
+                            android:layout_height="@dimen/topbar_settings_btn_size"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_circle_elevated_outline"
+                            android:contentDescription="@null"
+                            android:padding="7dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_settings_gear" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:id="@+id/topBarHairline"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/hairline_thickness"
+                android:background="@color/hairline" />
+        </LinearLayout>
+
+        <!-- =============================================================== -->
+        <!-- ROW 2: WORKSPACE + OVERLAYS (0dp weight 1 / 668dp at 800dp)     -->
+        <!-- Overlays are strictly bounded here and NEVER overlap Row 1/3    -->
+        <!-- =============================================================== -->
+        <FrameLayout
+            android:id="@+id/workspaceContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- HOME 3-COLUMN WORKSPACE (RHD: Cockpit | Media | Volume; LHD flips Volume left) -->
+            <LinearLayout
+                android:id="@+id/homeStage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/workspace_padding_start"
+                android:paddingTop="@dimen/workspace_padding_top"
+                android:paddingEnd="@dimen/workspace_padding_end"
+                android:paddingBottom="@dimen/workspace_padding_bottom">
+
+                <!-- COCKPIT COLUMN (548dp):
+                     1. Hero Clock + Date + Ganjil/Genap
+                     2. Greeting Block (directly below Clock/Date)
+                     3. Speedometer (0-160, no Alt/Trip) + Adaptive Weather
+                     4. Nissan March (K13) Studio Showcase -->
+                <LinearLayout
+                    android:id="@+id/colCockpit"
+                    android:layout_width="@dimen/cockpit_width"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingEnd="@dimen/cockpit_padding_end">
+
+                    <!-- 1. Hero Clock, Date & Ganjil/Genap -->
+                    <LinearLayout
+                        android:id="@+id/clockDateRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="bottom"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvHeroClock"
+                                style="@style/TextAppearance.Avante.HeroClock"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="58sp"
+                                tools:text="14:03" />
+
+                            <TextView
+                                android:id="@+id/tvClockWib"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginBottom="4dp"
+                                android:letterSpacing="0.04"
+                                android:text="@string/clock_timezone_wib"
+                                android:textColor="@color/md_on_surface_dim"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCockpitDate"
+                                style="@style/TextAppearance.Avante.Tabular"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:maxLines="1"
+                                android:textColor="@color/md_on_surface"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="Kamis, 24 Des 2026" />
+
+                            <LinearLayout
+                                android:id="@+id/btnGagePill"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_pill_error_container"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:minHeight="28dp"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="11dp"
+                                android:paddingVertical="4dp">
+
+                                <ImageView
+                                    android:id="@+id/ivGageIcon"
+                                    android:layout_width="12dp"
+                                    android:layout_height="12dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_ganjil_genap" />
+
+                                <TextView
+                                    android:id="@+id/tvGagePill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:maxLines="1"
+                                    android:textColor="@color/md_on_error_container"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold"
+                                    tools:text="Tgl Genap • Plat Ganjil" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 2. Greeting Block (Directly below Clock & Date) -->
+                    <LinearLayout
+                        android:id="@+id/greetingBlock"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/greeting_block_height"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_greeting_card"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <FrameLayout
+                            android:id="@+id/greetIconWrap"
+                            android:layout_width="@dimen/greeting_icon_size"
+                            android:layout_height="@dimen/greeting_icon_size"
+                            android:background="@drawable/bg_pill_primary_container">
+
+                            <ImageView
+                                android:id="@+id/ivGreetIcon"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_theme_sun" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvGreetTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/md_on_surface"
+                                android:textSize="13.5sp"
+                                android:textStyle="bold"
+                                tools:text="Selamat siang, Kizzie" />
+
+                            <TextView
+                                android:id="@+id/tvGreetSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="11sp"
+                                tools:text="Waktunya meluncur santai siang ini." />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/cockpitHairline1"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hairline_thickness"
+                        android:layout_marginVertical="6dp"
+                        android:background="@drawable/divider_hairline_horizontal" />
+
+                    <!-- 3. Speedometer (0-160 km/h, NO Alt/Trip) + Adaptive Weather -->
+                    <LinearLayout
+                        android:id="@+id/speedWeatherRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:id="@+id/speedBox"
+                            android:layout_width="196dp"
+                            android:layout_height="182dp">
+
+                            <com.avante.launcher.ui.home.SpeedometerView
+                                android:id="@+id/speedometerView"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="center" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingTop="12dp">
+
+                                <TextView
+                                    android:id="@+id/tvSpeedValue"
+                                    style="@style/TextAppearance.Avante.SpeedValue"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0"
+                                    android:textSize="58sp"
+                                    tools:text="42" />
+
+                                <TextView
+                                    android:id="@+id/tvSpeedUnit"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/speed_unit_kmh"
+                                    android:textColor="@color/md_on_surface_variant"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <LinearLayout
+                                    android:id="@+id/gpsChip"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:background="@drawable/bg_pill_container_high"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingHorizontal="9dp"
+                                    android:paddingVertical="2dp">
+
+                                    <ImageView
+                                        android:id="@+id/ivSpeedGpsDot"
+                                        android:layout_width="6dp"
+                                        android:layout_height="6dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_gps_dot" />
+
+                                    <TextView
+                                        android:id="@+id/tvSpeedGpsText"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="4dp"
+                                        android:text="@string/gps_chip_idle"
+                                        android:textColor="@color/md_on_surface_variant"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <View
+                            android:id="@+id/speedWeatherDivider"
+                            android:layout_width="@dimen/hairline_thickness"
+                            android:layout_height="140dp"
+                            android:layout_marginHorizontal="12dp"
+                            android:background="@drawable/divider_hairline_vertical" />
+
+                        <!-- Adaptive Weather (Tap to refresh) -->
+                        <LinearLayout
+                            android:id="@+id/weatherBlock"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="4dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:id="@+id/ivWeatherIcon"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_weather_sunny" />
+
+                                <TextView
+                                    android:id="@+id/tvWeatherTemp"
+                                    style="@style/TextAppearance.Avante.WeatherTemp"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:textSize="42sp"
+                                    tools:text="29°" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tvWeatherCondition"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/weather_sunny"
+                                    android:textColor="@color/md_on_surface"
+                                    android:textSize="13.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvWetRoadBadge"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:background="@drawable/bg_pill_secondary_container"
+                                    android:paddingHorizontal="7dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="@string/weather_wet_road_badge"
+                                    android:textColor="@color/md_on_secondary_container"
+                                    android:textSize="9.5sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvWeatherDetail"
+                                style="@style/TextAppearance.Avante.Tabular"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="11sp"
+                                tools:text="Parung Panjang · 62% · Hujan 15%" />
+
+                            <View
+                                android:id="@+id/weatherSlotsDivider"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/hairline_thickness"
+                                android:layout_marginVertical="7dp"
+                                android:background="@color/hairline" />
+
+                            <!-- 3-Column Forecast Slots (+1j, +3j, +5j) -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/ivForecastIcon1"
+                                        android:layout_width="15dp"
+                                        android:layout_height="15dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_weather_sunny" />
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="5dp"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tvForecastLabel1"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/weather_slot_1h"
+                                            android:textColor="@color/md_on_surface_dim"
+                                            android:textSize="10sp" />
+
+                                        <TextView
+                                            android:id="@+id/tvForecastValue1"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:textColor="@color/md_on_surface"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            tools:text="29°" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/ivForecastIcon2"
+                                        android:layout_width="15dp"
+                                        android:layout_height="15dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_weather_cloudy" />
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="5dp"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tvForecastLabel2"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/weather_slot_3h"
+                                            android:textColor="@color/md_on_surface_dim"
+                                            android:textSize="10sp" />
+
+                                        <TextView
+                                            android:id="@+id/tvForecastValue2"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:textColor="@color/md_on_surface"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            tools:text="27°" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/ivForecastIcon3"
+                                        android:layout_width="15dp"
+                                        android:layout_height="15dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_weather_cloudy" />
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="5dp"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tvForecastLabel3"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/weather_slot_5h"
+                                            android:textColor="@color/md_on_surface_dim"
+                                            android:textSize="10sp" />
+
+                                        <TextView
+                                            android:id="@+id/tvForecastValue3"
+                                            style="@style/TextAppearance.Avante.Tabular"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:textColor="@color/md_on_surface"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold"
+                                            tools:text="26°" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/cockpitHairline2"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hairline_thickness"
+                        android:layout_marginVertical="6dp"
+                        android:background="@drawable/divider_hairline_horizontal" />
+
+                    <!-- 4. Nissan March (K13) Abu Metalik Studio Showcase -->
+                    <LinearLayout
+                        android:id="@+id/carZone"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="bottom"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvCarShowcaseTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/car_showcase_title"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnCarWheel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/car_pill_height"
+                                android:background="@drawable/bg_pill_elevated_outline"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="8dp"
+                                android:text="@string/wheel_te37_silver"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnCarPlate"
+                                style="@style/TextAppearance.Avante.Tabular"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/car_pill_height"
+                                android:layout_marginStart="5dp"
+                                android:background="@drawable/bg_pill_elevated_outline"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="8dp"
+                                android:text="@string/plate_default"
+                                android:textColor="@color/md_on_surface"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:id="@+id/btnCarLights"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/car_pill_height"
+                                android:layout_marginStart="5dp"
+                                android:background="@drawable/bg_pill_elevated_outline"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+
+                                <ImageView
+                                    android:id="@+id/ivCarLightsIcon"
+                                    android:layout_width="11dp"
+                                    android:layout_height="11dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_car_lights" />
+
+                                <TextView
+                                    android:id="@+id/tvCarLights"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:text="@string/lights_auto_malam"
+                                    android:textColor="@color/md_on_surface_variant"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <com.avante.launcher.ui.home.MarchShowcaseView
+                            android:id="@+id/marchShowcaseView"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Vertical Hairline separating Cockpit & Media columns -->
+                <View
+                    android:id="@+id/cockpitRightHairline"
+                    android:layout_width="@dimen/hairline_thickness"
+                    android:layout_height="match_parent"
+                    android:layout_marginVertical="12dp"
+                    android:background="@drawable/divider_hairline_vertical" />
+
+                <!-- MEDIA & LYRICS COLUMN (1fr): BitChord + Inline Lyrics + Open Shortcuts -->
+                <LinearLayout
+                    android:id="@+id/colMedia"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/workspace_column_gap">
+
+                    <!-- BitChord Now Playing Header -->
+                    <LinearLayout
+                        android:id="@+id/npHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivAlbumArt"
+                            android:layout_width="@dimen/album_art_size"
+                            android:layout_height="@dimen/album_art_size"
+                            android:background="@drawable/bg_album_art_placeholder"
+                            android:clickable="true"
+                            android:contentDescription="@null"
+                            android:focusable="true"
+                            android:padding="16dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_music_note" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:id="@+id/btnLyricsSourcePill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="24dp"
+                                    android:background="@drawable/bg_pill_secondary_container"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingHorizontal="9dp">
+
+                                    <View
+                                        android:id="@+id/viewNpSourceDot"
+                                        android:layout_width="6dp"
+                                        android:layout_height="6dp"
+                                        android:background="@drawable/bg_lyric_dot" />
+
+                                    <TextView
+                                        android:id="@+id/tvLyricsSourceBadge"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="5dp"
+                                        android:text="@string/bitchord_badge_mediasession"
+                                        android:textColor="@color/md_on_secondary_container"
+                                        android:textSize="10.5sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="0dp"
+                                    android:layout_height="1dp"
+                                    android:layout_weight="1" />
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageButton
+                                        android:id="@+id/btnMediaPrev"
+                                        android:layout_width="@dimen/btn_control_size"
+                                        android:layout_height="@dimen/btn_control_size"
+                                        android:background="?attr/selectableItemBackgroundBorderless"
+                                        android:contentDescription="@string/cd_prev_track"
+                                        android:padding="7dp"
+                                        android:scaleType="fitCenter"
+                                        android:src="@drawable/ic_media_prev" />
+
+                                    <ImageButton
+                                        android:id="@+id/btnMediaPlayPause"
+                                        android:layout_width="@dimen/btn_play_size"
+                                        android:layout_height="@dimen/btn_play_size"
+                                        android:layout_marginHorizontal="4dp"
+                                        android:background="@drawable/bg_pill_secondary_container"
+                                        android:contentDescription="@string/cd_play_pause"
+                                        android:padding="9dp"
+                                        android:scaleType="fitCenter"
+                                        android:src="@drawable/ic_media_play" />
+
+                                    <ImageButton
+                                        android:id="@+id/btnMediaNext"
+                                        android:layout_width="@dimen/btn_control_size"
+                                        android:layout_height="@dimen/btn_control_size"
+                                        android:background="?attr/selectableItemBackgroundBorderless"
+                                        android:contentDescription="@string/cd_next_track"
+                                        android:padding="7dp"
+                                        android:scaleType="fitCenter"
+                                        android:src="@drawable/ic_media_next" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvTrackTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/bitchord_idle_title"
+                                android:textColor="@color/md_on_surface"
+                                android:textSize="20sp"
+                                android:textStyle="bold"
+                                tools:text="Lampu Kota" />
+
+                            <TextView
+                                android:id="@+id/tvTrackArtist"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/bitchord_idle_artist"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="12.5sp"
+                                tools:text="Senja Lintas · Perjalanan Tenang" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <SeekBar
+                                    android:id="@+id/sbMediaProgress"
+                                    android:layout_width="0dp"
+                                    android:layout_height="20dp"
+                                    android:layout_weight="1"
+                                    android:max="1000"
+                                    android:maxHeight="@dimen/scrubber_rail_height"
+                                    android:minHeight="@dimen/scrubber_rail_height"
+                                    android:paddingStart="0dp"
+                                    android:paddingEnd="0dp"
+                                    android:progress="0"
+                                    android:progressBackgroundTint="@color/track_subtle"
+                                    android:progressTint="@color/md_secondary"
+                                    android:splitTrack="false"
+                                    android:thumbTint="@color/md_secondary" />
+
+                                <TextView
+                                    android:id="@+id/tvMediaElapsed"
+                                    style="@style/TextAppearance.Avante.Tabular"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:text="0:00"
+                                    android:textColor="@color/md_on_surface_dim"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvMediaTimeSep"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text=" / "
+                                    android:textColor="@color/md_on_surface_dim"
+                                    android:textSize="10.5sp" />
+
+                                <TextView
+                                    android:id="@+id/tvMediaDuration"
+                                    style="@style/TextAppearance.Avante.Tabular"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0:00"
+                                    android:textColor="@color/md_on_surface_dim"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/mediaHairline1"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hairline_thickness"
+                        android:layout_marginVertical="8dp"
+                        android:background="@drawable/divider_hairline_horizontal" />
+
+                    <!-- Inline Live Synced Lyrics Section -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvInlineLyricsHead"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:letterSpacing="0.08"
+                                android:text="@string/lyrics_head_ms"
+                                android:textAllCaps="true"
+                                android:textColor="@color/md_on_surface_dim"
+                                android:textSize="10.5sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:id="@+id/btnMediaExpand"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_pill_elevated_outline"
+                                android:clickable="true"
+                                android:contentDescription="@string/cd_expand_lyrics"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="10dp">
+
+                                <ImageView
+                                    android:id="@+id/ivMediaExpandIcon"
+                                    android:layout_width="12dp"
+                                    android:layout_height="12dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_media_expand" />
+
+                                <TextView
+                                    android:id="@+id/tvMediaExpandLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="@string/lyrics_fullscreen_btn"
+                                    android:textColor="@color/md_on_surface"
+                                    android:textSize="10.5sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1">
+
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/rvInlineLyrics"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:clipToPadding="false"
+                                android:fadingEdgeLength="42dp"
+                                android:overScrollMode="never"
+                                android:paddingTop="48dp"
+                                android:paddingBottom="64dp"
+                                android:requiresFadingEdge="vertical" />
+
+                            <TextView
+                                android:id="@+id/tvInlineLyricsEmpty"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center_vertical"
+                                android:text="@string/lyrics_empty_hint"
+                                android:textColor="@color/md_on_surface_variant"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/mediaHairline2"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hairline_thickness"
+                        android:layout_marginVertical="6dp"
+                        android:background="@drawable/divider_hairline_horizontal" />
+
+                    <!-- Open Canvas Pintasan Aplikasi Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvShortcutsTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:letterSpacing="0.08"
+                                android:text="@string/shortcuts_section_title"
+                                android:textAllCaps="true"
+                                android:textColor="@color/md_on_surface_dim"
+                                android:textSize="10.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnManageShortcuts"
+                                android:layout_width="wrap_content"
+                                android:layout_height="26dp"
+                                android:background="@drawable/bg_pill_elevated_outline"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="10dp"
+                                android:text="@string/shortcut_add_label"
+                                android:textColor="@color/md_on_surface"
+                                android:textSize="10.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvHomeShortcuts"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clipToPadding="false"
+                            android:overScrollMode="never" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- VOLUME RAIL COLUMN (60dp) — Flips between RHD (right) & LHD (left) -->
+                <LinearLayout
+                    android:id="@+id/colVolume"
+                    android:layout_width="@dimen/volume_rail_width"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/workspace_column_gap"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/tvVolumePercent"
+                        style="@style/TextAppearance.Avante.Tabular"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="90%"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <com.avante.launcher.ui.home.VolumeRailView
+                        android:id="@+id/volumeRailView"
+                        android:layout_width="@dimen/volume_track_width"
+                        android:layout_height="0dp"
+                        android:layout_marginVertical="10dp"
+                        android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/btnVolumeMute"
+                        android:layout_width="@dimen/mute_button_size"
+                        android:layout_height="@dimen/mute_button_size"
+                        android:background="@drawable/bg_pill_container_high"
+                        android:contentDescription="@string/cd_volume_mute"
+                        android:padding="12dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_volume_up" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- STRICTLY BOUNDED OVERLAYS INSIDE ROW 2 -->
+            <include layout="@layout/overlay_fullscreen_lyrics" />
+
+            <include layout="@layout/overlay_all_apps" />
+
+            <include layout="@layout/overlay_settings" />
+        </FrameLayout>
+
+        <!-- =============================================================== -->
+        <!-- ROW 3: DEDICATED BOTTOM DOCK ROW (84dp)                         -->
+        <!-- =============================================================== -->
+        <LinearLayout
+            android:id="@+id/rowDock"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dock_row_height"
+            android:background="@color/md_surface"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/dockTopHairline"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/hairline_thickness"
+                android:background="@color/hairline" />
+
+            <FrameLayout
+                android:id="@+id/dockWrap"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/floatingDock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/dock_pill_height"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_dock_container"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/dock_pill_padding_horizontal">
+
+                    <!-- 1. Beranda -->
+                    <LinearLayout
+                        android:id="@+id/dockItemHome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/dock_item_height"
+                        android:background="@drawable/bg_pill_primary_container"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
+
+                        <ImageView
+                            android:id="@+id/dockIconHome"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_dock_home"
+                            app:tint="@color/md_on_primary_container" />
+
+                        <TextView
+                            android:id="@+id/dockLabelHome"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dock_home"
+                            android:textColor="@color/md_on_primary_container"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 2. Peta -->
+                    <LinearLayout
+                        android:id="@+id/dockItemMaps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/dock_item_height"
+                        android:layout_marginStart="@dimen/dock_item_gap"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:longClickable="true"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
+
+                        <ImageView
+                            android:id="@+id/dockIconMaps"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_dock_maps"
+                            app:tint="@color/md_on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/dockLabelMaps"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dock_maps"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 3. Lirik -->
+                    <LinearLayout
+                        android:id="@+id/dockItemLyrics"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/dock_item_height"
+                        android:layout_marginStart="@dimen/dock_item_gap"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
+
+                        <ImageView
+                            android:id="@+id/dockIconLyrics"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_dock_lyrics"
+                            app:tint="@color/md_on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/dockLabelLyrics"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dock_lyrics"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 4. Kamera -->
+                    <LinearLayout
+                        android:id="@+id/dockItemCamera"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/dock_item_height"
+                        android:layout_marginStart="@dimen/dock_item_gap"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
+
+                        <ImageView
+                            android:id="@+id/dockIconCamera"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_dock_camera"
+                            app:tint="@color/md_on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/dockLabelCamera"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dock_camera"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 5. Apps -->
+                    <LinearLayout
+                        android:id="@+id/dockItemApps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/dock_item_height"
+                        android:layout_marginStart="@dimen/dock_item_gap"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
+
+                        <ImageView
+                            android:id="@+id/dockIconApps"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_dock_apps"
+                            app:tint="@color/md_on_surface_variant" />
+
+                        <TextView
+                            android:id="@+id/dockLabelApps"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/dock_apps"
+                            android:textColor="@color/md_on_surface_variant"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

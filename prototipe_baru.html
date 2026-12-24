@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avante AC8257 Head Unit Launcher • M3 Pastel Open Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       STUDIO SHELL & RESPONSIVE BEZEL
+       ========================================================================= */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #0C0F0E;
+      color: #EAEFE9;
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .studio-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 20px;
+    }
+
+    .studio-bar {
+      width: 100%;
+      max-width: 1480px;
+      background: #151A18;
+      border: 1px solid rgba(234, 239, 233, 0.10);
+      border-radius: 18px;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+    }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #A3D9C9;
+      flex-shrink: 0;
+    }
+    .sb-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8E9A94;
+    }
+
+    .sb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .t-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(234, 239, 233, 0.06);
+    }
+    .t-btn {
+      border: none;
+      background: transparent;
+      color: #9AA6A0;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
+    }
+    .t-btn:hover { color: #EAEFE9; }
+    .t-btn.active { background: #A3D9C9; color: #122E27; }
+    .t-btn:active { transform: scale(0.95); }
+
+    .speed-ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(234, 239, 233, 0.06);
+    }
+    .speed-slider {
+      width: 82px;
+      accent-color: #A3D9C9;
+      cursor: pointer;
+      height: 4px;
+    }
+    .speed-readout {
+      font-size: 11px;
+      font-weight: 800;
+      color: #EAEFE9;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    .stage-single {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .stage-compare {
+      width: 100%;
+      max-width: 1520px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1060px) {
+      .stage-compare { grid-template-columns: 1fr; }
+    }
+
+    .compare-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .compare-cap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #8E9A94;
+    }
+
+    .hu-bezel {
+      width: 100%;
+      max-width: 1304px;
+      padding: 12px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #272D2B 0%, #121615 100%);
+      border: 1px solid #39403D;
+      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.48);
+    }
+    .hu-bezel.mini {
+      max-width: 100%;
+      padding: 8px;
+      border-radius: 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
+    }
+
+    .hu-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #131715;
+    }
+    .hu-bezel.mini .hu-viewport { border-radius: 13px; }
+
+    /* =========================================================================
+       STRICT ZERO-OVERLAP 3-ROW CSS GRID — EXACT 1280 × 800 HEAD UNIT SCREEN
+       Row 1: 48px  (Top Status Bar)
+       Row 2: 668px (Main Workspace: 548px | 1fr | 60px, flips cleanly for LHD)
+       Row 3: 84px  (Dedicated Bottom Floating Pill Dock Row)
+       Total = 800px
+       ========================================================================= */
+    .hu-screen {
+      width: 1280px;
+      height: 800px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      display: grid;
+      grid-template-rows: 48px 668px 84px;
+      overflow: hidden;
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      user-select: none;
+      transition: background-color 220ms var(--ease), color 180ms var(--ease);
+    }
+
+    /* =========================================================================
+       4 MATERIAL DESIGN 3 PASTEL PALETTES (LIGHT & DARK, NO #FFF / #000)
+       ========================================================================= */
+    /* 1. Sage Mint (Default) */
+    .hu-screen[data-palette="sage"][data-theme="light"] {
+      --surface: #F4F5F0;
+      --surface-high: #E8ECE4;
+      --elevated: #FAFAF6;
+      --on-surface: #1D2420;
+      --on-surface-var: #58635D;
+      --on-surface-dim: #7A857F;
+      --outline: rgba(29, 36, 32, 0.11);
+      --primary: #4B8B7B;
+      --primary-container: #D8EFE8;
+      --on-primary-container: #143D32;
+      --secondary: #6B74B8;
+      --secondary-container: #E6E9FA;
+      --on-secondary-container: #202759;
+      --tertiary: #D48257;
+      --tertiary-container: #FCE5D8;
+      --on-tertiary-container: #4E2714;
+      --danger: #C95B5B;
+      --danger-container: #F9DFDF;
+      --on-danger-container: #5F1E1E;
+      --amb-sunny: rgba(252, 229, 216, 0.88);
+      --amb-cloudy: rgba(218, 230, 225, 0.86);
+      --amb-rain: rgba(210, 224, 250, 0.90);
+      --car-glass-1: #3F4E57;
+      --car-glass-2: #1A2329;
+      --road-base: rgba(30, 38, 34, 0.08);
+      --road-dash: rgba(30, 38, 34, 0.34);
+      --road-curb: rgba(30, 38, 34, 0.16);
+      --floor-shadow: rgba(22, 28, 25, 0.17);
+      --tire-shadow: rgba(14, 18, 16, 0.42);
+    }
+    .hu-screen[data-palette="sage"][data-theme="dark"] {
+      --surface: #131715;
+      --surface-high: #202724;
+      --elevated: #1A201E;
+      --on-surface: #ECEFE9;
+      --on-surface-var: #A4B0AA;
+      --on-surface-dim: #6E7A74;
+      --outline: rgba(236, 239, 233, 0.10);
+      --primary: #A3D9C9;
+      --primary-container: #204239;
+      --on-primary-container: #DCF5ED;
+      --secondary: #B8C1EC;
+      --secondary-container: #2A304E;
+      --on-secondary-container: #E8ECFF;
+      --tertiary: #F4BFA2;
+      --tertiary-container: #4A2E20;
+      --on-tertiary-container: #FDE7DB;
+      --danger: #F09999;
+      --danger-container: #4A2323;
+      --on-danger-container: #FCE2E2;
+      --amb-sunny: rgba(74, 46, 32, 0.56);
+      --amb-cloudy: rgba(34, 46, 43, 0.66);
+      --amb-rain: rgba(30, 48, 78, 0.72);
+      --car-glass-1: #28363F;
+      --car-glass-2: #0D1317;
+      --road-base: rgba(236, 239, 233, 0.06);
+      --road-dash: rgba(236, 239, 233, 0.34);
+      --road-curb: rgba(236, 239, 233, 0.15);
+      --floor-shadow: rgba(0, 0, 0, 0.56);
+      --tire-shadow: rgba(0, 0, 0, 0.80);
+    }
+
+    /* 2. Earth Terracotta */
+    .hu-screen[data-palette="terracotta"][data-theme="light"] {
+      --surface: #F7F3EE;
+      --surface-high: #ECE3D8;
+      --elevated: #FCF9F5;
+      --on-surface: #2B211C;
+      --on-surface-var: #6A584E;
+      --on-surface-dim: #8E7B70;
+      --outline: rgba(43, 33, 28, 0.11);
+      --primary: #B56E52;
+      --primary-container: #F5DDD2;
+      --on-primary-container: #4A2416;
+      --secondary: #7E8E6E;
+      --secondary-container: #E3EAD9;
+      --on-secondary-container: #2A351E;
+      --tertiary: #C9985A;
+      --tertiary-container: #F8E9D0;
+      --on-tertiary-container: #4B3314;
+      --danger: #C2534D;
+      --danger-container: #F7DCD9;
+      --on-danger-container: #5C1D1A;
+      --amb-sunny: rgba(248, 224, 200, 0.86);
+      --amb-cloudy: rgba(228, 224, 214, 0.86);
+      --amb-rain: rgba(212, 218, 226, 0.86);
+      --car-glass-1: #4A4643;
+      --car-glass-2: #1E1A18;
+      --road-base: rgba(43, 33, 28, 0.08);
+      --road-dash: rgba(43, 33, 28, 0.34);
+      --road-curb: rgba(43, 33, 28, 0.16);
+      --floor-shadow: rgba(43, 33, 28, 0.18);
+      --tire-shadow: rgba(26, 18, 14, 0.42);
+    }
+    .hu-screen[data-palette="terracotta"][data-theme="dark"] {
+      --surface: #171412;
+      --surface-high: #27201C;
+      --elevated: #201A17;
+      --on-surface: #F2EAE3;
+      --on-surface-var: #B7A69B;
+      --on-surface-dim: #7F6F65;
+      --outline: rgba(242, 234, 227, 0.10);
+      --primary: #E8A589;
+      --primary-container: #4C2C20;
+      --on-primary-container: #FBE4DA;
+      --secondary: #B9C8A6;
+      --secondary-container: #303926;
+      --on-secondary-container: #E6EEDF;
+      --tertiary: #EAC48E;
+      --tertiary-container: #49361D;
+      --on-tertiary-container: #FBEDD5;
+      --danger: #F09993;
+      --danger-container: #4A2422;
+      --on-danger-container: #FCE2E0;
+      --amb-sunny: rgba(78, 46, 30, 0.62);
+      --amb-cloudy: rgba(44, 38, 34, 0.66);
+      --amb-rain: rgba(34, 42, 54, 0.72);
+      --car-glass-1: #342E2B;
+      --car-glass-2: #110E0D;
+      --road-base: rgba(242, 234, 227, 0.06);
+      --road-dash: rgba(242, 234, 227, 0.34);
+      --road-curb: rgba(242, 234, 227, 0.15);
+      --floor-shadow: rgba(0, 0, 0, 0.58);
+      --tire-shadow: rgba(0, 0, 0, 0.80);
+    }
+
+    /* 3. Sky Breeze */
+    .hu-screen[data-palette="sky"][data-theme="light"] {
+      --surface: #F2F5F8;
+      --surface-high: #E2EAF0;
+      --elevated: #F8FBFD;
+      --on-surface: #1A232B;
+      --on-surface-var: #52626F;
+      --on-surface-dim: #758694;
+      --outline: rgba(26, 35, 43, 0.11);
+      --primary: #5A8DB8;
+      --primary-container: #D8E9F7;
+      --on-primary-container: #153752;
+      --secondary: #7C82C4;
+      --secondary-container: #E5E6F9;
+      --on-secondary-container: #24265B;
+      --tertiary: #C99A73;
+      --tertiary-container: #F7E8D9;
+      --on-tertiary-container: #4C2F18;
+      --danger: #C75A63;
+      --danger-container: #F8DFE1;
+      --on-danger-container: #5E1D23;
+      --amb-sunny: rgba(220, 238, 252, 0.90);
+      --amb-cloudy: rgba(220, 230, 238, 0.88);
+      --amb-rain: rgba(206, 220, 248, 0.90);
+      --car-glass-1: #3B4C5A;
+      --car-glass-2: #16212B;
+      --road-base: rgba(26, 35, 43, 0.08);
+      --road-dash: rgba(26, 35, 43, 0.34);
+      --road-curb: rgba(26, 35, 43, 0.16);
+      --floor-shadow: rgba(20, 32, 44, 0.18);
+      --tire-shadow: rgba(12, 18, 24, 0.42);
+    }
+    .hu-screen[data-palette="sky"][data-theme="dark"] {
+      --surface: #12161C;
+      --surface-high: #1E2630;
+      --elevated: #181F27;
+      --on-surface: #EAF0F5;
+      --on-surface-var: #9EB0BF;
+      --on-surface-dim: #687A88;
+      --outline: rgba(234, 240, 245, 0.10);
+      --primary: #9AC6EB;
+      --primary-container: #1E3B52;
+      --on-primary-container: #DCEEFB;
+      --secondary: #B9BCF0;
+      --secondary-container: #2D2E55;
+      --on-secondary-container: #E8E9FC;
+      --tertiary: #EAC4A2;
+      --tertiary-container: #493420;
+      --on-tertiary-container: #FBEBD9;
+      --danger: #EE99A0;
+      --danger-container: #492327;
+      --on-danger-container: #FCE2E4;
+      --amb-sunny: rgba(28, 52, 74, 0.64);
+      --amb-cloudy: rgba(30, 40, 50, 0.68);
+      --amb-rain: rgba(26, 44, 78, 0.75);
+      --car-glass-1: #263644;
+      --car-glass-2: #0C1217;
+      --road-base: rgba(234, 240, 245, 0.06);
+      --road-dash: rgba(234, 240, 245, 0.34);
+      --road-curb: rgba(234, 240, 245, 0.15);
+      --floor-shadow: rgba(0, 0, 0, 0.56);
+      --tire-shadow: rgba(0, 0, 0, 0.80);
+    }
+
+    /* 4. Rose Quartz */
+    .hu-screen[data-palette="rose"][data-theme="light"] {
+      --surface: #F8F3F4;
+      --surface-high: #EDE2E5;
+      --elevated: #FCF8F9;
+      --on-surface: #291F23;
+      --on-surface-var: #68565D;
+      --on-surface-dim: #8D7880;
+      --outline: rgba(41, 31, 35, 0.11);
+      --primary: #B47285;
+      --primary-container: #F4DDE4;
+      --on-primary-container: #4B2130;
+      --secondary: #8A7BB0;
+      --secondary-container: #EAE4F6;
+      --on-secondary-container: #2F244B;
+      --tertiary: #C99672;
+      --tertiary-container: #F8E8DC;
+      --on-tertiary-container: #4E2F1A;
+      --danger: #C5565B;
+      --danger-container: #F8DFE0;
+      --on-danger-container: #5E1E21;
+      --amb-sunny: rgba(250, 232, 224, 0.88);
+      --amb-cloudy: rgba(232, 224, 230, 0.88);
+      --amb-rain: rgba(220, 218, 240, 0.88);
+      --car-glass-1: #4A3E44;
+      --car-glass-2: #1D1619;
+      --road-base: rgba(41, 31, 35, 0.08);
+      --road-dash: rgba(41, 31, 35, 0.34);
+      --road-curb: rgba(41, 31, 35, 0.16);
+      --floor-shadow: rgba(41, 31, 35, 0.18);
+      --tire-shadow: rgba(22, 16, 18, 0.42);
+    }
+    .hu-screen[data-palette="rose"][data-theme="dark"] {
+      --surface: #181416;
+      --surface-high: #282024;
+      --elevated: #20191C;
+      --on-surface: #F1E9EC;
+      --on-surface-var: #B5A2AA;
+      --on-surface-dim: #7C6B72;
+      --outline: rgba(241, 233, 236, 0.10);
+      --primary: #E4A8BA;
+      --primary-container: #4B2935;
+      --on-primary-container: #FBE4EB;
+      --secondary: #C4B8E4;
+      --secondary-container: #332B4A;
+      --on-secondary-container: #ECE6FA;
+      --tertiary: #EBC1A1;
+      --tertiary-container: #4A3322;
+      --on-tertiary-container: #FCEAD9;
+      --danger: #EF999D;
+      --danger-container: #4A2326;
+      --on-danger-container: #FCE2E3;
+      --amb-sunny: rgba(74, 42, 48, 0.62);
+      --amb-cloudy: rgba(42, 34, 40, 0.66);
+      --amb-rain: rgba(40, 38, 66, 0.72);
+      --car-glass-1: #34292E;
+      --car-glass-2: #120D0F;
+      --road-base: rgba(241, 233, 236, 0.06);
+      --road-dash: rgba(241, 233, 236, 0.34);
+      --road-curb: rgba(241, 233, 236, 0.15);
+      --floor-shadow: rgba(0, 0, 0, 0.58);
+      --tire-shadow: rgba(0, 0, 0, 0.80);
+    }
+
+    /* Ambient Radial Pastel Washes (zero GPU blur) */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .amb-weather {
+      background: radial-gradient(circle at 18% 42%, var(--w-amb) 0%, transparent 56%);
+    }
+    .amb-music {
+      background: radial-gradient(circle at 76% 28%, var(--m-amb) 0%, transparent 52%);
+      opacity: 0.76;
+    }
+
+    /* =========================================================================
+       ROW 1: TOP STATUS BAR (48px)
+       ========================================================================= */
+    .row-top {
+      position: relative;
+      z-index: 2;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--outline);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .rt-left, .rt-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sys-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      color: var(--on-surface-var);
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      font-family: var(--font-sans);
+    }
+    .sys-pill.btn {
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: transform 110ms var(--ease);
+    }
+    .sys-pill.btn:active { transform: scale(0.95); }
+    .dot-ok {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+    .icon-circle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-circle-btn:active { transform: scale(0.93); }
+
+    /* =========================================================================
+       ROW 2: MAIN WORKSPACE (668px) — ZERO OVERLAP
+       ========================================================================= */
+    .row-main {
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+      overflow: hidden;
+      display: grid;
+      padding: 12px 18px 10px 22px;
+      gap: 18px;
+      grid-template-columns: 548px 1fr 60px;
+    }
+    .hu-screen[data-hand="lhd"] .row-main {
+      grid-template-columns: 60px 548px 1fr;
+    }
+    .hu-screen[data-hand="rhd"] .col-cockpit { order: 1; padding-right: 16px; border-right: 1px solid var(--outline); }
+    .hu-screen[data-hand="rhd"] .col-media   { order: 2; }
+    .hu-screen[data-hand="rhd"] .col-volume  { order: 3; }
+
+    .hu-screen[data-hand="lhd"] .col-volume  { order: 1; }
+    .hu-screen[data-hand="lhd"] .col-cockpit { order: 2; padding-right: 16px; border-right: 1px solid var(--outline); }
+    .hu-screen[data-hand="lhd"] .col-media   { order: 3; }
+
+    .col-cockpit, .col-media, .col-volume {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .h-hairline {
+      height: 1px;
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, transparent 0%, var(--outline) 10%, var(--outline) 90%, transparent 100%);
+    }
+
+    /* -------------------------------------------------------------------------
+       LEFT COLUMN (548px) — DRIVING COCKPIT
+       ORDER:
+         1. Hero Clock + Date + Ganjil/Genap (TOP)
+         2. Greeting Block (DIRECTLY BELOW clock/date!)
+         3. Speedometer (NO Alt/Trip) + Adaptive Weather
+         4. Nissan March K13 Abu Metalik Studio Showcase
+       ------------------------------------------------------------------------- */
+    .col-cockpit {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 1. Hero Clock + Date + Ganjil/Genap (~82px) */
+    .clock-date-row {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .hero-clock-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .hero-clock {
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 0.90;
+      letter-spacing: -0.04em;
+      color: var(--on-surface);
+    }
+    .clock-colon { transition: opacity 180ms ease; }
+    .clock-colon.dim { opacity: 0.28; }
+    .clock-wib {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--on-surface-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .date-gage-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      text-align: right;
+    }
+    .date-str {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .gage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 120ms var(--ease);
+    }
+    .gage-pill:active { transform: scale(0.96); }
+    .gage-pill.alert { background: var(--danger-container); color: var(--on-danger-container); }
+    .gage-pill.safe { background: var(--primary-container); color: var(--on-primary-container); }
+    .gage-pill.weekend { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+    /* 2. Greeting Block (DIRECTLY BELOW Clock/Date!) (~42px) */
+    .greeting-block {
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-radius: 16px;
+      background: var(--elevated);
+      border: 1px solid var(--outline);
+    }
+    .greet-icon-wrap {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .greet-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .greet-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .greet-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--on-surface-var);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3. Speedometer (NO Alt/Trip) + Adaptive Weather (~206px) */
+    .speed-weather-row {
+      height: 204px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .speed-box {
+      width: 214px;
+      height: 196px;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .speed-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 12px;
+    }
+    .speed-num {
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 0.90;
+      letter-spacing: -0.04em;
+      color: var(--on-surface);
+    }
+    .speed-unit {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--on-surface-var);
+      margin-top: 3px;
+    }
+    .gps-chip {
+      margin-top: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      color: var(--on-surface-var);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gps-chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .sw-vline {
+      width: 1px;
+      height: 148px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, transparent 0%, var(--outline) 20%, var(--outline) 80%, transparent 100%);
+    }
+
+    .weather-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 6px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease);
+    }
+    .weather-box:hover { background: var(--surface-high); }
+    .wb-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wb-temp {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--on-surface);
+    }
+    .wb-cond-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .wb-cond { font-size: 14px; font-weight: 700; color: var(--on-surface); }
+    .wet-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .wb-meta { font-size: 11px; font-weight: 600; color: var(--on-surface-var); }
+    .wb-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--outline);
+    }
+    .wb-slot { display: flex; flex-direction: column; gap: 2px; }
+    .wb-slot-t { font-size: 10.5px; font-weight: 600; color: var(--on-surface-dim); }
+    .wb-slot-v { font-size: 14px; font-weight: 700; color: var(--on-surface); }
+
+    /* 4. Nissan March (K13) Abu Metalik Studio Showcase (flex: 1) */
+    .car-zone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .car-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .car-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--on-surface-var);
+      white-space: nowrap;
+    }
+    .car-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .car-pill {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--elevated);
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .car-pill.plate { color: var(--on-surface); font-weight: 800; letter-spacing: 0.03em; }
+    .car-pill.on { background: var(--primary-container); border-color: transparent; color: var(--on-primary-container); }
+    .car-svg-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    /* -------------------------------------------------------------------------
+       RIGHT COLUMN (1fr) — BITCHORD, INLINE SYNCED LYRICS & SHORTCUTS
+       ------------------------------------------------------------------------- */
+    .col-media {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .np-header {
+      height: 118px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .album-art {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .np-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .np-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .src-badge {
+      border: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 9px; }
+    .eq span { width: 2px; height: 3px; border-radius: 2px; background: currentColor; }
+    @keyframes eqAnim { 0%,100%{height:3px;} 50%{height:9px;} }
+    .hu-screen.playing .eq span:nth-child(1) { animation: eqAnim 0.72s ease-in-out infinite; }
+    .hu-screen.playing .eq span:nth-child(2) { animation: eqAnim 0.54s ease-in-out infinite 0.14s; }
+    .hu-screen.playing .eq span:nth-child(3) { animation: eqAnim 0.66s ease-in-out infinite 0.28s; }
+
+    .np-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .np-artist {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface-var);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seek-hit {
+      flex: 1;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .seek-rail {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      position: relative;
+    }
+    .seek-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--secondary);
+      position: relative;
+    }
+    .seek-fill::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+    }
+    .seek-time {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--on-surface-dim);
+      min-width: 74px;
+      text-align: right;
+    }
+    .np-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-var);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-icon:hover { background: var(--surface-high); color: var(--on-surface); }
+    .btn-play {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-play:active { transform: scale(0.93); }
+
+    /* Inline Synced Lyrics (flex: 1) */
+    .lyrics-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .lyrics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .sec-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-dim);
+    }
+    .btn-mini {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--elevated);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .lyrics-vp {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+    }
+    .lyrics-track {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 136px 0 180px 0;
+      transition: transform 420ms var(--ease-spring);
+      will-change: transform;
+    }
+    .lyric-line {
+      font-size: var(--lyric-base, 17px);
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--on-surface);
+      opacity: 0.16;
+      cursor: pointer;
+      transform-origin: left center;
+      transform: scale(0.97);
+      transition: opacity 260ms var(--ease), transform 280ms var(--ease-spring);
+    }
+    .lyric-line:hover { opacity: 0.62; }
+    .lyric-line.d1 { opacity: 0.44; transform: scale(0.99); }
+    .lyric-line.d2 { opacity: 0.24; transform: scale(0.98); }
+    .lyric-line.active {
+      opacity: 1;
+      font-size: var(--lyric-active, 22px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      transform: scale(1);
+    }
+    .hu-screen[data-lyric-size="compact"] { --lyric-base: 15px; --lyric-active: 19px; }
+    .hu-screen[data-lyric-size="normal"]  { --lyric-base: 17px; --lyric-active: 22px; }
+    .hu-screen[data-lyric-size="large"]   { --lyric-base: 20px; --lyric-active: 26px; }
+
+    /* Home App Shortcuts Row (~92px) */
+    .shortcuts-bar {
+      height: 92px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+    }
+    .sc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sc-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sc-row::-webkit-scrollbar { display: none; }
+    .sc-btn {
+      border: none;
+      background: transparent;
+      padding: 0;
+      width: 64px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+    }
+    .sc-tile {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms var(--ease);
+    }
+    .sc-btn:active .sc-tile { transform: scale(0.92); }
+    .sc-tile.add {
+      background: var(--surface-high);
+      border: 1.5px dashed var(--outline);
+      color: var(--on-surface-dim);
+    }
+    .sc-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 64px;
+    }
+
+    /* -------------------------------------------------------------------------
+       SIDE VOLUME RAIL (60px) — FLIPS RIGHT (RHD) <-> LEFT (LHD)
+       ------------------------------------------------------------------------- */
+    .col-volume {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .vol-num { font-size: 16px; font-weight: 800; color: var(--on-surface); }
+    .vol-track {
+      width: 46px;
+      flex: 1;
+      max-height: 460px;
+      min-height: 220px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      position: relative;
+      overflow: hidden;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .vol-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: height 70ms linear, background-color 180ms var(--ease);
+    }
+    .vol-fill.muted { background: var(--danger); }
+    .vol-grip {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(246, 249, 247, 0.80);
+    }
+    .vol-mute {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--surface-high);
+      color: var(--on-surface-var);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .vol-mute.muted {
+      background: var(--danger-container);
+      color: var(--on-danger-container);
+    }
+
+    /* =========================================================================
+       ROW 3: DEDICATED BOTTOM DOCK ROW (84px) — ZERO OVERLAP
+       ========================================================================= */
+    .row-dock {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--outline);
+      background: var(--surface);
+    }
+    .floating-dock {
+      height: 60px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      border: 1px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dock-btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 110ms var(--ease);
+    }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* =========================================================================
+       OVERLAYS & MODALS (STRICTLY BOUNDED BETWEEN ROW 1 & ROW 3)
+       ========================================================================= */
+    .hu-overlay {
+      position: absolute;
+      inset: 48px 0 84px 0;
+      background: var(--surface);
+      z-index: 25;
+      padding: 18px 26px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 180ms var(--ease), transform 200ms var(--ease);
+      overflow: hidden;
+    }
+    .hu-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    .ov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+    .ov-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--elevated);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* SETELAN LAUNCHER */
+    .settings-shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 18px;
+      overflow: hidden;
+    }
+    .settings-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 12px;
+      border-right: 1px solid var(--outline);
+    }
+    .sn-tab {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .sn-tab.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .settings-pane {
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .st-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--elevated);
+      border: 1px solid var(--outline);
+    }
+    .st-title { font-size: 13.5px; font-weight: 700; color: var(--on-surface); }
+    .st-desc { font-size: 11.5px; font-weight: 500; color: var(--on-surface-var); margin-top: 2px; }
+    .st-input {
+      height: 36px;
+      width: 210px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .st-pills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .st-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .st-pill.active {
+      background: var(--primary-container);
+      border-color: transparent;
+      color: var(--on-primary-container);
+    }
+    .st-toggle {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--surface-high);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .st-toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--on-surface-var);
+      transition: transform 160ms var(--ease);
+    }
+    .st-toggle.on { background: var(--primary); }
+    .st-toggle.on::after { transform: translateX(20px); background: var(--elevated); }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+    /* ALL APPS */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .app-card {
+      background: var(--elevated);
+      border: 1px solid var(--outline);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-card-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .pin-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: transparent;
+      color: var(--on-surface-var);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-btn.pinned { background: var(--primary-container); border-color: transparent; color: var(--on-primary-container); }
+
+    /* FULLSCREEN LYRICS */
+    .lyrics-fs-vp {
+      height: 450px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 82%, transparent 100%);
+    }
+    .lyrics-fs-track {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 170px 0 210px 0;
+      transition: transform 420ms var(--ease-spring);
+    }
+    .lyrics-fs-track .lyric-line { font-size: 25px; }
+    .lyrics-fs-track .lyric-line.active { font-size: 33px; }
+
+    /* MODAL SHEET */
+    .hu-sheet-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 14, 12, 0.42);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease);
+    }
+    .hu-sheet-bg.open { opacity: 1; pointer-events: auto; }
+    .hu-sheet {
+      width: 540px;
+      max-width: calc(100% - 60px);
+      background: var(--elevated);
+      border: 1px solid var(--outline);
+      border-radius: 24px;
+      padding: 20px 24px;
+      color: var(--on-surface);
+    }
+    .sheet-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--outline);
+      font-size: 13px;
+    }
+    .sheet-line:last-child { border-bottom: none; }
+
+    .hu-toast {
+      position: absolute;
+      bottom: 98px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--on-surface);
+      color: var(--surface);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+      transition: opacity 180ms var(--ease), transform 200ms var(--ease);
+      white-space: nowrap;
+    }
+    .hu-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- EXTERNAL TEST TOOLBAR -->
+    <header class="studio-bar">
+      <div class="sb-brand">
+        <span class="sb-dot"></span>
+        <span>Avante AC8257 Launcher</span>
+        <span class="sb-sub">1280×800 • Zero-Slip Physics</span>
+      </div>
+      <div class="sb-controls">
+        <div class="t-group">
+          <button class="t-btn active" data-view="interactive">Interaktif (1280×800)</button>
+          <button class="t-btn" data-view="compare">Bandingkan Light &amp; Dark</button>
+        </div>
+        <div class="t-group">
+          <button class="t-btn" data-mode="light">Light</button>
+          <button class="t-btn" data-mode="dark">Dark</button>
+          <button class="t-btn active" data-mode="auto">Auto</button>
+        </div>
+        <div class="t-group">
+          <button class="t-btn active" data-weather="sunny">Cerah</button>
+          <button class="t-btn" data-weather="cloudy">Berawan</button>
+          <button class="t-btn" data-weather="rain">Hujan</button>
+        </div>
+        <div class="t-group">
+          <button class="t-btn" data-preset-time="07:30">Pagi</button>
+          <button class="t-btn active" data-preset-time="14:03">Siang</button>
+          <button class="t-btn" data-preset-time="16:20">Sore</button>
+          <button class="t-btn" data-preset-time="20:15">Malam</button>
+        </div>
+        <div class="t-group">
+          <button class="t-btn active" data-date="2026-12-24">24 Des (Genap)</button>
+          <button class="t-btn" data-date="2026-12-25">25 Des (Ganjil)</button>
+          <button class="t-btn" data-date="2026-12-26">26 Des (Sabtu)</button>
+        </div>
+        <div class="speed-ctrl-group">
+          <button class="t-btn" id="btnDemoDrive">▶ Demo Jalan</button>
+          <input id="speedSlider" class="speed-slider" type="range" min="0" max="120" value="0" />
+          <span id="speedReadout" class="speed-readout tabular">0 km/h</span>
+          <button class="t-btn" id="btnLights">Lampu</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE VIEW -->
+    <main id="singleStage" class="stage-single">
+      <div class="hu-bezel">
+        <div class="hu-viewport" data-mount="single"></div>
+      </div>
+    </main>
+
+    <!-- SIDE-BY-SIDE COMPARE LIGHT & DARK -->
+    <main id="compareStage" class="stage-compare hidden">
+      <section class="compare-col">
+        <div class="compare-cap"><span>Light Mode (Siang)</span><span class="tabular">1280 × 800</span></div>
+        <div class="hu-bezel mini"><div class="hu-viewport" data-mount="light"></div></div>
+      </section>
+      <section class="compare-col">
+        <div class="compare-cap"><span>Dark Mode (Malam)</span><span class="tabular">1280 × 800</span></div>
+        <div class="hu-bezel mini"><div class="hu-viewport" data-mount="dark"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       DATA: APPS, ORIGINAL POETIC TRACKS, WEATHER
+       ========================================================================= */
+    const APPS = [
+      { id: 'gmaps',    name: 'Google Maps',  short: 'Google Maps', cat: 'Navigasi',  icon: 'map',     tint: 'primary',   pkg: 'com.google.android.apps.maps' },
+      { id: 'bitchord', name: 'BitChord',     short: 'BitChord',    cat: 'Musik',     icon: 'music',   tint: 'secondary', pkg: 'com.music.bitchord.LauncherDefault' },
+      { id: 'waze',     name: 'Waze',         short: 'Waze',        cat: 'Navigasi',  icon: 'nav',     tint: 'primary',   pkg: 'com.waze' },
+      { id: 'youtube',  name: 'YouTube',      short: 'YouTube',     cat: 'Media',     icon: 'playbox', tint: 'danger',    pkg: 'com.google.android.youtube' },
+      { id: 'spotify',  name: 'Spotify',      short: 'Spotify',     cat: 'Musik',     icon: 'music',   tint: 'primary',   pkg: 'com.spotify.music' },
+      { id: 'chrome',   name: 'Chrome',       short: 'Chrome',      cat: 'Web',       icon: 'globe',   tint: 'secondary', pkg: 'com.android.chrome' },
+      { id: 'phone',    name: 'Phone',        short: 'Phone',       cat: 'Telepon',   icon: 'phone',   tint: 'primary',   pkg: 'com.android.dialer' },
+      { id: 'camera',   name: 'Kamera',       short: 'Kamera',      cat: 'Kendaraan', icon: 'cam',     tint: 'tertiary',  pkg: 'com.avante.rear.camera' },
+      { id: 'files',    name: 'File Manager', short: 'Files',       cat: 'Utilitas',  icon: 'folder',  tint: 'neutral',   pkg: 'com.android.documentsui' },
+      { id: 'settings', name: 'Setelan',      short: 'Setelan',     cat: 'Sistem',    icon: 'gear',    tint: 'neutral',   pkg: 'com.android.settings' }
+    ];
+
+    const SONGS = [
+      {
+        title: 'Lampu Kota',
+        artist: 'Senja Lintas',
+        album: 'Perjalanan Tenang',
+        duration: 210,
+        art: ['#8C96CC', '#E6E9FA', '#F4BFA2'],
+        ambLight: 'rgba(230, 233, 250, 0.85)',
+        ambDark: 'rgba(46, 52, 84, 0.68)',
+        lyrics: [
+          { t: 0,  text: 'Lampu kota menyala lembut di sepanjang jalan' },
+          { t: 22, text: 'Menemani putaran roda menuju pulang' },
+          { t: 46, text: 'Tak perlu terburu di antara arus senja' },
+          { t: 72, text: 'Kabin hangat ini cukup untuk bernapas tenang' },
+          { t: 98, text: 'Garis putih aspal mengalir ke belakang' },
+          { t: 126, text: 'Nada pelan jatuh di kaca depan yang jernih' },
+          { t: 154, text: 'Semua riuh siang perlahan mereda' },
+          { t: 180, text: 'Sampai kita tiba di halaman rumah' }
+        ]
+      },
+      {
+        title: 'Jalur Tenang',
+        artist: 'Arus Selatan',
+        album: 'Pagi Jakarta',
+        duration: 196,
+        art: ['#6DA394', '#D8EFE8', '#FCE5D8'],
+        ambLight: 'rgba(216, 239, 232, 0.85)',
+        ambDark: 'rgba(36, 71, 62, 0.68)',
+        lyrics: [
+          { t: 0,  text: 'Mentari pagi jatuh miring di kap abu metalik' },
+          { t: 24, text: 'Kopi hangat masih mengepul di sisi kemudi' },
+          { t: 50, text: 'Jalur tenang terbuka di depan sana' },
+          { t: 78, text: 'Angin sejuk masuk membawa harapan baru' },
+          { t: 108, text: 'Detak waktu melambat seiring irama' },
+          { t: 138, text: 'Setiap tikungan terasa begitu ringan' },
+          { t: 166, text: 'Hari ini milik kita yang melaju santai' }
+        ]
+      },
+      {
+        title: 'Sore di Senayan',
+        artist: 'Ruang Teduh',
+        album: 'Catatan Kota',
+        duration: 192,
+        art: ['#DF956F', '#FCE5D8', '#A3D9C9'],
+        ambLight: 'rgba(252, 229, 216, 0.85)',
+        ambDark: 'rgba(78, 49, 35, 0.66)',
+        lyrics: [
+          { t: 0,  text: 'Bayangan pohon rindang memanjang ke timur' },
+          { t: 24, text: 'Langit pastel berubah jingga keemasan' },
+          { t: 48, text: 'Sore di Senayan selalu punya cerita' },
+          { t: 76, text: 'Antara jeda merah dan hijau yang menyapa' },
+          { t: 104, text: 'Musik mengalir pelan di ruang sempit ini' },
+          { t: 134, text: 'Menghapus lelah dari panjangnya hari' },
+          { t: 160, text: 'Selamat sore untuk jiwa yang pulang' }
+        ]
+      },
+      {
+        title: 'Southern Breeze',
+        artist: 'Slow Avenue',
+        album: 'Quiet Miles',
+        duration: 214,
+        art: ['#6E92C9', '#DCE6FA', '#E5ECEA'],
+        ambLight: 'rgba(216, 228, 250, 0.86)',
+        ambDark: 'rgba(30, 48, 78, 0.72)',
+        lyrics: [
+          { t: 0,  text: 'Soft raindrops drawing silver trails on the glass' },
+          { t: 28, text: 'Southern breeze humming through the quiet lane' },
+          { t: 56, text: 'Headlights painting calm pools of warm light' },
+          { t: 86, text: 'Every mile feels softer in the evening rain' },
+          { t: 118, text: 'No need to rush the silence on this road' },
+          { t: 150, text: 'Just gentle rhythm and the steady wheel' },
+          { t: 180, text: 'Gliding home beneath a quiet pastel sky' }
+        ]
+      }
+    ];
+
+    const WEATHER = {
+      sunny:  { temp: 29, label: 'Cerah Berawan', hum: 62, rain: 15, wet: false, slots: [['+1j', '29°'], ['+3j', '27°'], ['+5j', '26°']] },
+      cloudy: { temp: 27, label: 'Berawan Teduh', hum: 74, rain: 30, wet: false, slots: [['+1j', '27°'], ['+3j', '25°'], ['+5j', '24°']] },
+      rain:   { temp: 24, label: 'Hujan Ringan',  hum: 88, rain: 85, wet: true,  slots: [['+1j', '24°'], ['+3j', '23°'], ['+5j', '23°']] }
+    };
+
+    const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const CALIPERS = { red: '#D64545', silver: '#AAB3BB', mint: '#7EB5A6' };
+    const WHEEL_LABELS = { te37: 'TE37 Silver', rpf1: 'Enkei RPF1 Silver', work: 'Work RS II Silver' };
+
+    const STORAGE_KEY = 'ac8257_zeroslip_v3';
+    const DEFAULT_CFG = {
+      themeMode: 'auto',
+      palette: 'sage',
+      nickname: 'Kizzie',
+      greetStyle: 'warm', // 'warm' | 'short' | 'formal'
+      plate: 'B 1355 UZX',
+      hidePlate: false,
+      wheelStyle: 'te37',
+      caliperColor: 'red',
+      lightsMode: 'auto',
+      hand: 'rhd',
+      lyricSize: 'normal',
+      lyricSrc: 'mediasession',
+      weatherAnim: true,
+      pinnedIds: ['gmaps', 'bitchord', 'waze', 'youtube', 'camera', 'settings']
+    };
+
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_CFG, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...DEFAULT_CFG };
+    }
+    function saveCfg() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg)); } catch (e) {}
+    }
+
+    const state = {
+      cfg: loadCfg(),
+      view: 'interactive',
+      dateStr: '2026-12-24',
+      hour: 14,
+      min: 3,
+      sec: 0,
+      weather: 'sunny',
+      speed: 0,
+      targetSpeed: 0,
+      demoDrive: false,
+      demoPhase: 0,
+      // Zero-slip rolling physics state (shared across single + compare views)
+      roadOffset: 0,
+      bgOffset: 0,
+      fgOffset: 0,
+      airOffset: 0,
+      wheelDeg: 0,
+      bouncePhase: 0,
+      // Media & UI
+      songIdx: 0,
+      playing: true,
+      elapsed: 48,
+      volume: 65,
+      muted: false,
+      activeDock: 'home',
+      overlay: null,
+      settingsTab: 'theme',
+      sheet: null
+    };
+
+    const fmt2 = n => String(n).padStart(2, '0');
+    const fmtSec = s => `${fmt2(Math.floor(s / 60))}:${fmt2(Math.floor(s % 60))}`;
+    const resolvedTheme = () => {
+      if (state.cfg.themeMode === 'light') return 'light';
+      if (state.cfg.themeMode === 'dark') return 'dark';
+      return (state.hour >= 18 || state.hour < 5) ? 'dark' : 'light';
+    };
+    const displayPlate = () => state.cfg.hidePlate ? 'B •••• •••' : state.cfg.plate;
+    const plateLastDigit = () => {
+      const m = state.cfg.plate.match(/\d/g);
+      return m ? Number(m[m.length - 1]) : 5;
+    };
+
+    function getGreeting() {
+      const h = state.hour;
+      const name = (state.cfg.nickname || 'Kizzie').trim();
+      let period = 'malam';
+      if (h >= 5 && h <= 10) period = 'pagi';
+      else if (h >= 11 && h <= 14) period = 'siang';
+      else if (h >= 15 && h <= 17) period = 'sore';
+
+      const ic = period === 'sore' ? 'sunset' : (period === 'malam' ? 'moon' : 'sun');
+      const titles = {
+        warm:   { pagi: `Selamat pagi, ${name}`, siang: `Selamat siang, ${name}`, sore: `Selamat sore, ${name}`, malam: `Selamat malam, ${name}` },
+        short:  { pagi: `Pagi, ${name}`,         siang: `Siang, ${name}`,         sore: `Sore, ${name}`,         malam: `Malam, ${name}` },
+        formal: { pagi: `Selamat pagi`,          siang: `Selamat siang`,          sore: `Selamat sore`,          malam: `Selamat malam` }
+      };
+      const subs = {
+        warm:   { pagi: 'Awali pagi dengan tenang & kopi hangat.', siang: 'Waktunya meluncur santai siang ini.', sore: 'Menemani perjalanan pulang yang lembut.', malam: 'Jaga jarak & hati-hati di jalan malam.' },
+        short:  { pagi: 'Siap berkendara aman.', siang: 'Tetap fokus & santai.', sore: 'Hati-hati arus sore.', malam: 'Lampu aktif • tetap aman.' },
+        formal: { pagi: 'Semoga perjalanan pagi Anda lancar.', siang: 'Utamakan keselamatan berkendara.', sore: 'Waspada kepadatan lalu lintas sore.', malam: 'Selamat berkendara di malam hari.' }
+      };
+      return { icon: ic, title: titles[state.cfg.greetStyle][period], sub: subs[state.cfg.greetStyle][period] };
+    }
+
+    function getGageInfo() {
+      const [y, m, d] = state.dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dow = dt.getDay();
+      const label = `${DAYS_ID[dow]}, ${d} ${MONTHS_ID[m - 1]} ${y}`;
+      const isWeekend = (dow === 0 || dow === 6);
+      const lastD = plateLastDigit();
+      const plateParity = lastD % 2 === 0 ? 'Genap' : 'Ganjil';
+      const dateParity = d % 2 === 0 ? 'Genap' : 'Ganjil';
+
+      if (isWeekend) {
+        return { label, cls: 'weekend', pill: 'Akhir Pekan • Bebas Gage', detail: `Hari ${DAYS_ID[dow]} seluruh ruas Ganjil/Genap Jakarta bebas dilintasi kendaraan plat ${displayPlate()}.` };
+      }
+      if (plateParity === dateParity) {
+        return { label, cls: 'safe', pill: `Tgl ${dateParity} • Aman Gage`, detail: `Tanggal ${d} (${dateParity}) cocok dengan digit terakhir ${lastD} (${plateParity}) pada plat ${displayPlate()}. Bebas melintas.` };
+      }
+      return { label, cls: 'alert', pill: `Tgl ${dateParity} • Plat ${plateParity}`, detail: `Tanggal ${d} adalah ${dateParity}, sedangkan plat ${displayPlate()} berakhiran ${lastD} (${plateParity}). Hindari ruas GaGe pukul 06:00–10:00 & 16:00–21:00 WIB.` };
+    }
+
+    function icon(name, size = 18) {
+      const p = {
+        home: `<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        map: `<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 0v13m6-10.5v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        nav: `<path d="m12 3 8 18-8-4-8 4 8-18Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        lyrics: `<path d="M4 7h16M4 12h11M4 17h13" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>`,
+        music: `<path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        cam: `<rect x="3" y="6.5" width="18" height="12" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12.5" r="3" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        apps: `<rect x="4" y="4" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        gear: `<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+        playbox: `<rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 9.2v5.6l5-2.8-5-2.8Z" fill="currentColor"/>`,
+        globe: `<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" stroke="currentColor" stroke-width="1.7" fill="none"/>`,
+        phone: `<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        folder: `<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        plus: `<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+        sun: `<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v2m0 15v2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4M2.5 12h2m15 0h2M5.3 18.7 6.7 17m10.6-10.6 1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+        sunset: `<path d="M17 18a5 5 0 0 0-10 0M12 9V2M4.9 10.9l1.4 1.4M17.7 12.3l1.4-1.4M2 18h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+        moon: `<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        bulb: `<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        prev: `<path d="M18 6 9 12l9 6V6ZM6 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>`,
+        next: `<path d="m6 6 9 6-9 6V6ZM18 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>`,
+        play: `<path d="M7 5.5v13l11-6.5L7 5.5Z" fill="currentColor"/>`,
+        pause: `<rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>`,
+        close: `<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+        vol: `<path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        mute: `<path d="M11 5 6 9H3v6h3l5 4V5Zm10 4-6 6m0-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="flex-shrink:0;">${p[name] || ''}</svg>`;
+    }
+
+    function weatherSvg(type, size = 42) {
+      if (type === 'sunny') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <circle cx="28" cy="24" r="12" fill="#F2B37E"/>
+          <path d="M28 5v4M28 39v4M9 24h4M43 24h4M15 11l3 3M38 34l3 3M41 11l-3 3M18 34l-3 3" stroke="#EFA985" stroke-width="3" stroke-linecap="round"/>
+          <rect x="19" y="33" width="33" height="17" rx="8.5" fill="#F3F5F0"/>
+          <circle cx="29" cy="31" r="9.5" fill="#F3F5F0"/>
+        </svg>`;
+      }
+      if (type === 'cloudy') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="12" y="21" width="30" height="17" rx="8.5" fill="#9CB2AA"/>
+          <circle cx="24" cy="21" r="9" fill="#9CB2AA"/>
+          <rect x="18" y="30" width="35" height="18" rx="9" fill="#E6EEEB"/>
+          <circle cx="30" cy="30" r="10" fill="#E6EEEB"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+        <rect x="14" y="16" width="36" height="19" rx="9.5" fill="#89A8E2"/>
+        <circle cx="28" cy="17" r="10.5" fill="#89A8E2"/>
+        <path d="M22 43l-3 8M33 43l-3 8M44 43l-3 8" stroke="#5B7EC5" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function tintCss(t) {
+      if (t === 'primary') return 'background:var(--primary-container);color:var(--on-primary-container);';
+      if (t === 'secondary') return 'background:var(--secondary-container);color:var(--on-secondary-container);';
+      if (t === 'tertiary') return 'background:var(--tertiary-container);color:var(--on-tertiary-container);';
+      if (t === 'danger') return 'background:var(--danger-container);color:var(--on-danger-container);';
+      return 'background:var(--surface-high);color:var(--on-surface);';
+    }
+
+    /* =========================================================================
+       RADIAL SPEEDOMETER SVG (STRICTLY NO Alt / NO Trip)
+       ========================================================================= */
+    const SPD = { cx: 100, cy: 102, r: 78, start: 150, sweep: 240, max: 160 };
+    const toRad = d => (d * Math.PI) / 180;
+    const spdPt = (ang, rad = SPD.r) => [SPD.cx + rad * Math.cos(toRad(ang)), SPD.cy + rad * Math.sin(toRad(ang))];
+
+    function buildSpeedometerSvg() {
+      const [sx, sy] = spdPt(SPD.start);
+      const [ex, ey] = spdPt(SPD.start + SPD.sweep);
+      const arcD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${SPD.r} ${SPD.r} 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      const arcLen = SPD.r * toRad(SPD.sweep);
+
+      let ticks = '';
+      for (let v = 0; v <= SPD.max; v += 20) {
+        const major = v % 40 === 0;
+        const a = SPD.start + (v / SPD.max) * SPD.sweep;
+        const [x1, y1] = spdPt(a, SPD.r - (major ? 12 : 7));
+        const [x2, y2] = spdPt(a, SPD.r - 3);
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major ? 'var(--on-surface-var)' : 'var(--outline)'}" stroke-width="${major ? '2' : '1.4'}" stroke-linecap="round"/>`;
+      }
+      return `<svg viewBox="0 0 200 185" style="width:196px;height:182px;overflow:visible;">
+        <path d="${arcD}" fill="none" stroke="var(--surface-high)" stroke-width="9" stroke-linecap="round"/>
+        ${ticks}
+        <path data-role="speedArc" data-len="${arcLen.toFixed(2)}" d="${arcD}" fill="none" stroke="var(--primary)" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="${arcLen.toFixed(2)}" stroke-dashoffset="${arcLen.toFixed(2)}"/>
+        <circle data-role="speedDot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="var(--primary)" style="opacity:0.4;"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       ZERO-SLIP NISSAN MARCH (K13) ABU METALIK SVG (viewBox="0 0 600 186")
+       - Faces RIGHT
+       - Wheels: R = 34, Rear center (162, 134), Front center (430, 134)
+       - Tire bottom touches road plane y = 168 (134 + 34 = 168)
+       - Road dashes: period 120px, dash 48px, gap 72px, x = -120..840
+       - Background curb ticks: period 160px
+       - Foreground asphalt streaks: period 180px
+       - Airflow streaks above roof/windshield
+       - Pure transform="translate(-offset, 0)" — NO stroke-dashoffset!
+       ========================================================================= */
+    function buildWheelAssembly(cx, cy, roleId, caliperSide, uid) {
+      const calPath = caliperSide === 'front'
+        ? `M -20 -10 A 22 22 0 0 1 -8 -20 L -5 -13 A 14 14 0 0 0 -13 -6 Z`
+        : `M 8 -20 A 22 22 0 0 1 20 -10 L 13 -6 A 14 14 0 0 0 5 -13 Z`;
+
+      // Tire sidewall tread notches (every 30 deg) so clockwise forward rotation is crystal clear
+      let treadNotches = '';
+      for (let a = 0; a < 360; a += 30) {
+        treadNotches += `<rect x="-1.4" y="-33.6" width="2.8" height="4.2" rx="1" fill="#353B41" transform="rotate(${a})"/>`;
+      }
+
+      const te37 = [0, 60, 120, 180, 240, 300].map(a =>
+        `<polygon points="-2.7,-3 2.7,-3 3.9,-21.5 -3.9,-21.5" transform="rotate(${a})"/>`
+      ).join('');
+
+      const rpf1 = [0, 60, 120, 180, 240, 300].map(a =>
+        `<g transform="rotate(${a})">
+          <polygon points="-3.3,-4.2 -1.3,-4.2 -1.9,-21.2 -4.1,-21.2"/>
+          <polygon points="1.3,-4.2 3.3,-4.2 4.1,-21.2 1.9,-21.2"/>
+        </g>`
+      ).join('');
+
+      const work = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(a =>
+        `<polygon points="-1.5,-4 1.5,-4 1.8,-21.5 -1.8,-21.5" transform="rotate(${a})"/>`
+      ).join('');
+
+      return `
+      <g transform="translate(${cx}, ${cy})">
+        <!-- Wheel well backing -->
+        <circle cx="0" cy="0" r="37" fill="#0E1113"/>
+        <!-- STATIONARY inner brake disc & colored caliper -->
+        <circle cx="0" cy="0" r="18" fill="url(#rotor-${uid})"/>
+        <circle cx="0" cy="0" r="13.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" stroke-dasharray="1.5 3.2"/>
+        <circle cx="0" cy="0" r="8" fill="#2A3036"/>
+        <path data-role="caliper" d="${calPath}" fill="#D64545" stroke="rgba(0,0,0,0.45)" stroke-width="0.8"/>
+
+        <!-- ROTATING tire + rim + spokes around (0,0) with positive clockwise rotate(+wheelDeg) -->
+        <g data-role="${roleId}">
+          <!-- Tire outer R = 34 -->
+          <circle cx="0" cy="0" r="34" fill="#1E2226"/>
+          ${treadNotches}
+          <!-- Inner bead -->
+          <circle cx="0" cy="0" r="26" fill="#0D1013"/>
+          <!-- Alloy lip -->
+          <circle cx="0" cy="0" r="23.5" fill="none" stroke="url(#rim-${uid})" stroke-width="3.2"/>
+          <circle cx="0" cy="0" r="21.8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+
+          <!-- Swappable Spokes -->
+          <g data-role="spokes-te37" fill="url(#rim-${uid})" stroke="#5D666F" stroke-width="0.4">${te37}</g>
+          <g data-role="spokes-rpf1" fill="url(#rim-${uid})" stroke="#5D666F" stroke-width="0.35" style="display:none;">${rpf1}</g>
+          <g data-role="spokes-work" fill="url(#rim-${uid})" stroke="#5D666F" stroke-width="0.3" style="display:none;">${work}</g>
+
+          <!-- Hub & 4 Lug Nuts -->
+          <circle cx="0" cy="0" r="7" fill="url(#rim-${uid})" stroke="#4D565E" stroke-width="0.7"/>
+          <circle cx="0" cy="0" r="3.4" fill="#272C31"/>
+          <circle cx="0" cy="-5.1" r="1.05" fill="#F2F5F7"/>
+          <circle cx="5.1" cy="0" r="1.05" fill="#F2F5F7"/>
+          <circle cx="0" cy="5.1" r="1.05" fill="#F2F5F7"/>
+          <circle cx="-5.1" cy="0" r="1.05" fill="#F2F5F7"/>
+        </g>
+        <!-- Static specular sheen -->
+        <circle cx="0" cy="0" r="24" fill="url(#wheelSheen-${uid})" pointer-events="none"/>
+      </g>`;
+    }
+
+    function nissanMarchSvg(uid) {
+      // Seamless repeating road dashes (period 120, dash 48, gap 72, from x = -120 to 840)
+      let roadDashes = '';
+      for (let x = -120; x <= 840; x += 120) {
+        roadDashes += `<rect x="${x}" y="172" width="48" height="3.2" rx="1.6" fill="var(--road-dash)"/>`;
+      }
+      // Seamless background curb ticks (period 160)
+      let bgCurbs = '';
+      for (let x = -160; x <= 800; x += 160) {
+        bgCurbs += `<rect x="${x}" y="159" width="22" height="2" rx="1" fill="var(--road-curb)"/>`;
+      }
+      // Seamless foreground asphalt streaks (period 180)
+      let fgStreaks = '';
+      for (let x = -180; x <= 900; x += 180) {
+        fgStreaks += `<rect x="${x}" y="180" width="32" height="1.6" rx="0.8" fill="var(--road-dash)" opacity="0.45"/>`;
+      }
+
+      return `<svg viewBox="0 0 600 186" style="width:100%;height:auto;display:block;overflow:visible;">
+        <defs>
+          <clipPath id="roadClip-${uid}"><rect x="0" y="0" width="600" height="186"/></clipPath>
+          <linearGradient id="body-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#A8B2BC"/>
+            <stop offset="30%" stop-color="#75808A"/>
+            <stop offset="72%" stop-color="#4B545E"/>
+            <stop offset="100%" stop-color="#252B31"/>
+          </linearGradient>
+          <linearGradient id="clearcoat-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+            <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.44"/>
+            <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+          </linearGradient>
+          <linearGradient id="glass-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--car-glass-1)"/>
+            <stop offset="100%" stop-color="var(--car-glass-2)"/>
+          </linearGradient>
+          <linearGradient id="rim-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F2F5F7"/>
+            <stop offset="52%" stop-color="#C3CBD2"/>
+            <stop offset="100%" stop-color="#6B747D"/>
+          </linearGradient>
+          <radialGradient id="rotor-${uid}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3E454C"/>
+            <stop offset="68%" stop-color="#8B949C"/>
+            <stop offset="100%" stop-color="#565F67"/>
+          </radialGradient>
+          <radialGradient id="wheelSheen-${uid}" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+            <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+          </radialGradient>
+          <linearGradient id="beam-${uid}" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.65"/>
+            <stop offset="50%" stop-color="#EBF5FF" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#EBF5FF" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="tailhalo-${uid}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF5252" stop-opacity="0.80"/>
+            <stop offset="100%" stop-color="#FF5252" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="glassClip-${uid}">
+            <path d="M 134 62 C 158 34, 206 23, 270 24 C 316 25, 354 38, 381 62 C 384 65, 381 69, 375 69 L 140 69 C 134 69, 130 66, 134 62 Z"/>
+          </clipPath>
+        </defs>
+
+        <!-- CLIPPED ROAD & PARALLAX LAYERS (STRICTLY translateX(-offset), ZERO stroke-dashoffset) -->
+        <g clip-path="url(#roadClip-${uid})">
+          <!-- ULTRA-LIGHTWEIGHT 30FPS WEATHER LAYER (Sky/Stage behind car ONLY, zero blur) -->
+          <g data-role="weatherFxLayer">
+            <!-- Cerah: Soft radial sun halo -->
+            <g data-role="fxSunny" style="opacity:1;transition:opacity 320ms ease;">
+              <circle cx="515" cy="34" r="28" fill="var(--tertiary-container)" opacity="0.55"/>
+              <circle cx="515" cy="34" r="14" fill="var(--tertiary)" opacity="0.32"/>
+            </g>
+            <!-- Berawan/Hujan: 3 slow-drifting flat pastel vector clouds -->
+            <g data-role="fxClouds" style="opacity:0;transition:opacity 320ms ease;">
+              <g data-role="cloud1"><rect x="40" y="18" width="68" height="16" rx="8" fill="var(--on-surface-dim)" opacity="0.16"/><circle cx="62" cy="18" r="10" fill="var(--on-surface-dim)" opacity="0.16"/></g>
+              <g data-role="cloud2"><rect x="260" y="10" width="84" height="18" rx="9" fill="var(--on-surface-dim)" opacity="0.14"/><circle cx="290" cy="10" r="11" fill="var(--on-surface-dim)" opacity="0.14"/></g>
+              <g data-role="cloud3"><rect x="470" y="24" width="60" height="14" rx="7" fill="var(--on-surface-dim)" opacity="0.12"/><circle cx="492" cy="24" r="8" fill="var(--on-surface-dim)" opacity="0.12"/></g>
+            </g>
+            <!-- Hujan: Lightweight 28 diagonal rain lines + subtle road splash ticks -->
+            <g data-role="fxRain" stroke="var(--secondary)" stroke-width="1.35" stroke-linecap="round" opacity="0.45" style="display:none;"></g>
+            <g data-role="fxSplash" stroke="var(--secondary)" stroke-width="1.2" stroke-linecap="round" opacity="0.38" style="display:none;"></g>
+          </g>
+
+          <!-- Static asphalt plane at y=168 -->
+          <rect x="0" y="168" width="600" height="18" fill="var(--road-base)"/>
+          <line x1="0" y1="168" x2="600" y2="168" stroke="var(--outline)" stroke-width="1"/>
+          <!-- Background curb ticks (0.38x parallax, RIGHT -> LEFT) -->
+          <g data-role="bgCurbLayer">${bgCurbs}</g>
+          <!-- Primary road dashes (1.0x zero-slip speed, RIGHT -> LEFT) -->
+          <g data-role="roadDashLayer">${roadDashes}</g>
+          <!-- Foreground asphalt streaks (1.22x speed, RIGHT -> LEFT) -->
+          <g data-role="fgStreakLayer">${fgStreaks}</g>
+
+          <!-- Airflow breeze streaks (fade in when speedKmh >= 40, RIGHT -> LEFT) -->
+          <g data-role="airflowLayer" style="opacity:0;transition:opacity 240ms ease;">
+            <line x1="220" y1="12" x2="290" y2="12" stroke="var(--on-surface-dim)" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+            <line x1="410" y1="22" x2="495" y2="22" stroke="var(--on-surface-dim)" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+            <line x1="110" y1="32" x2="165" y2="32" stroke="var(--on-surface-dim)" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+          </g>
+        </g>
+
+        <!-- Static ground contact shadows -->
+        <ellipse cx="296" cy="168" rx="224" ry="7" fill="var(--floor-shadow)"/>
+        <ellipse cx="162" cy="168" rx="37" ry="4" fill="var(--tire-shadow)"/>
+        <ellipse cx="430" cy="168" rx="37" ry="4" fill="var(--tire-shadow)"/>
+
+        <!-- Headlight Beam & Taillight Glow -->
+        <g data-role="carLights" style="opacity:0;transition:opacity 250ms ease;">
+          <polygon points="512,98 600,72 600,148 512,118" fill="url(#beam-${uid})"/>
+          <circle cx="96" cy="100" r="24" fill="url(#tailhalo-${uid})"/>
+        </g>
+
+        <!-- Car Body Group (subtle suspension bounce only when moving) -->
+        <g data-role="carBodyGroup">
+          <!-- Roof antenna -->
+          <line x1="150" y1="28" x2="134" y2="8" stroke="#252B31" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="134" cy="8" r="1.4" fill="#A8B2BC"/>
+          <!-- Roof spoiler -->
+          <path d="M 122 47 C 114 43, 106 41, 98 44 C 104 49, 114 52, 126 53 Z" fill="#4B545E"/>
+
+          <!-- Authentic rounded Nissan March (K13) 5-door hatchback silhouette facing RIGHT -->
+          <path d="M 98 142 C 88 139, 84 128, 88 112 C 91 98, 94 84, 102 71 C 116 49, 139 32, 170 25 C 209 16, 260 15, 302 20 C 344 25, 376 40, 404 62 C 434 65, 470 70, 500 83 C 516 90, 527 104, 530 122 C 531 135, 524 146, 510 147 L 467 147 A 37 37 0 0 0 393 147 L 199 147 A 37 37 0 0 0 125 147 Z"
+            fill="url(#body-${uid})" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+
+          <!-- Side skirt & front bumper lower intake -->
+          <path d="M 199 138 L 393 138 L 391 147 L 201 147 Z" fill="#252B31" opacity="0.65"/>
+          <path d="M 504 135 L 526 132 C 525 140, 519 146, 506 146 Z" fill="#171B1E" opacity="0.88"/>
+          <!-- Clearcoat shoulder highlight & roof edge highlight -->
+          <path d="M 118 92 C 206 76, 332 74, 462 84" fill="none" stroke="url(#clearcoat-${uid})" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M 182 26 C 228 18, 278 18, 322 25" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.6" stroke-linecap="round"/>
+
+          <!-- Greenhouse Windows -->
+          <path d="M 134 62 C 158 34, 206 23, 270 24 C 316 25, 354 38, 381 62 C 384 65, 381 69, 375 69 L 140 69 C 134 69, 130 66, 134 62 Z"
+            fill="url(#glass-${uid})" stroke="#131619" stroke-width="1.8"/>
+          <g clip-path="url(#glassClip-${uid})">
+            <rect x="208" y="46" width="18" height="26" rx="6" fill="#14191D" opacity="0.65"/>
+            <rect x="294" y="44" width="18" height="28" rx="6" fill="#14191D" opacity="0.65"/>
+            <polygon points="176,70 208,26 230,24 196,70" fill="rgba(255,255,255,0.09)"/>
+            <polygon points="298,70 328,30 346,35 316,70" fill="rgba(255,255,255,0.08)"/>
+            <!-- Blacked-out B-pillar -->
+            <path d="M 256 23 L 270 23 L 265 70 L 250 70 Z" fill="#121518"/>
+          </g>
+
+          <!-- Door shutlines, fuel cap, amber fender indicator & chrome handles -->
+          <path d="M 264 69 L 256 138" fill="none" stroke="rgba(14,18,22,0.45)" stroke-width="1.1"/>
+          <path d="M 375 69 C 378 90, 375 114, 366 138" fill="none" stroke="rgba(14,18,22,0.42)" stroke-width="1.1"/>
+          <rect x="142" y="88" width="13" height="11" rx="3" fill="none" stroke="rgba(14,18,22,0.32)" stroke-width="0.9"/>
+          <ellipse cx="408" cy="100" rx="3.4" ry="1.8" fill="#E89A3C"/>
+          <rect x="282" y="82" width="22" height="4.8" rx="2.4" fill="#A8B2BC" stroke="rgba(14,18,22,0.28)" stroke-width="0.6"/>
+          <rect x="196" y="83" width="20" height="4.5" rx="2.2" fill="#A8B2BC" stroke="rgba(14,18,22,0.28)" stroke-width="0.6"/>
+          <!-- Side mirror -->
+          <path d="M 360 62 C 368 55, 382 57, 386 66 C 382 72, 368 74, 360 70 Z" fill="#75808A" stroke="rgba(255,255,255,0.26)" stroke-width="0.8"/>
+
+          <!-- Teardrop Headlight -->
+          <path d="M 464 81 C 484 78, 507 85, 515 98 C 505 105, 482 103, 465 95 C 459 92, 459 84, 464 81 Z" fill="#EFF3F7" stroke="#6B757E" stroke-width="0.8"/>
+          <ellipse cx="495" cy="91" rx="8.5" ry="5" fill="#C9D8E4"/>
+          <circle cx="497" cy="91" r="2.8" fill="#F9FAF8"/>
+
+          <!-- Contoured Taillight -->
+          <path d="M 93 81 C 103 78, 112 81, 116 93 C 116 105, 107 111, 92 111 C 90 100, 90 90, 93 81 Z" fill="#CD4C4C" stroke="#5A2020" stroke-width="0.8"/>
+          <path d="M 92 97 L 112 97" stroke="#FFE3E3" stroke-width="2" opacity="0.84"/>
+        </g>
+
+        <!-- Zero-Slip Wheels: Rear (162, 134), Front (430, 134), Outer Radius R = 34 -->
+        ${buildWheelAssembly(162, 134, 'wheel-rear', 'rear', uid)}
+        ${buildWheelAssembly(430, 134, 'wheel-front', 'front', uid)}
+      </svg>`;
+    }
+
+    function albumSvg(c) {
+      return `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;">
+        <rect width="100" height="100" fill="${c[0]}"/>
+        <circle cx="76" cy="24" r="30" fill="${c[1]}" opacity="0.88"/>
+        <rect x="-12" y="54" width="96" height="68" rx="22" transform="rotate(-14 26 76)" fill="${c[2]}" opacity="0.86"/>
+      </svg>`;
+    }
+
+    function buildScreenHTML(uid, lockTheme) {
+      return `
+      <div class="hu-screen" data-palette="sage" data-theme="${lockTheme || 'light'}" data-lock="${lockTheme || ''}" data-hand="rhd" data-lyric-size="normal">
+        <div class="ambient-layer amb-weather"></div>
+        <div class="ambient-layer amb-music"></div>
+
+        <!-- ROW 1: 48px TOP STATUS BAR -->
+        <header class="row-top">
+          <div class="rt-left">
+            <span class="sys-pill"><span class="dot-ok"></span>Parung Panjang • GPS Terhubung</span>
+            <span class="sys-pill">BT Audio</span>
+          </div>
+          <div class="rt-right">
+            <button class="sys-pill btn tabular" data-action="cycleWeather" data-role="topWeatherPill">29°C • Cerah</button>
+            <button class="sys-pill btn" data-action="cycleThemeMode" data-role="topThemePill">Auto</button>
+            <button class="icon-circle-btn" data-action="openOverlay" data-overlay="settings" title="Setelan Launcher">${icon('gear', 15)}</button>
+          </div>
+        </header>
+
+        <!-- ROW 2: 668px MAIN WORKSPACE -->
+        <main class="row-main">
+          <!-- LEFT COLUMN (548px): DRIVING COCKPIT -->
+          <section class="col-cockpit">
+            <!-- 1. HERO CLOCK + DATE + GANJIL/GENAP (TOP) -->
+            <div class="clock-date-row">
+              <div class="hero-clock-wrap">
+                <div class="hero-clock tabular"><span data-role="clockH">14</span><span class="clock-colon" data-role="clockColon">:</span><span data-role="clockM">03</span></div>
+                <span class="clock-wib">WIB</span>
+              </div>
+              <div class="date-gage-block">
+                <div class="date-str tabular" data-role="dateStr">Kamis, 24 Des 2026</div>
+                <button class="gage-pill alert" data-role="gagePill" data-action="openSheet" data-sheet="gage">Tgl Genap • Plat Ganjil</button>
+              </div>
+            </div>
+
+            <!-- 2. GREETING BLOCK (DIRECTLY BELOW CLOCK/DATE!) -->
+            <div class="greeting-block">
+              <div class="greet-icon-wrap" data-role="greetIcon"></div>
+              <div class="greet-text-wrap">
+                <div class="greet-title" data-role="greetTitle">Selamat siang, Kizzie</div>
+                <div class="greet-sub" data-role="greetSub">Waktunya meluncur santai siang ini.</div>
+              </div>
+            </div>
+
+            <div class="h-hairline"></div>
+
+            <!-- 3. SPEEDOMETER (NO Alt/Trip) + ADAPTIVE WEATHER -->
+            <div class="speed-weather-row">
+              <div class="speed-box">
+                ${buildSpeedometerSvg()}
+                <div class="speed-center">
+                  <div class="speed-num tabular" data-role="speedVal">0</div>
+                  <div class="speed-unit">km/h</div>
+                  <div class="gps-chip" data-role="gpsChip"><span class="dot-ok"></span><span data-role="gpsText">GPS</span></div>
+                </div>
+              </div>
+              <div class="sw-vline"></div>
+              <div class="weather-box" data-action="cycleWeather" title="Klik untuk ganti cuaca">
+                <div class="wb-head">
+                  <span data-role="wIcon"></span>
+                  <div class="wb-temp tabular" data-role="wTemp">29°</div>
+                </div>
+                <div>
+                  <div class="wb-cond-row">
+                    <span class="wb-cond" data-role="wLabel">Cerah Berawan</span>
+                    <span class="wet-badge hidden" data-role="wetBadge">Jalan Basah</span>
+                  </div>
+                  <div class="wb-meta tabular" data-role="wMeta">62% • Hujan 15%</div>
+                </div>
+                <div class="wb-slots" data-role="wSlots"></div>
+              </div>
+            </div>
+
+            <div class="h-hairline"></div>
+
+            <!-- 4. NISSAN MARCH (K13) ABU METALIK STUDIO SHOWCASE -->
+            <div class="car-zone">
+              <div class="car-meta-bar">
+                <span class="car-label">Nissan March K13 • Abu Metalik</span>
+                <div class="car-pill-row">
+                  <button class="car-pill" data-action="cycleWheel" data-role="carWheel">TE37 Silver</button>
+                  <button class="car-pill plate tabular" data-action="togglePlate" data-role="carPlate">B 1355 UZX</button>
+                  <button class="car-pill" data-action="cycleLights" data-role="carLightsBtn">${icon('bulb', 11)} <span>Auto</span></button>
+                </div>
+              </div>
+              <div class="car-svg-wrap">${nissanMarchSvg(uid)}</div>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN (1fr): BITCHORD, INLINE SYNCED LYRICS & SHORTCUTS -->
+          <section class="col-media">
+            <div class="np-header">
+              <div class="album-art" data-role="albumArt"></div>
+              <div class="np-info">
+                <div class="np-top-line">
+                  <button class="src-badge" data-action="openSheet" data-sheet="bitchord">
+                    <span class="eq"><span></span><span></span><span></span></span>
+                    <span data-role="srcLabel">BitChord • MediaSession</span>
+                  </button>
+                  <div class="np-btns">
+                    <button class="btn-icon" data-action="prevSong" title="Sebelumnya">${icon('prev', 16)}</button>
+                    <button class="btn-play" data-action="togglePlay" data-role="playBtn" title="Putar / Jeda">${icon('pause', 18)}</button>
+                    <button class="btn-icon" data-action="nextSong" title="Berikutnya">${icon('next', 16)}</button>
+                  </div>
+                </div>
+                <div class="np-title" data-role="trackTitle">Lampu Kota</div>
+                <div class="np-artist" data-role="trackArtist">Senja Lintas • Perjalanan Tenang</div>
+                <div class="seek-row">
+                  <div class="seek-hit" data-action="seek">
+                    <div class="seek-rail"><div class="seek-fill" data-role="progFill" style="width:22%;"></div></div>
+                  </div>
+                  <div class="seek-time tabular" data-role="pbTime">00:48 / 03:30</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-hairline"></div>
+
+            <!-- Inline Live Synced Lyrics -->
+            <div class="lyrics-section">
+              <div class="lyrics-head">
+                <span class="sec-label" data-role="lyricsHeadLabel">Lirik Sinkron • MediaSession</span>
+                <button class="btn-mini" data-action="openOverlay" data-overlay="lyrics">${icon('lyrics', 12)} <span>Layar Penuh</span></button>
+              </div>
+              <div class="lyrics-vp">
+                <div class="lyrics-track" data-role="lyricsInline"></div>
+              </div>
+            </div>
+
+            <div class="h-hairline"></div>
+
+            <!-- Home App Shortcuts Row -->
+            <div class="shortcuts-bar">
+              <div class="sc-head">
+                <span class="sec-label">Pintasan Aplikasi</span>
+                <button class="btn-mini" data-action="openOverlay" data-overlay="apps">Atur</button>
+              </div>
+              <div class="sc-row" data-role="shortcutsRow"></div>
+            </div>
+          </section>
+
+          <!-- SLIM VOLUME RAIL (60px) -->
+          <aside class="col-volume">
+            <div class="vol-num tabular" data-role="volNum">65</div>
+            <div class="vol-track" data-role="volTrack" title="Geser atau scroll untuk volume">
+              <div class="vol-fill" data-role="volFill" style="height:65%;"><div class="vol-grip"></div></div>
+            </div>
+            <button class="vol-mute" data-action="toggleMute" data-role="muteBtn" title="Mute">${icon('vol', 19)}</button>
+          </aside>
+        </main>
+
+        <!-- ROW 3: 84px DEDICATED FLOATING PILL DOCK -->
+        <footer class="row-dock">
+          <nav class="floating-dock" aria-label="Navigasi Utama">
+            <button class="dock-btn active" data-action="dock" data-dock="home">${icon('home', 18)} <span>Beranda</span></button>
+            <button class="dock-btn" data-action="dock" data-dock="maps">${icon('map', 18)} <span>Peta</span></button>
+            <button class="dock-btn" data-action="dock" data-dock="lyrics">${icon('lyrics', 18)} <span>Lirik</span></button>
+            <button class="dock-btn" data-action="dock" data-dock="camera">${icon('cam', 18)} <span>Kamera</span></button>
+            <button class="dock-btn" data-action="dock" data-dock="apps">${icon('apps', 18)} <span>Apps</span></button>
+          </nav>
+        </footer>
+
+        <!-- OVERLAY: SETELAN LAUNCHER -->
+        <div class="hu-overlay" data-overlay-panel="settings">
+          <div class="ov-head">
+            <div>
+              <div style="font-size:21px;font-weight:800;">Setelan Launcher</div>
+              <div style="font-size:12px;font-weight:600;color:var(--on-surface-var);">Semua perubahan tersimpan otomatis di localStorage.</div>
+            </div>
+            <button class="ov-btn" data-action="closeOverlay">${icon('close', 14)} Tutup</button>
+          </div>
+          <div class="settings-shell">
+            <div class="settings-nav" data-role="settingsNav"></div>
+            <div class="settings-pane" data-role="settingsPane"></div>
+          </div>
+        </div>
+
+        <!-- OVERLAY: GOOGLE MAPS -->
+        <div class="hu-overlay" data-overlay-panel="maps">
+          <div class="ov-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+                <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:var(--primary-container);color:var(--on-primary-container);">Intent: Google Maps (com.google.android.apps.maps)</span>
+                <span class="gage-pill alert" data-role="mapGagePill" style="padding:2px 9px;font-size:10.5px;"></span>
+              </div>
+              <div style="font-size:20px;font-weight:800;">Parung Panjang → Senayan / Sudirman • 48 mnt</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="ov-btn" style="background:var(--primary-container);border-color:transparent;color:var(--on-primary-container);" data-action="launchGmaps">Buka Google Maps</button>
+              <button class="ov-btn" data-action="closeOverlay">${icon('close', 14)} Tutup</button>
+            </div>
+          </div>
+          <div style="flex:1;border-radius:22px;overflow:hidden;background:var(--surface-high);">
+            <svg viewBox="0 0 1220 460" style="width:100%;height:100%;">
+              <path d="M0 140 H1220 M0 300 H1220 M240 0 V460 M600 0 V460 M960 0 V460" stroke="var(--outline)" stroke-width="26"/>
+              <path d="M240 390 L240 300 L600 300 L600 140 L960 140" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="240" cy="390" r="13" fill="var(--secondary)"/>
+              <circle cx="960" cy="140" r="15" fill="var(--primary)"/>
+              <text x="268" y="396" fill="var(--on-surface)" font-size="18" font-weight="700">Parung Panjang</text>
+              <text x="790" y="108" fill="var(--on-surface)" font-size="18" font-weight="700">Senayan / Sudirman</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- OVERLAY: FULLSCREEN LYRICS -->
+        <div class="hu-overlay" data-overlay-panel="lyrics">
+          <div class="ov-head">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--on-surface-dim);">BitChord • Lirik Layar Penuh</span>
+              <div class="st-pills">
+                <button class="st-pill" data-action="setLyricSrc" data-src="mediasession" data-role="fsMs">MediaSession / Broadcast</button>
+                <button class="st-pill" data-action="setLyricSrc" data-src="lrclib" data-role="fsLrc">Fallback LRC (Auto)</button>
+              </div>
+            </div>
+            <button class="ov-btn" data-action="closeOverlay">${icon('close', 14)} Tutup</button>
+          </div>
+          <div style="display:grid;grid-template-columns:300px 1fr;gap:38px;flex:1;align-items:center;min-height:0;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div data-role="fsArt" style="width:248px;height:248px;border-radius:24px;overflow:hidden;"></div>
+              <div style="width:248px;">
+                <div data-role="fsTitle" style="font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                <div data-role="fsArtist" style="font-size:13px;font-weight:600;color:var(--on-surface-var);"></div>
+                <div class="seek-hit" data-action="seek" style="margin-top:8px;">
+                  <div class="seek-rail"><div class="seek-fill" data-role="fsProgFill"></div></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px;">
+                  <button class="btn-icon" data-action="prevSong">${icon('prev', 20)}</button>
+                  <button class="btn-play" style="width:48px;height:48px;" data-action="togglePlay" data-role="fsPlayBtn">${icon('pause', 22)}</button>
+                  <button class="btn-icon" data-action="nextSong">${icon('next', 20)}</button>
+                </div>
+              </div>
+            </div>
+            <div class="lyrics-fs-vp">
+              <div class="lyrics-fs-track" data-role="lyricsFs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVERLAY: KAMERA MUNDUR / AVM -->
+        <div class="hu-overlay" data-overlay-panel="camera" style="background:#0E1211;color:#ECEFE9;">
+          <div class="ov-head">
+            <div style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;">
+              <span style="padding:3px 11px;border-radius:99px;background:#4A2323;color:#FCE2E2;font-size:13px;">R</span>
+              <span>AVM / Gigi Mundur (R)</span>
+            </div>
+            <button class="ov-btn" style="background:#222826;border-color:rgba(255,255,255,0.12);color:#ECEFE9;" data-action="closeOverlay">Tutup</button>
+          </div>
+          <div style="flex:1;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1A201E 0%,#232927 48%,#131615 100%);">
+            <svg viewBox="0 0 1180 460" style="width:100%;height:100%;">
+              <path d="M180 450 Q320 270 440 140 M1000 450 Q860 270 740 140" stroke="#A3D9C9" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M250 370 H930" stroke="#F09999" stroke-width="4" stroke-dasharray="16 10"/>
+              <path d="M325 280 H855" stroke="#F4BFA2" stroke-width="4" stroke-dasharray="16 10"/>
+              <path d="M395 200 H785" stroke="#A3D9C9" stroke-width="4" stroke-dasharray="16 10"/>
+              <text x="948" y="376" fill="#F09999" font-size="16" font-weight="700">0.5 m</text>
+              <text x="872" y="286" fill="#F4BFA2" font-size="16" font-weight="700">1.0 m</text>
+              <text x="802" y="206" fill="#A3D9C9" font-size="16" font-weight="700">2.0 m</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- OVERLAY: ALL APPS DRAWER -->
+        <div class="hu-overlay" data-overlay-panel="apps">
+          <div class="ov-head">
+            <div>
+              <div style="font-size:21px;font-weight:800;">Semua Aplikasi</div>
+              <div style="font-size:12px;font-weight:600;color:var(--on-surface-var);">Sematkan (Pin) atau lepas (Unpin) untuk menyinkronkan Pintasan Aplikasi di Beranda.</div>
+            </div>
+            <button class="ov-btn" data-action="closeOverlay">${icon('close', 14)} Tutup</button>
+          </div>
+          <div class="app-grid" data-role="appGrid"></div>
+        </div>
+
+        <!-- MODAL SHEET -->
+        <div class="hu-sheet-bg" data-role="sheetBg" data-action="closeSheetBg">
+          <div class="hu-sheet" data-role="sheetBody"></div>
+        </div>
+
+        <div class="hu-toast" data-role="toast"></div>
+      </div>`;
+    }
+
+    document.querySelector('[data-mount="single"]').innerHTML = buildScreenHTML('s', '');
+    document.querySelector('[data-mount="light"]').innerHTML  = buildScreenHTML('l', 'light');
+    document.querySelector('[data-mount="dark"]').innerHTML   = buildScreenHTML('d', 'dark');
+
+    function resizeFrames() {
+      document.querySelectorAll('.hu-viewport').forEach(vp => {
+        const scr = vp.querySelector('.hu-screen');
+        if (scr && vp.clientWidth > 0) scr.style.transform = `scale(${vp.clientWidth / 1280})`;
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.querySelectorAll('[data-role="toast"]').forEach(el => {
+        el.textContent = msg;
+        el.classList.add('show');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        document.querySelectorAll('[data-role="toast"]').forEach(el => el.classList.remove('show'));
+      }, 2200);
+    }
+
+    function activeLyricIdx(song, elapsed) {
+      let idx = 0;
+      for (let i = 0; i < song.lyrics.length; i++) if (elapsed >= song.lyrics[i].t) idx = i;
+      return idx;
+    }
+
+    function renderLyrics(el, song, idx, stepPx) {
+      if (!el) return;
+      if (el.dataset.song !== String(state.songIdx)) {
+        el.dataset.song = String(state.songIdx);
+        el.innerHTML = song.lyrics.map(l => `<div class="lyric-line" data-action="jumpLyric" data-time="${l.t}">${l.text}</div>`).join('');
+      }
+      el.querySelectorAll('.lyric-line').forEach((line, i) => {
+        line.classList.remove('active', 'd1', 'd2');
+        const dist = Math.abs(i - idx);
+        if (dist === 0) line.classList.add('active');
+        else if (dist === 1) line.classList.add('d1');
+        else if (dist === 2) line.classList.add('d2');
+      });
+      el.style.transform = `translateY(${-(idx * stepPx)}px)`;
+    }
+
+    function renderSettingsPane(navEl, paneEl) {
+      const tabs = [
+        { id: 'theme',  label: 'Tema & Palet Pastel', icon: 'sun' },
+        { id: 'greet',  label: 'Sapaan & Nama',       icon: 'sunset' },
+        { id: 'car',    label: 'Kendaraan & Plat',    icon: 'bulb' },
+        { id: 'layout', label: 'Ergonomi & Layar',    icon: 'apps' },
+        { id: 'system', label: 'Sistem AC8257',       icon: 'gear' }
+      ];
+      navEl.innerHTML = tabs.map(t => `<button class="sn-tab ${state.settingsTab===t.id?'active':''}" data-action="setSettingsTab" data-tab="${t.id}">${icon(t.icon, 16)} <span>${t.label}</span></button>`).join('');
+
+      const c = state.cfg;
+      if (state.settingsTab === 'theme') {
+        paneEl.innerHTML = `
+          <div class="st-row">
+            <div><div class="st-title">Mode Tampilan</div><div class="st-desc">Auto mengikuti jam (gelap 18:00–04:59).</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.themeMode==='light'?'active':''}" data-action="cfg" data-k="themeMode" data-v="light">Light</button>
+              <button class="st-pill ${c.themeMode==='dark'?'active':''}" data-action="cfg" data-k="themeMode" data-v="dark">Dark</button>
+              <button class="st-pill ${c.themeMode==='auto'?'active':''}" data-action="cfg" data-k="themeMode" data-v="auto">Auto</button>
+            </div>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Palet Pastel Material 3</div><div class="st-desc">Berubah langsung di kedua mode Light &amp; Dark.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.palette==='sage'?'active':''}" data-action="cfg" data-k="palette" data-v="sage"><span class="swatch-dot" style="background:#4B8B7B;"></span>Sage Mint</button>
+              <button class="st-pill ${c.palette==='terracotta'?'active':''}" data-action="cfg" data-k="palette" data-v="terracotta"><span class="swatch-dot" style="background:#B56E52;"></span>Earth Terracotta</button>
+              <button class="st-pill ${c.palette==='sky'?'active':''}" data-action="cfg" data-k="palette" data-v="sky"><span class="swatch-dot" style="background:#5A8DB8;"></span>Sky Breeze</button>
+              <button class="st-pill ${c.palette==='rose'?'active':''}" data-action="cfg" data-k="palette" data-v="rose"><span class="swatch-dot" style="background:#B47285;"></span>Rose Quartz</button>
+            </div>
+          </div>`;
+      } else if (state.settingsTab === 'greet') {
+        paneEl.innerHTML = `
+          <div class="st-row">
+            <div><div class="st-title">Nama Panggilan</div><div class="st-desc">Ditampilkan pada sapaan di bawah jam &amp; tanggal.</div></div>
+            <input class="st-input" type="text" value="${c.nickname}" data-cfg-input="nickname" />
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Gaya Sapaan</div><div class="st-desc">Sesuaikan kehangatan sapaan sehari-hari.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.greetStyle==='warm'?'active':''}" data-action="cfg" data-k="greetStyle" data-v="warm">Hangat &amp; Intim</button>
+              <button class="st-pill ${c.greetStyle==='short'?'active':''}" data-action="cfg" data-k="greetStyle" data-v="short">Ringkas</button>
+              <button class="st-pill ${c.greetStyle==='formal'?'active':''}" data-action="cfg" data-k="greetStyle" data-v="formal">Formal</button>
+            </div>
+          </div>`;
+      } else if (state.settingsTab === 'car') {
+        paneEl.innerHTML = `
+          <div class="st-row">
+            <div><div class="st-title">Nomor Plat</div><div class="st-desc">Otomatis hitung ulang aturan Ganjil/Genap.</div></div>
+            <input class="st-input tabular" type="text" value="${c.plate}" data-cfg-input="plate" />
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Privasi Plat</div><div class="st-desc">Samarkan menjadi B •••• ••• di layar.</div></div>
+            <button class="st-toggle ${c.hidePlate?'on':''}" data-action="cfgToggle" data-k="hidePlate"></button>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Model Velg Silver</div><div class="st-desc">Berputar zero-slip searah laju mobil.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.wheelStyle==='te37'?'active':''}" data-action="cfg" data-k="wheelStyle" data-v="te37">TE37 Silver</button>
+              <button class="st-pill ${c.wheelStyle==='rpf1'?'active':''}" data-action="cfg" data-k="wheelStyle" data-v="rpf1">Enkei RPF1 Silver</button>
+              <button class="st-pill ${c.wheelStyle==='work'?'active':''}" data-action="cfg" data-k="wheelStyle" data-v="work">Work RS II Silver</button>
+            </div>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Warna Kaliper Rem</div><div class="st-desc">Tetap diam saat velg berputar.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.caliperColor==='red'?'active':''}" data-action="cfg" data-k="caliperColor" data-v="red">Brembo Red</button>
+              <button class="st-pill ${c.caliperColor==='silver'?'active':''}" data-action="cfg" data-k="caliperColor" data-v="silver">Stealth Silver</button>
+              <button class="st-pill ${c.caliperColor==='mint'?'active':''}" data-action="cfg" data-k="caliperColor" data-v="mint">Pastel Mint</button>
+            </div>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Lampu Utama / DRL</div><div class="st-desc">Sorot lampu otomatis di mode malam.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.lightsMode==='auto'?'active':''}" data-action="cfg" data-k="lightsMode" data-v="auto">Auto Malam</button>
+              <button class="st-pill ${c.lightsMode==='on'?'active':''}" data-action="cfg" data-k="lightsMode" data-v="on">Hidup</button>
+              <button class="st-pill ${c.lightsMode==='off'?'active':''}" data-action="cfg" data-k="lightsMode" data-v="off">Mati</button>
+            </div>
+          </div>`;
+      } else if (state.settingsTab === 'layout') {
+        paneEl.innerHTML = `
+          <div class="st-row">
+            <div><div class="st-title">Posisi Volume Rail</div><div class="st-desc">Pindah mulus tanpa tumpang tindih.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.hand==='rhd'?'active':''}" data-action="cfg" data-k="hand" data-v="rhd">Setir Kanan / RHD</button>
+              <button class="st-pill ${c.hand==='lhd'?'active':''}" data-action="cfg" data-k="hand" data-v="lhd">Setir Kiri / LHD</button>
+            </div>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Ukuran Font Lirik</div><div class="st-desc">Keterbacaan lirik sinkron di Beranda.</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.lyricSize==='compact'?'active':''}" data-action="cfg" data-k="lyricSize" data-v="compact">Ringkas</button>
+              <button class="st-pill ${c.lyricSize==='normal'?'active':''}" data-action="cfg" data-k="lyricSize" data-v="normal">Normal</button>
+              <button class="st-pill ${c.lyricSize==='large'?'active':''}" data-action="cfg" data-k="lyricSize" data-v="large">Besar</button>
+            </div>
+          </div>`;
+      } else {
+        paneEl.innerHTML = `
+          <div class="st-row">
+            <div><div class="st-title">Sumber Lirik Default</div><div class="st-desc">Integrasi BitChord (com.music.bitchord.LauncherDefault).</div></div>
+            <div class="st-pills">
+              <button class="st-pill ${c.lyricSrc==='mediasession'?'active':''}" data-action="cfg" data-k="lyricSrc" data-v="mediasession">MediaSession / Broadcast</button>
+              <button class="st-pill ${c.lyricSrc==='lrclib'?'active':''}" data-action="cfg" data-k="lyricSrc" data-v="lrclib">Fallback LRC Auto</button>
+            </div>
+          </div>
+          <div class="st-row">
+            <div>
+              <div class="st-title">Animasi Cuaca (Ringan 30fps)</div>
+              <div class="st-desc">Status: <strong>${c.weatherAnim ? (state.overlay ? 'Auto-Pause (onPause)' : 'Aktif • 28 partikel / 30fps') : 'Nonaktif (Hemat GPU)'}</strong></div>
+            </div>
+            <button class="st-toggle ${c.weatherAnim?'on':''}" data-action="cfgToggle" data-k="weatherAnim"></button>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Info Sistem</div><div class="st-desc">AC8257 • CVD1900-6-DJ-EN • Android 9 API 28 • 1280×800</div></div>
+          </div>
+          <div class="st-row">
+            <div><div class="st-title">Reset ke Bawaan</div><div class="st-desc">Kembalikan seluruh preferensi launcher ke default.</div></div>
+            <button class="ov-btn" style="background:var(--danger-container);border-color:transparent;color:var(--on-danger-container);" data-action="resetCfg">Reset ke Bawaan</button>
+          </div>`;
+      }
+    }
+
+    function sheetHtml(gage) {
+      if (state.sheet === 'gage') {
+        return `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);">Detail Ganjil / Genap Jakarta</div>
+              <div style="font-size:20px;font-weight:800;margin-top:2px;">${gage.label}</div>
+            </div>
+            <button class="btn-icon" data-action="closeSheet">${icon('close', 18)}</button>
+          </div>
+          <div class="sheet-line"><span style="color:var(--on-surface-var);">Status Hari Ini</span><span class="gage-pill ${gage.cls}" style="cursor:default;">${gage.pill}</span></div>
+          <div class="sheet-line"><span style="color:var(--on-surface-var);">Nomor Plat</span><span class="tabular" style="font-weight:800;">${displayPlate()}</span></div>
+          <div class="sheet-line"><span style="color:var(--on-surface-var);">Jam Aktif</span><span class="tabular" style="font-weight:700;">06:00–10:00 &amp; 16:00–21:00 WIB</span></div>
+          <p style="font-size:12.5px;line-height:1.55;color:var(--on-surface-var);margin:12px 0 0;">${gage.detail}</p>`;
+      }
+      return `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--secondary);">com.music.bitchord.LauncherDefault</div>
+            <div style="font-size:20px;font-weight:800;margin-top:2px;">Integrasi Lirik BitChord</div>
+          </div>
+          <button class="btn-icon" data-action="closeSheet">${icon('close', 18)}</button>
+        </div>
+        <p style="font-size:13px;line-height:1.55;color:var(--on-surface-var);margin:6px 0;">
+          <strong style="color:var(--on-surface);">MediaSession / NotificationListenerService:</strong> Membaca metadata, durasi, posisi waktu, dan lirik sinkron langsung dari BitChord.
+        </p>
+        <p style="font-size:13px;line-height:1.55;color:var(--on-surface-var);margin:6px 0 14px;">
+          <strong style="color:var(--on-surface);">Fallback LRC Auto:</strong> Mengambil file <code>.lrc</code> otomatis saat metadata tidak menyertakan baris lirik.
+        </p>
+        <div class="st-pills">
+          <button class="st-pill ${state.cfg.lyricSrc==='mediasession'?'active':''}" data-action="setLyricSrc" data-src="mediasession">MediaSession / Broadcast</button>
+          <button class="st-pill ${state.cfg.lyricSrc==='lrclib'?'active':''}" data-action="setLyricSrc" data-src="lrclib">Fallback LRC (Auto)</button>
+        </div>`;
+    }
+
+    function syncUI() {
+      const c = state.cfg;
+      const greet = getGreeting();
+      const gage = getGageInfo();
+      const song = SONGS[state.songIdx];
+      const lIdx = activeLyricIdx(song, state.elapsed);
+      const w = WEATHER[state.weather];
+      const pct = Math.min(100, (state.elapsed / song.duration) * 100);
+      const activeTheme = resolvedTheme();
+
+      document.querySelectorAll('.hu-screen').forEach(scr => {
+        const lock = scr.dataset.lock;
+        const theme = lock || activeTheme;
+        scr.setAttribute('data-theme', theme);
+        scr.setAttribute('data-palette', c.palette);
+        scr.setAttribute('data-hand', c.hand);
+        scr.setAttribute('data-lyric-size', c.lyricSize);
+        scr.classList.toggle('playing', state.playing);
+
+        scr.style.setProperty('--w-amb', state.weather === 'sunny' ? 'var(--amb-sunny)' : (state.weather === 'cloudy' ? 'var(--amb-cloudy)' : 'var(--amb-rain)'));
+        scr.style.setProperty('--m-amb', theme === 'light' ? song.ambLight : song.ambDark);
+
+        // Row 1
+        scr.querySelector('[data-role="topWeatherPill"]').textContent = `${w.temp}°C • ${state.weather === 'sunny' ? 'Cerah' : (state.weather === 'cloudy' ? 'Berawan' : 'Hujan')}`;
+        scr.querySelector('[data-role="topThemePill"]').textContent = c.themeMode === 'auto' ? `Auto (${theme === 'light' ? 'Light' : 'Dark'})` : (c.themeMode === 'light' ? 'Light' : 'Dark');
+
+        // Row 2 Left: Clock & Date (TOP)
+        scr.querySelector('[data-role="clockH"]').textContent = fmt2(state.hour);
+        scr.querySelector('[data-role="clockM"]').textContent = fmt2(state.min);
+        scr.querySelector('[data-role="clockColon"]').classList.toggle('dim', state.sec % 2 === 1);
+        scr.querySelector('[data-role="dateStr"]').textContent = gage.label;
+        const gp = scr.querySelector('[data-role="gagePill"]');
+        gp.className = `gage-pill ${gage.cls}`;
+        gp.textContent = gage.pill;
+        const mgp = scr.querySelector('[data-role="mapGagePill"]');
+        mgp.className = `gage-pill ${gage.cls}`;
+        mgp.textContent = gage.pill;
+
+        // Greeting (BELOW Clock & Date!)
+        scr.querySelector('[data-role="greetIcon"]').innerHTML = icon(greet.icon, 14);
+        scr.querySelector('[data-role="greetTitle"]').textContent = greet.title;
+        scr.querySelector('[data-role="greetSub"]').textContent = greet.sub;
+
+        // Weather
+        scr.querySelector('[data-role="wIcon"]').innerHTML = weatherSvg(state.weather, 40);
+        scr.querySelector('[data-role="wTemp"]').textContent = `${w.temp}°`;
+        scr.querySelector('[data-role="wLabel"]').textContent = w.label;
+        scr.querySelector('[data-role="wetBadge"]').classList.toggle('hidden', !w.wet);
+        scr.querySelector('[data-role="wMeta"]').textContent = `${w.hum}% • Hujan ${w.rain}%`;
+        scr.querySelector('[data-role="wSlots"]').innerHTML = w.slots.map(s => `<div class="wb-slot"><span class="wb-slot-t tabular">${s[0]}</span><span class="wb-slot-v tabular">${s[1]}</span></div>`).join('');
+
+        // Car meta & lights
+        const lightsOn = c.lightsMode === 'on' || (c.lightsMode === 'auto' && theme === 'dark');
+        scr.querySelector('[data-role="carLights"]').style.opacity = lightsOn ? '1' : '0';
+        scr.querySelectorAll('[data-role="spokes-te37"]').forEach(el => el.style.display = c.wheelStyle === 'te37' ? 'block' : 'none');
+        scr.querySelectorAll('[data-role="spokes-rpf1"]').forEach(el => el.style.display = c.wheelStyle === 'rpf1' ? 'block' : 'none');
+        scr.querySelectorAll('[data-role="spokes-work"]').forEach(el => el.style.display = c.wheelStyle === 'work' ? 'block' : 'none');
+        scr.querySelectorAll('[data-role="caliper"]').forEach(el => el.setAttribute('fill', CALIPERS[c.caliperColor]));
+        scr.querySelector('[data-role="carPlate"]').textContent = displayPlate();
+        scr.querySelector('[data-role="carWheel"]').textContent = WHEEL_LABELS[c.wheelStyle];
+        const lBtn = scr.querySelector('[data-role="carLightsBtn"]');
+        lBtn.classList.toggle('on', lightsOn);
+        lBtn.querySelector('span').textContent = c.lightsMode === 'auto' ? (lightsOn ? 'Auto On' : 'Auto') : (c.lightsMode === 'on' ? 'Hidup' : 'Mati');
+
+        // BitChord & Lyrics
+        scr.querySelector('[data-role="albumArt"]').innerHTML = albumSvg(song.art);
+        scr.querySelector('[data-role="fsArt"]').innerHTML = albumSvg(song.art);
+        const srcShort = c.lyricSrc === 'mediasession' ? 'MediaSession' : 'Fallback LRC Auto';
+        scr.querySelector('[data-role="srcLabel"]').textContent = `BitChord • ${srcShort}`;
+        scr.querySelector('[data-role="lyricsHeadLabel"]').textContent = `Lirik Sinkron • ${srcShort}`;
+        scr.querySelector('[data-role="trackTitle"]').textContent = song.title;
+        scr.querySelector('[data-role="trackArtist"]').textContent = `${song.artist} • ${song.album}`;
+        scr.querySelector('[data-role="fsTitle"]').textContent = song.title;
+        scr.querySelector('[data-role="fsArtist"]').textContent = `${song.artist} • ${song.album}`;
+        scr.querySelector('[data-role="progFill"]').style.width = `${pct.toFixed(1)}%`;
+        scr.querySelector('[data-role="fsProgFill"]').style.width = `${pct.toFixed(1)}%`;
+        scr.querySelector('[data-role="pbTime"]').textContent = `${fmtSec(state.elapsed)} / ${fmtSec(song.duration)}`;
+        scr.querySelector('[data-role="playBtn"]').innerHTML = icon(state.playing ? 'pause' : 'play', 18);
+        scr.querySelector('[data-role="fsPlayBtn"]').innerHTML = icon(state.playing ? 'pause' : 'play', 20);
+        scr.querySelector('[data-role="fsMs"]').classList.toggle('active', c.lyricSrc === 'mediasession');
+        scr.querySelector('[data-role="fsLrc"]').classList.toggle('active', c.lyricSrc === 'lrclib');
+        renderLyrics(scr.querySelector('[data-role="lyricsInline"]'), song, lIdx, 36);
+        renderLyrics(scr.querySelector('[data-role="lyricsFs"]'), song, lIdx, 50);
+
+        // Home Shortcuts
+        const pinned = c.pinnedIds.map(id => APPS.find(a => a.id === id)).filter(Boolean);
+        scr.querySelector('[data-role="shortcutsRow"]').innerHTML = pinned.map(a => `
+          <button class="sc-btn" data-action="launchApp" data-id="${a.id}">
+            <div class="sc-tile" style="${tintCss(a.tint)}">${icon(a.icon, 20)}</div>
+            <span class="sc-label">${a.short}</span>
+          </button>`).join('') + `
+          <button class="sc-btn" data-action="openOverlay" data-overlay="apps">
+            <div class="sc-tile add">${icon('plus', 18)}</div>
+            <span class="sc-label">+ Atur</span>
+          </button>`;
+
+        // All Apps Drawer
+        scr.querySelector('[data-role="appGrid"]').innerHTML = APPS.map(a => {
+          const isPin = c.pinnedIds.includes(a.id);
+          return `<div class="app-card">
+            <button class="app-card-main" data-action="launchApp" data-id="${a.id}">
+              <div style="width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;${tintCss(a.tint)}">${icon(a.icon, 20)}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.name}</div>
+                <div style="font-size:11px;font-weight:600;color:var(--on-surface-var);">${a.cat}</div>
+              </div>
+            </button>
+            <button class="pin-btn ${isPin?'pinned':''}" data-action="togglePin" data-id="${a.id}">${isPin ? 'Pinned' : '+ Pin'}</button>
+          </div>`;
+        }).join('');
+
+        // Volume Rail
+        scr.querySelector('[data-role="volNum"]').textContent = state.muted ? '0' : `${state.volume}`;
+        const vf = scr.querySelector('[data-role="volFill"]');
+        vf.style.height = `${state.muted ? 0 : state.volume}%`;
+        vf.classList.toggle('muted', state.muted);
+        const mb = scr.querySelector('[data-role="muteBtn"]');
+        mb.classList.toggle('muted', state.muted);
+        mb.innerHTML = icon(state.muted ? 'mute' : 'vol', 19);
+
+        // Dock, Overlays & Sheet
+        scr.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.dock === state.activeDock));
+        scr.querySelectorAll('.hu-overlay').forEach(ov => ov.classList.toggle('open', !lock && ov.dataset.overlayPanel === state.overlay));
+        if (!lock && state.overlay === 'settings') {
+          renderSettingsPane(scr.querySelector('[data-role="settingsNav"]'), scr.querySelector('[data-role="settingsPane"]'));
+        }
+        const sbg = scr.querySelector('[data-role="sheetBg"]');
+        const showSheet = !lock && state.sheet !== null;
+        sbg.classList.toggle('open', showSheet);
+        if (showSheet) scr.querySelector('[data-role="sheetBody"]').innerHTML = sheetHtml(gage);
+      });
+
+      // Sync Outer Toolbar
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === c.themeMode));
+      document.querySelectorAll('[data-weather]').forEach(b => b.classList.toggle('active', b.dataset.weather === state.weather));
+      document.querySelectorAll('[data-preset-time]').forEach(b => {
+        const [ph, pm] = b.dataset.presetTime.split(':').map(Number);
+        b.classList.toggle('active', ph === state.hour && pm === state.min);
+      });
+      document.querySelectorAll('[data-date]').forEach(b => b.classList.toggle('active', b.dataset.date === state.dateStr));
+      document.getElementById('btnDemoDrive').textContent = state.demoDrive ? '⏸ Stop Demo' : '▶ Demo Jalan';
+      document.getElementById('btnDemoDrive').classList.toggle('active', state.demoDrive);
+
+      document.getElementById('singleStage').classList.toggle('hidden', state.view !== 'interactive');
+      document.getElementById('compareStage').classList.toggle('hidden', state.view !== 'compare');
+      resizeFrames();
+    }
+
+    /* =========================================================================
+       ONE SHARED ZERO-SLIP REQUESTANIMATIONFRAME LOOP
+       Drives BOTH Interaktif AND Side-by-Side Light/Dark screens simultaneously
+       ========================================================================= */
+    const ROAD_PERIOD = 120;
+    const BG_PERIOD   = 160;
+    const FG_PERIOD   = 180;
+    const WHEEL_R     = 34;
+
+    let lastTs = performance.now();
+    let lastWeatherTs = 0;
+    const RAIN_DROPS = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 23.7 + (i % 5) * 11) % 600,
+      y: (i * 19.3) % 168,
+      len: 10 + (i % 4) * 3,
+      spd: 240 + (i % 5) * 32
+    }));
+    const SPLASHES = Array.from({ length: 10 }, (_, i) => ({
+      x: 30 + i * 56,
+      life: (i * 0.27) % 1
+    }));
+    let cloudOffset = 0;
+    let sunPulse = 0;
+
+    function physicsFrame(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      // Smooth Demo Jalan auto-cruise profile (0 -> accel -> cruise -> decel -> 0)
+      if (state.demoDrive) {
+        state.demoPhase += dt;
+        const cycle = state.demoPhase % 16;
+        if (cycle < 4) state.targetSpeed = (cycle / 4) * 78;
+        else if (cycle < 10) state.targetSpeed = 78 + Math.sin(cycle * 1.4) * 12;
+        else if (cycle < 14) state.targetSpeed = ((14 - cycle) / 4) * 78;
+        else state.targetSpeed = 0;
+        document.getElementById('speedSlider').value = Math.round(state.targetSpeed);
+      }
+
+      // Smooth velocity easing
+      state.speed += (state.targetSpeed - state.speed) * Math.min(1, dt * 4.5);
+      if (Math.abs(state.speed) < 0.08 && state.targetSpeed === 0) state.speed = 0;
+
+      // Exact forward rolling velocity formula (no wagon-wheel reversal up to 120 km/h)
+      const pxPerSec = state.speed * 3.8;
+
+      if (pxPerSec > 0) {
+        // Strictly INCREASING offsets -> translateX(-offset) moves RIGHT -> LEFT underneath tires
+        state.roadOffset = (state.roadOffset + pxPerSec * dt) % ROAD_PERIOD;
+        state.bgOffset   = (state.bgOffset   + pxPerSec * 0.38 * dt) % BG_PERIOD;
+        state.fgOffset   = (state.fgOffset   + pxPerSec * 1.22 * dt) % FG_PERIOD;
+        state.airOffset  = (state.airOffset  + pxPerSec * 1.65 * dt) % 600;
+        // Strictly INCREASING positive angle -> clockwise rolling matching -pxPerSec road motion
+        state.wheelDeg   = (state.wheelDeg   + (pxPerSec * dt / WHEEL_R) * (180 / Math.PI)) % 360;
+        state.bouncePhase += dt * (4 + state.speed * 0.12);
+      }
+
+      const bounceY = pxPerSec > 1 ? Math.sin(state.bouncePhase) * 0.45 : 0;
+      const airOp   = state.speed >= 40 ? Math.min(0.85, (state.speed - 40) / 50) : 0;
+      const speedRound = Math.round(state.speed);
+      const ratio = Math.min(state.speed, SPD.max) / SPD.max;
+      const [dx, dy] = spdPt(SPD.start + ratio * SPD.sweep);
+
+      document.getElementById('speedReadout').textContent = `${speedRound} km/h`;
+
+      // Update EVERY mounted screen (Interactive + Light Compare + Dark Compare)
+      document.querySelectorAll('.hu-screen').forEach(scr => {
+        scr.querySelector('[data-role="roadDashLayer"]').setAttribute('transform', `translate(${(-state.roadOffset).toFixed(2)}, 0)`);
+        scr.querySelector('[data-role="bgCurbLayer"]').setAttribute('transform', `translate(${(-state.bgOffset).toFixed(2)}, 0)`);
+        scr.querySelector('[data-role="fgStreakLayer"]').setAttribute('transform', `translate(${(-state.fgOffset).toFixed(2)}, 0)`);
+
+        const air = scr.querySelector('[data-role="airflowLayer"]');
+        air.style.opacity = airOp.toFixed(2);
+        air.setAttribute('transform', `translate(${(-state.airOffset).toFixed(2)}, 0)`);
+
+        scr.querySelector('[data-role="carBodyGroup"]').setAttribute('transform', `translate(0, ${bounceY.toFixed(2)})`);
+        scr.querySelector('[data-role="wheel-rear"]').setAttribute('transform', `rotate(${state.wheelDeg.toFixed(2)})`);
+        scr.querySelector('[data-role="wheel-front"]').setAttribute('transform', `rotate(${state.wheelDeg.toFixed(2)})`);
+
+        // Live speedometer digits & arc
+        scr.querySelector('[data-role="speedVal"]').textContent = speedRound;
+        const arc = scr.querySelector('[data-role="speedArc"]');
+        const len = Number(arc.dataset.len);
+        arc.style.strokeDashoffset = (len - ratio * len).toFixed(1);
+        const dot = scr.querySelector('[data-role="speedDot"]');
+        dot.setAttribute('cx', dx.toFixed(1));
+        dot.setAttribute('cy', dy.toFixed(1));
+        dot.style.opacity = state.speed > 0.5 ? '1' : '0.4';
+        const gps = scr.querySelector('[data-role="gpsChip"]');
+        gps.classList.toggle('active', state.speed >= 1);
+        scr.querySelector('[data-role="gpsText"]').textContent = state.speed >= 1 ? 'GPS Jalan' : 'GPS';
+      });
+
+      // 30fps-capped ultra-lightweight atmospheric weather animations (auto-paused when overlay is open)
+      if (state.cfg.weatherAnim && !state.overlay && (ts - lastWeatherTs >= 33)) {
+        const wDt = Math.min(0.1, (ts - (lastWeatherTs || ts)) / 1000);
+        lastWeatherTs = ts;
+        cloudOffset = (cloudOffset + wDt * 9) % 660;
+        sunPulse += wDt * 1.8;
+
+        const rainMarkup = state.weather === 'rain' ? RAIN_DROPS.map(d => {
+          d.y += d.spd * wDt;
+          d.x -= (48 + state.speed * 1.2) * wDt;
+          if (d.y > 168) { d.y = -12; d.x = (d.x + 620) % 600; }
+          if (d.x < -10) d.x += 610;
+          const dxTail = -4 - state.speed * 0.06;
+          return `<line x1="${d.x.toFixed(1)}" y1="${d.y.toFixed(1)}" x2="${(d.x + dxTail).toFixed(1)}" y2="${(d.y + d.len).toFixed(1)}"/>`;
+        }).join('') : '';
+
+        const splashMarkup = state.weather === 'rain' ? SPLASHES.map(s => {
+          s.life = (s.life + wDt * 2.1) % 1;
+          const r = 2 + s.life * 5;
+          const op = (1 - s.life).toFixed(2);
+          return `<line x1="${(s.x - r).toFixed(1)}" y1="168" x2="${(s.x + r).toFixed(1)}" y2="168" opacity="${op}"/>`;
+        }).join('') : '';
+
+        document.querySelectorAll('.hu-screen').forEach(scr => {
+          const sunEl = scr.querySelector('[data-role="fxSunny"]');
+          const cldEl = scr.querySelector('[data-role="fxClouds"]');
+          const rnEl  = scr.querySelector('[data-role="fxRain"]');
+          const spEl  = scr.querySelector('[data-role="fxSplash"]');
+          if (!sunEl) return;
+          sunEl.style.opacity = state.weather === 'sunny' ? (0.72 + Math.sin(sunPulse) * 0.2).toFixed(2) : '0';
+          cldEl.style.opacity = (state.weather === 'cloudy' || state.weather === 'rain') ? '1' : '0';
+          cldEl.setAttribute('transform', `translate(${(-cloudOffset * 0.25).toFixed(1)}, 0)`);
+          if (state.weather === 'rain') {
+            rnEl.style.display = 'inline';
+            spEl.style.display = 'inline';
+            rnEl.innerHTML = rainMarkup;
+            spEl.innerHTML = splashMarkup;
+          } else {
+            rnEl.style.display = 'none';
+            spEl.style.display = 'none';
+          }
+        });
+      } else if (!state.cfg.weatherAnim) {
+        document.querySelectorAll('.hu-screen').forEach(scr => {
+          const sunEl = scr.querySelector('[data-role="fxSunny"]');
+          const cldEl = scr.querySelector('[data-role="fxClouds"]');
+          const rnEl  = scr.querySelector('[data-role="fxRain"]');
+          const spEl  = scr.querySelector('[data-role="fxSplash"]');
+          if (sunEl) sunEl.style.opacity = '0';
+          if (cldEl) cldEl.style.opacity = '0';
+          if (rnEl) rnEl.style.display = 'none';
+          if (spEl) spEl.style.display = 'none';
+        });
+      }
+
+      requestAnimationFrame(physicsFrame);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; syncUI(); }));
+    document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { state.cfg.themeMode = b.dataset.mode; saveCfg(); syncUI(); }));
+    document.querySelectorAll('[data-weather]').forEach(b => b.addEventListener('click', () => { state.weather = b.dataset.weather; syncUI(); }));
+    document.querySelectorAll('[data-preset-time]').forEach(b => b.addEventListener('click', () => {
+      const [h, m] = b.dataset.presetTime.split(':').map(Number);
+      state.hour = h; state.min = m; state.sec = 0; syncUI();
+    }));
+    document.querySelectorAll('[data-date]').forEach(b => b.addEventListener('click', () => { state.dateStr = b.dataset.date; syncUI(); }));
+
+    document.getElementById('btnDemoDrive').addEventListener('click', () => {
+      state.demoDrive = !state.demoDrive;
+      state.demoPhase = 0;
+      if (!state.demoDrive) {
+        state.targetSpeed = 0;
+        document.getElementById('speedSlider').value = 0;
+      }
+      syncUI();
+    });
+    document.getElementById('speedSlider').addEventListener('input', e => {
+      state.demoDrive = false;
+      state.targetSpeed = Number(e.target.value);
+      syncUI();
+    });
+    document.getElementById('btnLights').addEventListener('click', () => {
+      const m = ['auto', 'on', 'off'];
+      state.cfg.lightsMode = m[(m.indexOf(state.cfg.lightsMode) + 1) % m.length];
+      saveCfg();
+      syncUI();
+    });
+
+    document.addEventListener('input', e => {
+      if (e.target.dataset.cfgInput) {
+        state.cfg[e.target.dataset.cfgInput] = e.target.value;
+        saveCfg();
+        const g = getGreeting();
+        const gg = getGageInfo();
+        document.querySelectorAll('.hu-screen').forEach(scr => {
+          scr.querySelector('[data-role="greetTitle"]').textContent = g.title;
+          scr.querySelector('[data-role="carPlate"]').textContent = displayPlate();
+          const gp = scr.querySelector('[data-role="gagePill"]');
+          gp.className = `gage-pill ${gg.cls}`;
+          gp.textContent = gg.pill;
+        });
+      }
+    });
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const act = el.dataset.action;
+
+      if (act === 'cycleThemeMode') {
+        const m = ['auto', 'light', 'dark'];
+        state.cfg.themeMode = m[(m.indexOf(state.cfg.themeMode) + 1) % m.length];
+        saveCfg();
+      } else if (act === 'togglePlate') { state.cfg.hidePlate = !state.cfg.hidePlate; saveCfg(); }
+      else if (act === 'cycleWheel') {
+        const w = ['te37', 'rpf1', 'work'];
+        state.cfg.wheelStyle = w[(w.indexOf(state.cfg.wheelStyle) + 1) % w.length];
+        saveCfg();
+        showToast(`Velg: ${WHEEL_LABELS[state.cfg.wheelStyle]}`);
+      } else if (act === 'cycleLights') {
+        const m = ['auto', 'on', 'off'];
+        state.cfg.lightsMode = m[(m.indexOf(state.cfg.lightsMode) + 1) % m.length];
+        saveCfg();
+      } else if (act === 'cycleWeather') {
+        const w = ['sunny', 'cloudy', 'rain'];
+        state.weather = w[(w.indexOf(state.weather) + 1) % w.length];
+      } else if (act === 'togglePlay') state.playing = !state.playing;
+      else if (act === 'prevSong') { state.songIdx = (state.songIdx - 1 + SONGS.length) % SONGS.length; state.elapsed = 0; }
+      else if (act === 'nextSong') { state.songIdx = (state.songIdx + 1) % SONGS.length; state.elapsed = 0; }
+      else if (act === 'jumpLyric') { state.elapsed = Number(el.dataset.time); state.playing = true; }
+      else if (act === 'seek') {
+        const r = el.getBoundingClientRect();
+        state.elapsed = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * SONGS[state.songIdx].duration);
+      } else if (act === 'toggleMute') state.muted = !state.muted;
+      else if (act === 'setLyricSrc') { state.cfg.lyricSrc = el.dataset.src; saveCfg(); }
+      else if (act === 'openSheet') state.sheet = el.dataset.sheet;
+      else if (act === 'closeSheet') state.sheet = null;
+      else if (act === 'closeSheetBg') { if (e.target === el) state.sheet = null; }
+      else if (act === 'openOverlay') { state.overlay = el.dataset.overlay; state.activeDock = ['maps','lyrics','camera','apps'].includes(state.overlay) ? state.overlay : 'home'; }
+      else if (act === 'closeOverlay') { state.overlay = null; state.activeDock = 'home'; }
+      else if (act === 'dock') { state.activeDock = el.dataset.dock; state.overlay = state.activeDock === 'home' ? null : state.activeDock; }
+      else if (act === 'launchGmaps') showToast('Intent: com.google.android.apps.maps');
+      else if (act === 'setSettingsTab') state.settingsTab = el.dataset.tab;
+      else if (act === 'cfg') { state.cfg[el.dataset.k] = el.dataset.v; saveCfg(); }
+      else if (act === 'cfgToggle') { state.cfg[el.dataset.k] = !state.cfg[el.dataset.k]; saveCfg(); }
+      else if (act === 'resetCfg') { state.cfg = { ...DEFAULT_CFG }; saveCfg(); showToast('Setelan dikembalikan ke bawaan'); }
+      else if (act === 'togglePin') {
+        const id = el.dataset.id;
+        if (state.cfg.pinnedIds.includes(id)) state.cfg.pinnedIds = state.cfg.pinnedIds.filter(x => x !== id);
+        else state.cfg.pinnedIds.push(id);
+        saveCfg();
+      } else if (act === 'launchApp') {
+        const app = APPS.find(a => a.id === el.dataset.id);
+        if (!app) return;
+        if (app.id === 'gmaps') { state.overlay = 'maps'; state.activeDock = 'maps'; }
+        else if (app.id === 'bitchord') { state.overlay = 'lyrics'; state.activeDock = 'lyrics'; }
+        else if (app.id === 'camera') { state.overlay = 'camera'; state.activeDock = 'camera'; }
+        else if (app.id === 'settings') { state.overlay = 'settings'; state.activeDock = 'home'; }
+        else showToast(`Membuka ${app.name} (${app.pkg})`);
+      }
+      syncUI();
+    });
+
+    /* Volume Rail Drag & Mousewheel */
+    let activeVol = null;
+    function applyVolY(track, clientY) {
+      const r = track.getBoundingClientRect();
+      state.volume = Math.round((1 - Math.max(0, Math.min(1, (clientY - r.top) / r.height))) * 100);
+      if (state.volume > 0) state.muted = false;
+      syncUI();
+    }
+    document.addEventListener('pointerdown', e => {
+      const tr = e.target.closest('[data-role="volTrack"]');
+      if (!tr) return;
+      activeVol = tr;
+      tr.setPointerCapture(e.pointerId);
+      applyVolY(tr, e.clientY);
+    });
+    document.addEventListener('pointermove', e => { if (activeVol) applyVolY(activeVol, e.clientY); });
+    document.addEventListener('pointerup', () => { activeVol = null; });
+    document.addEventListener('wheel', e => {
+      const tr = e.target.closest('[data-role="volTrack"]');
+      if (!tr) return;
+      e.preventDefault();
+      state.volume = Math.max(0, Math.min(100, state.volume + (e.deltaY < 0 ? 4 : -4)));
+      if (state.volume > 0) state.muted = false;
+      syncUI();
+    }, { passive: false });
+
+    /* 1-Second Clock & Lyrics Tick */
+    setInterval(() => {
+      state.sec++;
+      if (state.sec >= 60) {
+        state.sec = 0;
+        state.min++;
+        if (state.min >= 60) { state.min = 0; state.hour = (state.hour + 1) % 24; }
+      }
+      if (state.playing) {
+        state.elapsed++;
+        if (state.elapsed >= SONGS[state.songIdx].duration) {
+          state.songIdx = (state.songIdx + 1) % SONGS.length;
+          state.elapsed = 0;
+        }
+      }
+      syncUI();
+    }, 1000);
+
+    window.addEventListener('resize', resizeFrames);
+    window.onload = () => {
+      syncUI();
+      setTimeout(resizeFrames, 30);
+      requestAnimationFrame(physicsFrame);
+    };
+  </script>
+</body>
+</html>

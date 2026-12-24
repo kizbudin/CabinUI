@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id" data-preview-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AC8257 Head Unit Launcher — Open Canvas M3 Pastel (BitChord)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --ease-m3: cubic-bezier(0.2, 0, 0, 1);
+      --ease-lyric: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Outer studio desk theme */
+      --desk-bg: #EBECE7;
+      --desk-panel: #F7F7F3;
+      --desk-border: rgba(30, 36, 33, 0.10);
+      --desk-text: #1E2421;
+      --desk-sub: #5A6560;
+      --desk-chip: rgba(30, 36, 33, 0.06);
+      --desk-chip-active: #1E2421;
+      --desk-chip-active-text: #F4F5F0;
+    }
+
+    html[data-preview-theme="dark"] {
+      --desk-bg: #0D0F0E;
+      --desk-panel: #171B19;
+      --desk-border: rgba(236, 239, 233, 0.10);
+      --desk-text: #ECEFE9;
+      --desk-sub: #A5B0AA;
+      --desk-chip: rgba(236, 239, 233, 0.08);
+      --desk-chip-active: #A3D9C9;
+      --desk-chip-active-text: #163029;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font-sans);
+      background: var(--desk-bg);
+      color: var(--desk-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 220ms var(--ease-m3), color 220ms var(--ease-m3);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* External Studio Toolbar */
+    .studio-toolbar {
+      background: var(--desk-panel);
+      border: 1px solid var(--desk-border);
+      border-radius: 999px;
+      transition: background-color 220ms var(--ease-m3), border-color 220ms var(--ease-m3);
+    }
+    @media (max-width: 900px) {
+      .studio-toolbar { border-radius: 22px; }
+    }
+
+    .ctrl-group {
+      background: var(--desk-chip);
+      border-radius: 999px;
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ctrl-btn {
+      border: none; background: transparent;
+      color: var(--desk-sub);
+      font-family: var(--font-sans);
+      font-size: 12px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+      transition: all 150ms var(--ease-m3);
+    }
+    .ctrl-btn:hover { color: var(--desk-text); }
+    .ctrl-btn.active {
+      background: var(--desk-chip-active);
+      color: var(--desk-chip-active-text);
+    }
+    .ctrl-btn:active { transform: scale(0.96); }
+
+    /* Head Unit Slim Bezel */
+    .hu-bezel {
+      background: linear-gradient(180deg, #272B29 0%, #171A19 100%);
+      border: 1px solid #393F3C;
+      border-radius: 30px;
+      padding: 12px;
+      width: 100%;
+      max-width: 1120px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+    }
+    .hu-bezel.compare-bezel {
+      max-width: 100%;
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+    }
+
+    .hu-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #141716;
+    }
+    .hu-bezel.compare-bezel .hu-viewport { border-radius: 14px; }
+
+    /* Exact Logical 1280x800 Open Canvas Screen */
+    .hu-screen {
+      width: 1280px;
+      height: 800px;
+      position: absolute;
+      top: 0; left: 0;
+      transform-origin: top left;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      transition: background-color 300ms var(--ease-m3), color 220ms var(--ease-m3);
+      user-select: none;
+    }
+
+    /* Material Design 3 Pastel Tokens — LIGHT MODE */
+    .hu-screen[data-theme="light"] {
+      --surface: #F4F5F0;
+      --elevated: #FDFDFB;
+      --container-high: #E9ECE5;
+      --outline-variant: #D5DBD0;
+      --primary: #5B9686;
+      --primary-container: #D8EFE8;
+      --on-primary-container: #153D32;
+      --secondary: #7A84C2;
+      --secondary-container: #E6E9FA;
+      --on-secondary-container: #20285C;
+      --tertiary: #DF8B62;
+      --tertiary-container: #FCE5D8;
+      --on-tertiary-container: #592C16;
+      --error: #D86A6A;
+      --error-container: #FADDDD;
+      --on-error-container: #632020;
+      --on-surface: #1E2421;
+      --on-surface-variant: #5A6560;
+      --hairline: rgba(30, 36, 33, 0.10);
+      --track-subtle: rgba(30, 36, 33, 0.08);
+      --dock-bg: #FDFDFB;
+      --dock-shadow: 0 10px 26px rgba(30, 36, 33, 0.09);
+      --amb-weather-sunny: #FCE5D8;
+      --amb-weather-cloudy: #DFE9E5;
+      --amb-weather-rain: #DCE6FA;
+      --amb-opacity: 0.90;
+    }
+
+    /* Material Design 3 Pastel Tokens — DARK MODE */
+    .hu-screen[data-theme="dark"] {
+      --surface: #141716;
+      --elevated: #1E2321;
+      --container-high: #29302D;
+      --outline-variant: #343D39;
+      --primary: #A3D9C9;
+      --primary-container: #24473E;
+      --on-primary-container: #DDF3EC;
+      --secondary: #B8C1EC;
+      --secondary-container: #2E3454;
+      --on-secondary-container: #E9ECFA;
+      --tertiary: #F4BFA2;
+      --tertiary-container: #4E3123;
+      --on-tertiary-container: #FCE6D9;
+      --error: #F2A2A2;
+      --error-container: #4A2626;
+      --on-error-container: #FCE4E4;
+      --on-surface: #ECEFE9;
+      --on-surface-variant: #A5B0AA;
+      --hairline: rgba(236, 239, 233, 0.10);
+      --track-subtle: rgba(236, 239, 233, 0.09);
+      --dock-bg: #1E2321;
+      --dock-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      --amb-weather-sunny: #4E3123;
+      --amb-weather-cloudy: #23302D;
+      --amb-weather-rain: #23334F;
+      --amb-opacity: 0.72;
+    }
+
+    /* Lightweight radial gradient ambient washes (zero backdrop-filter blur) */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 480ms var(--ease-m3), opacity 360ms var(--ease-m3);
+    }
+    .ambient-weather {
+      background: radial-gradient(circle at 16% 74%, var(--w-amb) 0%, transparent 56%);
+      opacity: var(--amb-opacity);
+    }
+    .ambient-music {
+      background: radial-gradient(circle at 68% 36%, var(--m-amb) 0%, transparent 54%);
+      opacity: 0.62;
+    }
+
+    .hu-z { position: relative; z-index: 2; }
+
+    /* Top Status Bar */
+    .hu-topbar {
+      height: 54px;
+      padding: 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .top-pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--container-high);
+      color: var(--on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-m3), background-color 180ms var(--ease-m3);
+    }
+    .top-pill:active { transform: scale(0.96); }
+
+    /* Open Canvas Stage: Left ~33% | hairline | Center ~59% | Right ~72px */
+    .hu-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 33% 1px 1fr 72px;
+      gap: 0 26px;
+      padding: 4px 24px 12px 34px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    /* Fading Hairlines */
+    .v-hairline {
+      width: 1px;
+      height: 84%;
+      align-self: center;
+      background: linear-gradient(180deg, transparent 0%, var(--outline-variant) 16%, var(--outline-variant) 84%, transparent 100%);
+    }
+    .h-hairline {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, var(--outline-variant) 10%, var(--outline-variant) 90%, transparent 100%);
+    }
+
+    /* Left Column: Speedometer + Weather */
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 4px 18px 0;
+      min-height: 0;
+    }
+
+    .weather-tap {
+      cursor: pointer;
+      padding: 10px 8px;
+      margin: -10px -8px;
+      border-radius: 22px;
+      transition: background-color 180ms var(--ease-m3), transform 150ms var(--ease-m3);
+    }
+    .weather-tap:hover { background: var(--track-subtle); }
+    .weather-tap:active { transform: scale(0.985); }
+
+    /* Center Column: BitChord + Inline Lyrics + Open App Shortcuts */
+    .col-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 4px 14px 4px;
+      min-height: 0;
+    }
+
+    /* Inline Synced Lyrics Viewport */
+    .lyrics-inline-vp {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+      margin: 6px 0 4px 0;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%);
+    }
+    .lyrics-inline-track {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 58px 0 74px 0;
+      transition: transform 420ms var(--ease-lyric);
+      will-change: transform;
+    }
+
+    /* Fullscreen Lyrics Viewport */
+    .lyrics-fs-vp {
+      position: relative;
+      height: 438px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 82%, transparent 100%);
+    }
+    .lyrics-fs-track {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 148px 0 176px 0;
+      transition: transform 420ms var(--ease-lyric);
+    }
+
+    .lyric-line {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--on-surface);
+      opacity: 0.24;
+      transform-origin: left center;
+      transform: scale(0.96);
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      transition: opacity 320ms var(--ease-lyric), transform 320ms var(--ease-lyric);
+      padding-right: 12px;
+    }
+    .lyric-line:hover { opacity: 0.72; }
+    .lyric-line.past { opacity: 0.22; transform: scale(0.94); }
+    .lyric-line.active { opacity: 1; font-size: 22px; font-weight: 700; transform: scale(1); }
+    .lyric-line.active .lyric-dot { opacity: 1; transform: scale(1); }
+    .lyric-line.next-1 { opacity: 0.56; transform: scale(0.98); }
+    .lyric-line.next-2 { opacity: 0.34; transform: scale(0.96); }
+
+    .lyrics-fs-track .lyric-line { font-size: 26px; gap: 13px; }
+    .lyrics-fs-track .lyric-line.active { font-size: 34px; }
+
+    .lyric-dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: var(--secondary);
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 280ms var(--ease-lyric);
+      position: relative; top: -2px;
+    }
+    .lyrics-fs-track .lyric-dot { width: 9px; height: 9px; top: -4px; }
+
+    /* Scrubber */
+    .scrubber {
+      height: 16px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .scrubber-rail {
+      width: 100%; height: 5px;
+      border-radius: 999px;
+      background: var(--track-subtle);
+      overflow: hidden;
+    }
+    .scrubber-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--secondary);
+      transition: width 150ms linear;
+    }
+
+    /* Tactile Buttons */
+    .m3-press {
+      cursor: pointer;
+      transition: transform 150ms var(--ease-m3), background-color 180ms var(--ease-m3), color 180ms var(--ease-m3);
+    }
+    .m3-press:active { transform: scale(0.96); }
+
+    .btn-open {
+      width: 42px; height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-open:hover { background: var(--track-subtle); color: var(--on-surface); }
+    .btn-play {
+      width: 50px; height: 50px;
+      border-radius: 999px;
+      border: none;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Source Pill Toggle */
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      cursor: pointer;
+      transition: transform 150ms var(--ease-m3), opacity 150ms var(--ease-m3);
+    }
+    .source-pill:active { transform: scale(0.96); }
+
+    /* Home Screen Open App Shortcuts Row (NO enclosing box) */
+    .shortcuts-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 20px;
+      padding-top: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .shortcuts-row::-webkit-scrollbar { display: none; }
+
+    .shortcut-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 68px;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      color: var(--on-surface);
+    }
+    .shortcut-tile {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms var(--ease-m3);
+    }
+    .shortcut-item:active .shortcut-tile { transform: scale(0.93); }
+    .shortcut-tile.add-btn {
+      background: var(--container-high);
+      border: 1.5px dashed var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+    .shortcut-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-align: center;
+      line-height: 1.15;
+      max-width: 68px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Edge RHD Chunky-Pill Volume Slider */
+    .vol-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 0 24px 0;
+    }
+    .vol-track {
+      width: 48px;
+      height: 368px;
+      border-radius: 999px;
+      background: var(--container-high);
+      position: relative;
+      overflow: hidden;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .vol-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: height 80ms linear, background-color 200ms var(--ease-m3);
+    }
+    .vol-fill.muted { background: var(--error); }
+    .vol-grip {
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      width: 20px; height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .vol-mute {
+      width: 48px; height: 48px;
+      border-radius: 999px;
+      border: none;
+      background: var(--container-high);
+      color: var(--on-surface-variant);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vol-mute.muted {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Floating 5-Item Bottom Pill Navbar */
+    .dock-wrap {
+      padding: 0 32px 18px 32px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hu-dock {
+      height: 60px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--dock-shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dock-item {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dock-item.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Overlays (Google Maps, Lyrics, Camera, All Apps) */
+    .hu-overlay {
+      position: absolute;
+      inset: 54px 0 86px 0;
+      background: var(--surface);
+      z-index: 20;
+      padding: 18px 40px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 220ms var(--ease-m3), transform 240ms var(--ease-m3);
+    }
+    .hu-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* All Apps Drawer Cards */
+    .app-drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      overflow-y: auto;
+      padding: 4px 2px 16px 2px;
+    }
+    .app-card {
+      background: var(--elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 14px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 150ms var(--ease-m3), border-color 180ms var(--ease-m3);
+    }
+    .app-card-main {
+      display: flex; align-items: center; gap: 12px;
+      flex: 1; min-width: 0;
+      background: transparent; border: none; padding: 0;
+      text-align: left; color: inherit; cursor: pointer;
+    }
+    .pin-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--outline-variant);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 150ms var(--ease-m3);
+    }
+    .pin-btn.pinned {
+      background: var(--primary-container);
+      border-color: transparent;
+      color: var(--on-primary-container);
+    }
+    .pin-btn:active { transform: scale(0.95); }
+
+    /* Subtle Toast & Info Sheet inside 1280x800 frame */
+    .hu-toast {
+      position: absolute;
+      bottom: 94px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--on-surface);
+      color: var(--surface);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 200ms var(--ease-m3), transform 220ms var(--ease-m3);
+      white-space: nowrap;
+    }
+    .hu-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hu-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 14, 12, 0.36);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-m3);
+    }
+    .hu-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .hu-sheet {
+      width: 560px;
+      background: var(--elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 28px;
+      padding: 26px 28px;
+      color: var(--on-surface);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body class="p-3 sm:p-5 flex flex-col items-center gap-4">
+
+  <!-- EXTERNAL DEMO TOOLBAR -->
+  <header class="studio-toolbar w-full max-w-[1380px] px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full" style="background:#5B9686;"></span>
+      <span class="text-xs font-bold tracking-tight">AC8257 Launcher — Open Canvas</span>
+      <span class="text-[11px] hidden sm:inline" style="color:var(--desk-sub);">1280×800 • BitChord & Google Maps • RHD Nissan March</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="ctrl-group" role="group" aria-label="Mode Tampilan">
+        <button class="ctrl-btn active" data-view="interactive">Interaktif (1280×800)</button>
+        <button class="ctrl-btn" data-view="compare">Bandingkan Light & Dark</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="Tema">
+        <button class="ctrl-btn active" data-theme-btn="light">Light</button>
+        <button class="ctrl-btn" data-theme-btn="dark">Dark</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="Simulasi Cuaca">
+        <button class="ctrl-btn active" data-weather-btn="sunny">Cerah</button>
+        <button class="ctrl-btn" data-weather-btn="cloudy">Berawan</button>
+        <button class="ctrl-btn" data-weather-btn="rain">Hujan</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="btnSimToggle">▶ Demo Jalan</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE SINGLE VIEW -->
+  <main id="singleView" class="w-full flex flex-col items-center">
+    <div class="hu-bezel">
+      <div class="hu-viewport" data-mount="single"></div>
+    </div>
+  </main>
+
+  <!-- COMPARE LIGHT & DARK SIDE-BY-SIDE VIEW -->
+  <main id="compareView" class="hidden-view w-full max-w-[1440px] grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <section class="flex flex-col gap-2">
+      <div class="flex items-center justify-between px-2">
+        <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--desk-sub);">Light Mode — M3 Pastel (#F4F5F0)</span>
+        <span class="text-[11px] tabular" style="color:var(--desk-sub);">1280 × 800</span>
+      </div>
+      <div class="hu-bezel compare-bezel">
+        <div class="hu-viewport" data-mount="light"></div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <div class="flex items-center justify-between px-2">
+        <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--desk-sub);">Dark Mode — M3 Pastel (#141716)</span>
+        <span class="text-[11px] tabular" style="color:var(--desk-sub);">1280 × 800</span>
+      </div>
+      <div class="hu-bezel compare-bezel">
+        <div class="hu-viewport" data-mount="dark"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-[11px] text-center px-4" style="color:var(--desk-sub);">
+    Judul lagu, artis, dan lirik sinkron di atas adalah konten demo orisinal. Klik lencana <strong>BitChord • MediaSession</strong> untuk info integrasi lirik dan <strong>Apps</strong> untuk atur shortcut Home.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATA: APPS CATALOG, ORIGINAL DEMO SONGS (BITCHORD), WEATHER
+    // =========================================================================
+    const APPS = [
+      { id: 'gmaps',    name: 'Google Maps',    short: 'G. Maps',  cat: 'Navigasi',  icon: 'map',     tint: 'primary',   pkg: 'com.google.android.apps.maps' },
+      { id: 'bitchord', name: 'BitChord',       short: 'BitChord', cat: 'Musik',     icon: 'music',   tint: 'secondary', pkg: 'com.bitchord.player' },
+      { id: 'waze',     name: 'Waze',           short: 'Waze',     cat: 'Navigasi',  icon: 'nav',     tint: 'primary',   pkg: 'com.waze' },
+      { id: 'youtube',  name: 'YouTube',        short: 'YouTube',  cat: 'Media',     icon: 'playbox', tint: 'error',     pkg: 'com.google.android.youtube' },
+      { id: 'camera',   name: 'Kamera',         short: 'Kamera',   cat: 'Kendaraan', icon: 'cam',     tint: 'tertiary',  pkg: 'com.avante.rear.camera' },
+      { id: 'settings', name: 'Setelan',        short: 'Setelan',  cat: 'Sistem',    icon: 'gear',    tint: 'neutral',   pkg: 'com.android.settings' },
+      { id: 'apple',    name: 'Apple Music',    short: 'A. Music', cat: 'Musik',     icon: 'music',   tint: 'error',     pkg: 'com.apple.android.music' },
+      { id: 'spotify',  name: 'Spotify',        short: 'Spotify',  cat: 'Musik',     icon: 'music',   tint: 'primary',   pkg: 'com.spotify.music' },
+      { id: 'chrome',   name: 'Chrome',         short: 'Chrome',   cat: 'Web',       icon: 'globe',   tint: 'secondary', pkg: 'com.android.chrome' },
+      { id: 'phone',    name: 'Bluetooth Phone',short: 'Telepon',  cat: 'Komunikasi',icon: 'phone',   tint: 'primary',   pkg: 'com.avante.bt.phone' },
+      { id: 'dsp',      name: 'DSP / Equalizer',short: 'DSP EQ',   cat: 'Audio',     icon: 'sliders', tint: 'secondary', pkg: 'com.avante.dsp' },
+      { id: 'torque',   name: 'Torque / OBD2',  short: 'OBD2',     cat: 'Kendaraan', icon: 'gauge',   tint: 'tertiary',  pkg: 'org.prowl.torque' },
+      { id: 'files',    name: 'File Manager',   short: 'Files',    cat: 'Utilitas',  icon: 'folder',  tint: 'neutral',   pkg: 'com.android.documentsui' },
+      { id: 'play',     name: 'Play Store',     short: 'Play',     cat: 'Sistem',    icon: 'bag',     tint: 'primary',   pkg: 'com.android.vending' },
+      { id: 'gallery',  name: 'Galeri',         short: 'Galeri',   cat: 'Media',     icon: 'image',   tint: 'tertiary',  pkg: 'com.android.gallery3d' }
+    ];
+
+    const SONGS = [
+      {
+        title: 'Rute Pulang',
+        artist: 'Arka & Senja',
+        album: 'Catatan Jalanan',
+        duration: 60,
+        art: ['#6DA394', '#D8EFE8', '#F2C9A8', '#1C4036'],
+        ambLight: '#D8EFE8',
+        ambDark: '#203D35',
+        lyrics: [
+          { t: 0,  text: 'Lampu kota mulai menyala di kaca depan' },
+          { t: 6,  text: 'Setir bergerak pelan menyusuri jalanan' },
+          { t: 12, text: 'Langit sore berubah lembut di ujung barat' },
+          { t: 18, text: 'Semua lelah terasa ringan saat hampir sampai' },
+          { t: 24, text: 'Alunan lagu menemani tiap tikungan sepi' },
+          { t: 30, text: 'Angin malam membawa wangi hujan yang reda' },
+          { t: 36, text: 'Tak perlu terburu mengejar lampu hijau' },
+          { t: 42, text: 'Cukup nikmati rute pulang yang tenang ini' },
+          { t: 48, text: 'Di rumah nanti ada hangatnya cerita baru' },
+          { t: 54, text: 'Pelan-pelan kita tiba di penghujung hari' }
+        ]
+      },
+      {
+        title: 'Kacamata Kota',
+        artist: 'Nada Pagi',
+        album: 'Spektrum Pastel',
+        duration: 60,
+        art: ['#7A84C2', '#E6E9FA', '#F4C9B8', '#222A5B'],
+        ambLight: '#E4E7F9',
+        ambDark: '#282F4F',
+        lyrics: [
+          { t: 0,  text: 'Di balik kaca bening terlihat warna yang baru' },
+          { t: 6,  text: 'Bayangan gedung tinggi menari di aspal basah' },
+          { t: 12, text: 'Langkah kecil manusia berpadu dengan irama' },
+          { t: 18, text: 'Kopi hangat di genggaman membuka lembaran pagi' },
+          { t: 24, text: 'Every quiet corner hides a gentle melody' },
+          { t: 30, text: 'Suara klakson jauh terdengar seperti harmoni' },
+          { t: 36, text: 'Kita melaju tenang di antara garis putih' },
+          { t: 42, text: 'Menyimpan senyum kecil di sela kesibukan' },
+          { t: 48, text: 'Sampai nanti malam menutup hiruk-pikuk kota' }
+        ]
+      },
+      {
+        title: 'Lampu Merah',
+        artist: 'Kala Sore',
+        album: 'Ruang Tunggu',
+        duration: 56,
+        art: ['#DF8B62', '#FCE5D8', '#89B8A8', '#592C16'],
+        ambLight: '#FCE5D8',
+        ambDark: '#472B1F',
+        lyrics: [
+          { t: 0,  text: 'Berhenti sejenak di bawah hitungan waktu' },
+          { t: 7,  text: 'Detik melambat ketika nada mulai mengalir' },
+          { t: 14, text: 'Tangan bersandar santai di lingkar kemudi' },
+          { t: 21, text: 'Awan jingga melintas tenang di atas persimpangan' },
+          { t: 28, text: 'Jeda singkat ini terasa begitu menenangkan' },
+          { t: 35, text: 'Tiga, dua, satu — warna hijau kembali menyapa' },
+          { t: 42, text: 'Roda berputar pelan membawa rindu ke depan' },
+          { t: 49, text: 'Perjalanan sederhana yang selalu ingin diulang' }
+        ]
+      },
+      {
+        title: 'Tepi Langit',
+        artist: 'Rayuan Awan',
+        album: 'Breezing West',
+        duration: 60,
+        art: ['#6E93D6', '#DCE6FA', '#E5ECEA', '#1E3259'],
+        ambLight: '#DCE6FA',
+        ambDark: '#20314D',
+        lyrics: [
+          { t: 0,  text: 'Rintik tipis menyapa lembut di atap mobil' },
+          { t: 6,  text: 'Wiper bergerak seirama dengan ketukan bass' },
+          { t: 12, text: 'Di tepi langit biru mendung mulai terurai' },
+          { t: 18, text: 'Sejuk udara membawa ketenangan tanpa suara' },
+          { t: 24, text: 'Drifting through the pastel horizon tonight' },
+          { t: 30, text: 'Garis cakrawala memantul di genangan jalan' },
+          { t: 36, text: 'Tak ada yang lebih damai dari ruang ini' },
+          { t: 42, text: 'Musik pelan, arah jelas, dan hati yang lega' },
+          { t: 48, text: 'Terus melaju menuju cahaya di ujung jalan' }
+        ]
+      }
+    ];
+
+    const WEATHER = {
+      sunny: {
+        temp: 29, label: 'Cerah Berawan', detail: 'Kelembapan 64% · Hujan 10%',
+        slots: [
+          { time: '+1j', temp: '29°', rain: '10%', icon: 'sunny' },
+          { time: '+3j', temp: '28°', rain: '20%', icon: 'cloudy' },
+          { time: '+5j', temp: '26°', rain: '15%', icon: 'cloudy' }
+        ]
+      },
+      cloudy: {
+        temp: 27, label: 'Berawan Teduh', detail: 'Kelembapan 76% · Hujan 35%',
+        slots: [
+          { time: '+1j', temp: '27°', rain: '30%', icon: 'cloudy' },
+          { time: '+3j', temp: '26°', rain: '45%', icon: 'cloudy' },
+          { time: '+5j', temp: '25°', rain: '55%', icon: 'rain' }
+        ]
+      },
+      rain: {
+        temp: 24, label: 'Hujan Ringan', detail: 'Kelembapan 91% · Hujan 85%',
+        slots: [
+          { time: '+1j', temp: '24°', rain: '85%', icon: 'rain' },
+          { time: '+3j', temp: '23°', rain: '80%', icon: 'rain' },
+          { time: '+5j', temp: '24°', rain: '40%', icon: 'cloudy' }
+        ]
+      }
+    };
+
+    const DEMO_SPEEDS = [0, 22, 42, 60, 74, 62, 48, 30, 44, 54];
+    const HEADINGS = ['Barat', 'Barat Laut', 'Utara', 'Timur Laut', 'Timur'];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      view: 'interactive',
+      theme: 'light',
+      weather: 'sunny',
+      speed: 42,
+      speedIdx: 2,
+      trip: 14.8,
+      heading: 'Barat',
+      simRunning: false,
+      songIdx: 0,
+      playing: true,
+      elapsed: 12,
+      lyricSource: 'mediasession', // 'mediasession' | 'lrclib'
+      volume: 65,
+      muted: false,
+      activeDock: 'home', // 'home' | 'maps' | 'lyrics' | 'camera' | 'apps'
+      overlay: null,      // null | 'maps' | 'lyrics' | 'camera' | 'apps'
+      sheetOpen: false,
+      appQuery: '',
+      pinnedIds: ['gmaps', 'bitchord', 'waze', 'youtube', 'camera', 'settings']
+    };
+
+    function fmtSec(s) {
+      return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    }
+
+    function icon(name, size = 20) {
+      const p = {
+        home: `<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        map: `<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 0v13m6-10.5v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        nav: `<path d="m12 3 8 18-8-4-8 4 8-18Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        lyrics: `<path d="M4 7h16M4 12h11M4 17h13" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>`,
+        music: `<path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        cam: `<rect x="3" y="6.5" width="18" height="12" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12.5" r="3" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        apps: `<rect x="4" y="4" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>`,
+        gear: `<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+        playbox: `<rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 9.2v5.6l5-2.8-5-2.8Z" fill="currentColor"/>`,
+        globe: `<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" stroke="currentColor" stroke-width="1.7" fill="none"/>`,
+        phone: `<path d="M21 16.5v3a2 2 0 0 1-2.2 2A19 19 0 0 1 3 5.2 2 2 0 0 1 5 3h3l1.5 4.5-2 1.8a15 15 0 0 0 7.2 7.2l1.8-2L21 16.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        sliders: `<path d="M4 7h10m4 0h2M4 17h4m4 0h8M14 4v6M8 14v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+        gauge: `<path d="M12 14 16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 16a8.5 8.5 0 1 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+        folder: `<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        bag: `<path d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        image: `<rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="m21 16-5-5-6 6-2-2-5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        plus: `<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+        sun: `<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v2m0 15v2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4M2.5 12h2m15 0h2M5.3 18.7l1.4-1.4m10.6-10.6 1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+        moon: `<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>`,
+        bt: `<path d="m7 7 10 10-5 4V3l5 4L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        prev: `<path d="M18 6 9 12l9 6V6ZM6 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>`,
+        next: `<path d="m6 6 9 6-9 6V6ZM18 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>`,
+        play: `<path d="M7 5.5v13l11-6.5L7 5.5Z" fill="currentColor"/>`,
+        pause: `<rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>`,
+        expand: `<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        close: `<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+        search: `<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+        vol: `<path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        mute: `<path d="M11 5 6 9H3v6h3l5 4V5Zm10 4-6 6m0-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="shrink-0">${p[name] || ''}</svg>`;
+    }
+
+    function weatherIconSvg(type, size = 48) {
+      if (type === 'sunny') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <circle cx="28" cy="24" r="12.5" fill="#F2B37E"/>
+          <path d="M28 5v4M28 39v4M9 24h4M43 24h4M15 11l3 3M38 34l3 3M41 11l-3 3M18 34l-3 3" stroke="#DF8B62" stroke-width="2.8" stroke-linecap="round"/>
+          <rect x="20" y="31" width="32" height="18" rx="9" fill="#FFFFFF" opacity="0.92"/>
+          <circle cx="30" cy="31" r="9.5" fill="#FFFFFF" opacity="0.92"/>
+        </svg>`;
+      }
+      if (type === 'cloudy') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <rect x="11" y="21" width="31" height="17" rx="8.5" fill="#A0B7B0"/>
+          <circle cx="23" cy="21" r="9.5" fill="#A0B7B0"/>
+          <rect x="18" y="30" width="36" height="19" rx="9.5" fill="#E8F0ED"/>
+          <circle cx="30" cy="30" r="10.5" fill="#E8F0ED"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+        <rect x="14" y="16" width="36" height="19" rx="9.5" fill="#85A4DF"/>
+        <circle cx="28" cy="17" r="10.5" fill="#85A4DF"/>
+        <path d="M22 43l-3 8M33 43l-3 8M44 43l-3 8" stroke="#5A7CC4" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function albumArtSvg(c) {
+      return `<svg viewBox="0 0 120 120" class="w-full h-full block">
+        <rect width="120" height="120" fill="${c[0]}"/>
+        <circle cx="92" cy="28" r="36" fill="${c[1]}" opacity="0.9"/>
+        <rect x="-14" y="64" width="114" height="82" rx="28" transform="rotate(-14 30 90)" fill="${c[2]}" opacity="0.88"/>
+        <circle cx="44" cy="46" r="13" fill="${c[3]}" opacity="0.82"/>
+      </svg>`;
+    }
+
+    function tintStyle(tint) {
+      if (tint === 'primary') return 'background:var(--primary-container); color:var(--on-primary-container);';
+      if (tint === 'secondary') return 'background:var(--secondary-container); color:var(--on-secondary-container);';
+      if (tint === 'tertiary') return 'background:var(--tertiary-container); color:var(--on-tertiary-container);';
+      if (tint === 'error') return 'background:var(--error-container); color:var(--on-error-container);';
+      return 'background:var(--container-high); color:var(--on-surface);';
+    }
+
+    function getActiveLyricIndex(song, elapsed) {
+      let idx = 0;
+      for (let i = 0; i < song.lyrics.length; i++) {
+        if (elapsed >= song.lyrics[i].t) idx = i;
+      }
+      return idx;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.querySelectorAll('[data-role="toast"]').forEach(el => {
+        el.textContent = msg;
+        el.classList.add('show');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        document.querySelectorAll('[data-role="toast"]').forEach(el => el.classList.remove('show'));
+      }, 2400);
+    }
+
+    function buildScreenHTML(theme) {
+      return `
+      <div class="hu-screen" data-theme="${theme}">
+        <div class="ambient-layer ambient-weather" data-role="ambWeather"></div>
+        <div class="ambient-layer ambient-music" data-role="ambMusic"></div>
+
+        <!-- TOP STATUS BAR -->
+        <div class="hu-topbar hu-z">
+          <div class="flex items-center gap-4 text-[13px] font-semibold" style="color:var(--on-surface-variant);">
+            <span style="color:var(--on-surface);">Kam, 24 Des</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:var(--primary);"></span>
+              <span>GPS</span>
+            </span>
+            <span class="inline-flex items-center gap-1">${icon('bt', 14)} <span>BT</span></span>
+            <span>MiFi 4G</span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button class="top-pill" data-action="toggleTheme" title="Ganti Light / Dark">
+              <span data-role="themeIcon">${icon(theme === 'light' ? 'sun' : 'moon', 14)}</span>
+              <span data-role="themeText">${theme === 'light' ? 'Light' : 'Dark'}</span>
+            </button>
+            <div class="text-[19px] font-bold tracking-tight tabular pl-1" data-role="clock">13:17</div>
+          </div>
+        </div>
+
+        <!-- OPEN CANVAS STAGE -->
+        <div class="hu-stage hu-z">
+          <!-- LEFT COLUMN (~33%): SPEEDOMETER + WEATHER -->
+          <section class="col-left">
+            <div class="flex flex-col items-center justify-center flex-1">
+              <div class="relative flex items-center justify-center w-full max-w-[308px]">
+                <svg viewBox="0 0 280 200" class="w-full overflow-visible">
+                  <path d="M 42 164 A 110 110 0 1 1 238 164" fill="none" stroke="var(--track-subtle)" stroke-width="11" stroke-linecap="round"/>
+                  <path data-role="speedArc" d="M 42 164 A 110 110 0 1 1 238 164" fill="none" stroke="var(--primary)" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="446" stroke-dashoffset="312" style="transition: stroke-dashoffset 440ms var(--ease-m3);"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-5">
+                  <div data-role="speedVal" class="text-[84px] font-bold leading-none tracking-tight tabular">42</div>
+                  <div class="text-[13px] font-semibold mt-1" style="color:var(--on-surface-variant);">km/h</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 text-[12.5px] font-semibold tabular mt-1" style="color:var(--on-surface-variant);">
+                <span>Alt 32m</span>
+                <span style="opacity:0.35">•</span>
+                <span data-role="headingVal">Barat</span>
+                <span style="opacity:0.35">•</span>
+                <span data-role="tripVal">14.8 km</span>
+              </div>
+            </div>
+
+            <div class="h-hairline my-4"></div>
+
+            <!-- Adaptive Weather (click to cycle) -->
+            <div class="weather-tap" data-action="cycleWeather" title="Klik untuk ganti simulasi cuaca">
+              <div class="flex items-center gap-3.5">
+                <div data-role="weatherIcon" class="shrink-0"></div>
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-2.5">
+                    <div data-role="weatherTemp" class="text-[44px] font-semibold leading-none tracking-tight tabular">29°</div>
+                    <div data-role="weatherLabel" class="text-[16px] font-bold truncate">Cerah Berawan</div>
+                  </div>
+                  <div class="text-[12px] font-medium mt-0.5 truncate" style="color:var(--on-surface-variant);">Jakarta / Parung Panjang</div>
+                  <div data-role="weatherDetail" class="text-[11.5px] font-medium tabular" style="color:var(--on-surface-variant);">Kelembapan 64% · Hujan 10%</div>
+                </div>
+              </div>
+              <div data-role="weatherSlots" class="grid grid-cols-3 gap-2 mt-4"></div>
+            </div>
+          </section>
+
+          <div class="v-hairline"></div>
+
+          <!-- CENTER COLUMN (~59%): BITCHORD + INLINE LYRICS + OPEN APP SHORTCUTS -->
+          <section class="col-center">
+            <!-- BitChord Now Playing Header -->
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div data-role="albumArt" class="w-[70px] h-[70px] rounded-[18px] overflow-hidden shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <button class="source-pill" data-action="openSheet" title="Info sinkronisasi lirik BitChord">
+                        <span class="w-1.5 h-1.5 rounded-full" style="background:var(--secondary);"></span>
+                        <span data-role="sourceBadgeText">BitChord • MediaSession</span>
+                      </button>
+                    </div>
+                    <div data-role="trackTitle" class="text-[24px] font-bold leading-tight truncate">Rute Pulang</div>
+                    <div data-role="trackArtist" class="text-[14px] font-medium truncate" style="color:var(--on-surface-variant);">Arka & Senja · Catatan Jalanan</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button class="btn-open m3-press" data-action="prevTrack" title="Sebelumnya">${icon('prev', 20)}</button>
+                  <button class="btn-play m3-press" data-action="togglePlay" data-role="playBtn" title="Putar / Jeda">${icon('pause', 22)}</button>
+                  <button class="btn-open m3-press" data-action="nextTrack" title="Berikutnya">${icon('next', 20)}</button>
+                  <button class="btn-open m3-press" data-action="openOverlay" data-overlay="lyrics" title="Lirik Penuh">${icon('expand', 18)}</button>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mt-2.5">
+                <div class="scrubber" data-action="seekBar">
+                  <div class="scrubber-rail"><div class="scrubber-fill" data-role="progFill" style="width:20%;"></div></div>
+                </div>
+                <div class="flex justify-between text-[11.5px] font-semibold tabular" style="color:var(--on-surface-variant);">
+                  <span data-role="elapsedStr">0:12</span>
+                  <span data-role="durationStr">1:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Live Synced Lyrics (Open Canvas, no box) -->
+            <div class="lyrics-inline-vp">
+              <div class="lyrics-inline-track" data-role="lyricsInlineTrack"></div>
+            </div>
+
+            <div class="h-hairline my-2"></div>
+
+            <!-- Open Canvas App Shortcuts Row (no enclosing card box) -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-[0.12em]" style="color:var(--on-surface-variant);">Pintasan Aplikasi</span>
+                <span class="text-[11px] font-medium" style="color:var(--on-surface-variant);">Atur lewat menu Apps</span>
+              </div>
+              <div class="shortcuts-row" data-role="shortcutsRow"></div>
+            </div>
+          </section>
+
+          <!-- RIGHT EDGE (~72px): RHD CHUNKY-PILL VOLUME SLIDER -->
+          <aside class="vol-rail">
+            <div data-role="volVal" class="text-[15px] font-bold tabular">65%</div>
+            <div class="vol-track" data-role="volTrack" title="Geser atau scroll untuk atur volume">
+              <div class="vol-fill" data-role="volFill" style="height:65%;">
+                <div class="vol-grip"></div>
+              </div>
+            </div>
+            <button class="vol-mute m3-press" data-action="toggleMute" data-role="muteBtn" title="Bisu">${icon('vol', 20)}</button>
+          </aside>
+        </div>
+
+        <!-- FLOATING 5-ITEM BOTTOM PILL NAVBAR -->
+        <div class="dock-wrap hu-z">
+          <nav class="hu-dock" aria-label="Navigasi Utama">
+            <button class="dock-item m3-press active" data-action="dock" data-dock="home">${icon('home', 18)} <span>Beranda</span></button>
+            <button class="dock-item m3-press" data-action="dock" data-dock="maps">${icon('map', 18)} <span>Peta</span></button>
+            <button class="dock-item m3-press" data-action="dock" data-dock="lyrics">${icon('lyrics', 18)} <span>Lirik</span></button>
+            <button class="dock-item m3-press" data-action="dock" data-dock="camera">${icon('cam', 18)} <span>Kamera</span></button>
+            <button class="dock-item m3-press" data-action="dock" data-dock="apps">${icon('apps', 18)} <span>Apps</span></button>
+          </nav>
+        </div>
+
+        <!-- OVERLAY: GOOGLE MAPS -->
+        <div class="hu-overlay" data-overlay-panel="maps">
+          <div class="flex items-center justify-between gap-4 mb-3.5">
+            <div>
+              <div class="flex items-center gap-2.5 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:var(--primary-container); color:var(--on-primary-container);">Intent: Google Maps</span>
+                <span class="text-[11.5px] font-medium" style="color:var(--on-surface-variant);">Tahan tombol Peta untuk ganti ke Waze</span>
+              </div>
+              <div class="text-[22px] font-bold leading-tight">Belok kiri dalam 240 m ke Jl. M.H. Thamrin</div>
+              <div class="text-[13px] font-medium tabular" style="color:var(--on-surface-variant);">ETA 13:31 · 4,2 km · 14 menit</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="top-pill" style="height:38px; padding:0 16px;" data-action="launchIntent" data-app-name="Google Maps">Buka Penuh</button>
+              <button class="top-pill" style="height:38px; padding:0 16px;" data-action="closeOverlay">${icon('close', 14)} <span>Tutup</span></button>
+            </div>
+          </div>
+          <div class="flex-1 rounded-[26px] overflow-hidden relative" style="background:var(--container-high);">
+            <svg viewBox="0 0 1100 440" class="w-full h-full">
+              <path d="M0 130 H1100 M0 280 H1100 M220 0 V440 M540 0 V440 M820 0 V440" stroke="var(--outline-variant)" stroke-width="24"/>
+              <path d="M220 380 L220 280 L540 280 L540 130 L820 130" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="220" cy="380" r="13" fill="var(--secondary)"/>
+              <circle cx="820" cy="130" r="15" fill="var(--primary)"/>
+              <text x="248" y="386" fill="var(--on-surface)" font-size="18" font-weight="700">Nissan March</text>
+              <text x="760" y="98" fill="var(--on-surface)" font-size="18" font-weight="700">Bundaran HI</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- OVERLAY: FULLSCREEN BITCHORD LYRICS -->
+        <div class="hu-overlay" data-overlay-panel="lyrics">
+          <div class="ambient-layer ambient-music" data-role="ambMusicFs" style="opacity:0.74;"></div>
+          <div class="relative z-10 flex items-center justify-between mb-2">
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color:var(--on-surface-variant);">BitChord • Lirik Sinkron</span>
+              <div class="flex items-center gap-1 p-1 rounded-full" style="background:var(--container-high);">
+                <button class="px-3 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer" data-action="setLyricSource" data-src="mediasession" data-role="srcMsBtn">MediaSession / Broadcast</button>
+                <button class="px-3 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer" data-action="setLyricSource" data-src="lrclib" data-role="srcLrcBtn">Fallback LRC (Auto)</button>
+              </div>
+            </div>
+            <button class="top-pill" style="height:36px; padding:0 16px;" data-action="closeOverlay">${icon('close', 14)} <span>Kembali</span></button>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-12 gap-10 flex-1 items-center min-h-0">
+            <div class="col-span-4 flex flex-col items-start gap-5">
+              <div data-role="fsAlbumArt" class="w-[260px] h-[260px] rounded-[28px] overflow-hidden"></div>
+              <div class="w-full max-w-[260px]">
+                <div data-role="fsTitle" class="text-[26px] font-bold leading-tight truncate">Rute Pulang</div>
+                <div data-role="fsArtist" class="text-[15px] font-medium mt-0.5 truncate" style="color:var(--on-surface-variant);">Arka & Senja</div>
+                <div class="scrubber mt-4" data-action="seekBar">
+                  <div class="scrubber-rail"><div class="scrubber-fill" data-role="fsProgFill"></div></div>
+                </div>
+                <div class="flex items-center justify-center gap-4 mt-3">
+                  <button class="btn-open m3-press" data-action="prevTrack">${icon('prev', 22)}</button>
+                  <button class="btn-play m3-press" style="width:56px; height:56px;" data-action="togglePlay" data-role="fsPlayBtn">${icon('pause', 24)}</button>
+                  <button class="btn-open m3-press" data-action="nextTrack">${icon('next', 22)}</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-8">
+              <div class="lyrics-fs-vp">
+                <div class="lyrics-fs-track" data-role="lyricsFsTrack"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVERLAY: REAR CAMERA -->
+        <div class="hu-overlay" data-overlay-panel="camera" style="background:#101312; color:#ECEFE9;">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5 text-[20px] font-bold">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:#F2A2A2;"></span>
+              <span>Kamera Belakang</span>
+            </div>
+            <button class="px-5 h-9 rounded-full text-xs font-bold m3-press border-0" data-action="closeOverlay" style="background:#29302D; color:#ECEFE9;">Kembali</button>
+          </div>
+          <div class="flex-1 rounded-[24px] overflow-hidden flex items-end justify-center" style="background:linear-gradient(180deg,#1B211F 0%,#232927 48%,#151817 100%);">
+            <svg viewBox="0 0 900 420" class="w-full h-full">
+              <path d="M140 410 L360 140 M760 410 L540 140" stroke="#A3D9C9" stroke-width="5" stroke-linecap="round"/>
+              <path d="M195 340 H705" stroke="#F2A2A2" stroke-width="4" stroke-dasharray="16 10"/>
+              <path d="M250 265 H650" stroke="#F4BFA2" stroke-width="4" stroke-dasharray="16 10"/>
+              <path d="M305 195 H595" stroke="#A3D9C9" stroke-width="4" stroke-dasharray="16 10"/>
+              <text x="722" y="346" fill="#F2A2A2" font-size="16" font-weight="700">0.5 m</text>
+              <text x="668" y="271" fill="#F4BFA2" font-size="16" font-weight="700">1.0 m</text>
+              <text x="612" y="201" fill="#A3D9C9" font-size="16" font-weight="700">2.0 m</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- OVERLAY: ALL APPS DRAWER (PIN/UNPIN SYNCED WITH HOME) -->
+        <div class="hu-overlay" data-overlay-panel="apps">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <div class="text-[24px] font-bold leading-tight">Semua Aplikasi</div>
+              <div class="text-[12.5px] font-medium" style="color:var(--on-surface-variant);">Ketuk <strong>Sematkan</strong> untuk menampilkan aplikasi di pintasan Beranda.</div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2 px-4 h-10 rounded-full" style="background:var(--container-high); width:260px;">
+                <span style="color:var(--on-surface-variant);">${icon('search', 16)}</span>
+                <input data-role="appSearch" type="text" placeholder="Cari aplikasi..." class="bg-transparent border-0 outline-none text-[13px] font-medium w-full" style="color:var(--on-surface);" />
+              </div>
+              <button class="top-pill" style="height:40px; padding:0 16px;" data-action="closeOverlay">${icon('close', 14)} <span>Tutup</span></button>
+            </div>
+          </div>
+          <div class="app-drawer-grid" data-role="appDrawerGrid"></div>
+        </div>
+
+        <!-- BITCHORD INTEGRATION INFO SHEET -->
+        <div class="hu-sheet-backdrop" data-role="infoSheet" data-action="closeSheetBackdrop">
+          <div class="hu-sheet">
+            <div class="flex items-start justify-between gap-4 mb-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-[0.12em]" style="color:var(--secondary);">Integrasi Lirik BitChord</div>
+                <div class="text-[22px] font-bold mt-0.5">Cara Lirik Tampil di Home</div>
+              </div>
+              <button class="btn-open m3-press" data-action="closeSheet">${icon('close', 18)}</button>
+            </div>
+            <div class="text-[13.5px] leading-relaxed space-y-2.5" style="color:var(--on-surface-variant);">
+              <p><strong style="color:var(--on-surface);">1. MediaSession / Broadcast (Utama):</strong> Jika BitChord mengirim metadata judul, artis, durasi, dan baris lirik aktif via Android <em>MediaSession</em> atau broadcast lokal, launcher langsung menyinkronkan posisi baris secara real-time.</p>
+              <p><strong style="color:var(--on-surface);">2. Fallback LRC / LRCLIB (Otomatis):</strong> Jika BitChord tidak mengekspos lirik mentah keluar, launcher membaca judul/artis dari <em>NotificationListenerService</em> lalu mengambil lirik ber-timestamp <code>.lrc</code> otomatis (dengan cache lokal untuk offline).</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1 p-1 rounded-full" style="background:var(--container-high);">
+                <button class="px-3.5 py-1.5 rounded-full text-[12px] font-bold border-0 cursor-pointer" data-action="setLyricSource" data-src="mediasession" data-role="sheetSrcMs">MediaSession</button>
+                <button class="px-3.5 py-1.5 rounded-full text-[12px] font-bold border-0 cursor-pointer" data-action="setLyricSource" data-src="lrclib" data-role="sheetSrcLrc">Fallback LRC</button>
+              </div>
+              <button class="top-pill" style="height:38px; padding:0 18px; background:var(--primary-container); color:var(--on-primary-container);" data-action="closeSheet">Mengerti</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTLE TOAST -->
+        <div class="hu-toast" data-role="toast"></div>
+      </div>`;
+    }
+
+    // Mount single + compare screens
+    const mountSingle = document.querySelector('[data-mount="single"]');
+    const mountLight  = document.querySelector('[data-mount="light"]');
+    const mountDark   = document.querySelector('[data-mount="dark"]');
+    mountSingle.innerHTML = buildScreenHTML(state.theme);
+    mountLight.innerHTML  = buildScreenHTML('light');
+    mountDark.innerHTML   = buildScreenHTML('dark');
+
+    function resizeScreens() {
+      document.querySelectorAll('.hu-viewport').forEach(vp => {
+        const scr = vp.querySelector('.hu-screen');
+        if (scr && vp.clientWidth > 0) scr.style.transform = `scale(${vp.clientWidth / 1280})`;
+      });
+    }
+
+    function renderLyrics(container, song, activeIdx, stepPx) {
+      if (!container) return;
+      if (container.dataset.songIdx !== String(state.songIdx)) {
+        container.dataset.songIdx = String(state.songIdx);
+        container.innerHTML = song.lyrics.map((l, i) => `
+          <div class="lyric-line" data-action="jumpLyric" data-time="${l.t}" data-idx="${i}">
+            <span class="lyric-dot"></span>
+            <span>${l.text}</span>
+          </div>
+        `).join('');
+      }
+      container.querySelectorAll('.lyric-line').forEach((el, i) => {
+        el.classList.remove('past', 'active', 'next-1', 'next-2');
+        const d = i - activeIdx;
+        if (d < 0) el.classList.add('past');
+        else if (d === 0) el.classList.add('active');
+        else if (d === 1) el.classList.add('next-1');
+        else if (d === 2) el.classList.add('next-2');
+      });
+      container.style.transform = `translateY(${-(activeIdx * stepPx)}px)`;
+    }
+
+    function syncUI() {
+      document.documentElement.setAttribute('data-preview-theme', state.theme);
+      const singleScr = mountSingle.querySelector('.hu-screen');
+      if (singleScr) singleScr.setAttribute('data-theme', state.theme);
+
+      const song = SONGS[state.songIdx];
+      const activeIdx = getActiveLyricIndex(song, state.elapsed);
+      const w = WEATHER[state.weather];
+      const pct = Math.min(100, (state.elapsed / song.duration) * 100);
+      const arcOffset = 446 - (Math.min(state.speed, 140) / 140) * 446;
+      const srcLabel = state.lyricSource === 'mediasession' ? 'BitChord • MediaSession' : 'BitChord • Fallback LRC';
+
+      const filteredApps = APPS.filter(a => {
+        const q = state.appQuery.trim().toLowerCase();
+        return !q || a.name.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q);
+      });
+
+      document.querySelectorAll('.hu-screen').forEach(scr => {
+        const isCompare = scr.closest('#compareView') !== null;
+        const scrTheme = isCompare ? scr.getAttribute('data-theme') : state.theme;
+
+        const wVar = state.weather === 'sunny' ? 'var(--amb-weather-sunny)' : (state.weather === 'cloudy' ? 'var(--amb-weather-cloudy)' : 'var(--amb-weather-rain)');
+        scr.style.setProperty('--w-amb', wVar);
+        scr.style.setProperty('--m-amb', scrTheme === 'light' ? song.ambLight : song.ambDark);
+
+        scr.querySelector('[data-role="themeIcon"]').innerHTML = icon(scrTheme === 'light' ? 'sun' : 'moon', 14);
+        scr.querySelector('[data-role="themeText"]').textContent = scrTheme === 'light' ? 'Light' : 'Dark';
+
+        // Left: Speedometer + Weather
+        scr.querySelector('[data-role="speedVal"]').textContent = Math.round(state.speed);
+        scr.querySelector('[data-role="speedArc"]').style.strokeDashoffset = arcOffset.toFixed(1);
+        scr.querySelector('[data-role="tripVal"]').textContent = `${state.trip.toFixed(1)} km`;
+        scr.querySelector('[data-role="headingVal"]').textContent = state.heading;
+
+        scr.querySelector('[data-role="weatherIcon"]').innerHTML = weatherIconSvg(state.weather, 48);
+        scr.querySelector('[data-role="weatherTemp"]').textContent = `${w.temp}°`;
+        scr.querySelector('[data-role="weatherLabel"]').textContent = w.label;
+        scr.querySelector('[data-role="weatherDetail"]').textContent = w.detail;
+        scr.querySelector('[data-role="weatherSlots"]').innerHTML = w.slots.map(s => `
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[11px] font-semibold tabular" style="color:var(--on-surface-variant);">${s.time}</span>
+            <div class="flex items-center gap-1">
+              ${weatherIconSvg(s.icon, 16)}
+              <span class="text-[13.5px] font-bold tabular">${s.temp}</span>
+              <span class="text-[11px] font-medium tabular" style="color:var(--on-surface-variant);">${s.rain}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Center: BitChord Player
+        scr.querySelector('[data-role="albumArt"]').innerHTML = albumArtSvg(song.art);
+        scr.querySelector('[data-role="sourceBadgeText"]').textContent = srcLabel;
+        scr.querySelector('[data-role="trackTitle"]').textContent = song.title;
+        scr.querySelector('[data-role="trackArtist"]').textContent = `${song.artist} · ${song.album}`;
+        scr.querySelector('[data-role="progFill"]').style.width = `${pct.toFixed(1)}%`;
+        scr.querySelector('[data-role="elapsedStr"]').textContent = fmtSec(state.elapsed);
+        scr.querySelector('[data-role="durationStr"]').textContent = fmtSec(song.duration);
+        scr.querySelector('[data-role="playBtn"]').innerHTML = icon(state.playing ? 'pause' : 'play', 22);
+
+        // Inline + Fullscreen Lyrics
+        renderLyrics(scr.querySelector('[data-role="lyricsInlineTrack"]'), song, activeIdx, 36);
+        renderLyrics(scr.querySelector('[data-role="lyricsFsTrack"]'), song, activeIdx, 53);
+
+        scr.querySelector('[data-role="fsAlbumArt"]').innerHTML = albumArtSvg(song.art);
+        scr.querySelector('[data-role="fsTitle"]').textContent = song.title;
+        scr.querySelector('[data-role="fsArtist"]').textContent = song.artist;
+        scr.querySelector('[data-role="fsProgFill"]').style.width = `${pct.toFixed(1)}%`;
+        scr.querySelector('[data-role="fsPlayBtn"]').innerHTML = icon(state.playing ? 'pause' : 'play', 24);
+
+        // Lyric Source toggle button styles
+        const isMs = state.lyricSource === 'mediasession';
+        [ ['srcMsBtn', isMs], ['srcLrcBtn', !isMs], ['sheetSrcMs', isMs], ['sheetSrcLrc', !isMs] ].forEach(([role, act]) => {
+          const btn = scr.querySelector(`[data-role="${role}"]`);
+          if (!btn) return;
+          btn.style.background = act ? 'var(--secondary-container)' : 'transparent';
+          btn.style.color = act ? 'var(--on-secondary-container)' : 'var(--on-surface-variant)';
+        });
+
+        // Home App Shortcuts Row
+        const pinnedApps = state.pinnedIds.map(id => APPS.find(a => a.id === id)).filter(Boolean);
+        scr.querySelector('[data-role="shortcutsRow"]').innerHTML = pinnedApps.map(a => `
+          <button class="shortcut-item m3-press" data-action="launchApp" data-app-id="${a.id}" title="Buka ${a.name}">
+            <div class="shortcut-tile" style="${tintStyle(a.tint)}">${icon(a.icon, 23)}</div>
+            <span class="shortcut-label">${a.short}</span>
+          </button>
+        `).join('') + `
+          <button class="shortcut-item m3-press" data-action="openOverlay" data-overlay="apps" title="Tambah atau atur pintasan">
+            <div class="shortcut-tile add-btn">${icon('plus', 22)}</div>
+            <span class="shortcut-label">Atur</span>
+          </button>
+        `;
+
+        // All Apps Drawer Grid
+        scr.querySelector('[data-role="appDrawerGrid"]').innerHTML = filteredApps.map(a => {
+          const pinned = state.pinnedIds.includes(a.id);
+          return `
+            <div class="app-card">
+              <button class="app-card-main" data-action="launchApp" data-app-id="${a.id}">
+                <div class="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0" style="${tintStyle(a.tint)}">${icon(a.icon, 22)}</div>
+                <div class="min-w-0">
+                  <div class="text-[14px] font-bold truncate">${a.name}</div>
+                  <div class="text-[11.5px] font-medium truncate" style="color:var(--on-surface-variant);">${a.cat}</div>
+                </div>
+              </button>
+              <button class="pin-btn ${pinned ? 'pinned' : ''}" data-action="togglePin" data-app-id="${a.id}">
+                ${pinned ? 'Disematkan' : '+ Semat'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        // Volume slider
+        scr.querySelector('[data-role="volVal"]').textContent = state.muted ? '0%' : `${state.volume}%`;
+        const vf = scr.querySelector('[data-role="volFill"]');
+        vf.style.height = `${state.muted ? 0 : state.volume}%`;
+        vf.classList.toggle('muted', state.muted);
+        const mb = scr.querySelector('[data-role="muteBtn"]');
+        mb.classList.toggle('muted', state.muted);
+        mb.innerHTML = icon(state.muted ? 'mute' : 'vol', 20);
+
+        // Dock & overlays & sheet
+        scr.querySelectorAll('.dock-item').forEach(b => b.classList.toggle('active', b.dataset.dock === state.activeDock));
+        scr.querySelectorAll('.hu-overlay').forEach(ov => ov.classList.toggle('open', ov.dataset.overlayPanel === state.overlay));
+        scr.querySelector('[data-role="infoSheet"]').classList.toggle('open', state.sheetOpen);
+      });
+
+      // External toolbar active states
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+      document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('active', b.dataset.themeBtn === state.theme));
+      document.querySelectorAll('[data-weather-btn]').forEach(b => b.classList.toggle('active', b.dataset.weatherBtn === state.weather));
+      const simBtn = document.getElementById('btnSimToggle');
+      simBtn.textContent = state.simRunning ? '⏸ Jeda Jalan' : '▶ Demo Jalan';
+      simBtn.classList.toggle('active', state.simRunning);
+
+      document.getElementById('singleView').classList.toggle('hidden-view', state.view !== 'interactive');
+      document.getElementById('compareView').classList.toggle('hidden-view', state.view !== 'compare');
+      resizeScreens();
+    }
+
+    // External toolbar listeners
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; syncUI(); }));
+    document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => { state.theme = b.dataset.themeBtn; syncUI(); }));
+    document.querySelectorAll('[data-weather-btn]').forEach(b => b.addEventListener('click', () => { state.weather = b.dataset.weatherBtn; syncUI(); }));
+    document.getElementById('btnSimToggle').addEventListener('click', () => { state.simRunning = !state.simRunning; syncUI(); });
+
+    // Search input inside All Apps Drawer
+    document.addEventListener('input', e => {
+      if (e.target.matches('[data-role="appSearch"]')) {
+        state.appQuery = e.target.value;
+        syncUI();
+        // restore focus to the same search input after re-render
+        e.target.focus();
+      }
+    });
+
+    // Delegated click interactions
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-action]');
+      if (!t) return;
+      const act = t.dataset.action;
+
+      if (act === 'toggleTheme') {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+      } else if (act === 'cycleWeather') {
+        const order = ['sunny', 'cloudy', 'rain'];
+        state.weather = order[(order.indexOf(state.weather) + 1) % order.length];
+      } else if (act === 'togglePlay') {
+        state.playing = !state.playing;
+      } else if (act === 'prevTrack') {
+        state.songIdx = (state.songIdx - 1 + SONGS.length) % SONGS.length;
+        state.elapsed = 0;
+      } else if (act === 'nextTrack') {
+        state.songIdx = (state.songIdx + 1) % SONGS.length;
+        state.elapsed = 0;
+      } else if (act === 'jumpLyric') {
+        state.elapsed = Number(t.dataset.time);
+        state.playing = true;
+      } else if (act === 'seekBar') {
+        const rect = t.getBoundingClientRect();
+        const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.elapsed = Math.round(r * SONGS[state.songIdx].duration);
+      } else if (act === 'toggleMute') {
+        state.muted = !state.muted;
+      } else if (act === 'setLyricSource') {
+        state.lyricSource = t.dataset.src;
+        showToast(state.lyricSource === 'mediasession' ? 'Mode lirik: MediaSession / Broadcast' : 'Mode lirik: Fallback LRC (Auto)');
+      } else if (act === 'openSheet') {
+        state.sheetOpen = true;
+      } else if (act === 'closeSheet') {
+        state.sheetOpen = false;
+      } else if (act === 'closeSheetBackdrop') {
+        if (e.target === t) state.sheetOpen = false;
+      } else if (act === 'openOverlay') {
+        state.overlay = t.dataset.overlay;
+        state.activeDock = state.overlay;
+      } else if (act === 'closeOverlay') {
+        state.overlay = null;
+        state.activeDock = 'home';
+      } else if (act === 'dock') {
+        const d = t.dataset.dock;
+        state.activeDock = d;
+        state.overlay = d === 'home' ? null : d;
+      } else if (act === 'togglePin') {
+        const id = t.dataset.appId;
+        const app = APPS.find(a => a.id === id);
+        if (state.pinnedIds.includes(id)) {
+          state.pinnedIds = state.pinnedIds.filter(x => x !== id);
+          showToast(`${app.name} dilepas dari pintasan Beranda`);
+        } else {
+          state.pinnedIds.push(id);
+          showToast(`${app.name} disematkan ke Beranda`);
+        }
+      } else if (act === 'launchApp') {
+        const app = APPS.find(a => a.id === t.dataset.appId);
+        if (!app) return;
+        if (app.id === 'gmaps') {
+          state.overlay = 'maps'; state.activeDock = 'maps';
+        } else if (app.id === 'bitchord') {
+          state.overlay = 'lyrics'; state.activeDock = 'lyrics';
+        } else if (app.id === 'camera') {
+          state.overlay = 'camera'; state.activeDock = 'camera';
+        } else {
+          showToast(`Membuka ${app.name} (${app.pkg})`);
+        }
+      } else if (act === 'launchIntent') {
+        showToast(`Intent Android → ${t.dataset.appName}`);
+      }
+      syncUI();
+    });
+
+    // Right-edge RHD vertical volume drag & wheel
+    let activeVol = null;
+    function updateVolFromY(track, clientY) {
+      const rect = track.getBoundingClientRect();
+      const ratio = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      state.volume = Math.round(ratio * 100);
+      if (state.volume > 0) state.muted = false;
+      syncUI();
+    }
+    document.addEventListener('pointerdown', e => {
+      const tr = e.target.closest('[data-role="volTrack"]');
+      if (!tr) return;
+      activeVol = tr;
+      tr.setPointerCapture(e.pointerId);
+      updateVolFromY(tr, e.clientY);
+    });
+    document.addEventListener('pointermove', e => { if (activeVol) updateVolFromY(activeVol, e.clientY); });
+    document.addEventListener('pointerup', () => { activeVol = null; });
+    document.addEventListener('wheel', e => {
+      const tr = e.target.closest('[data-role="volTrack"]');
+      if (!tr) return;
+      e.preventDefault();
+      state.volume = Math.max(0, Math.min(100, state.volume + (e.deltaY < 0 ? 4 : -4)));
+      if (state.volume > 0) state.muted = false;
+      syncUI();
+    }, { passive: false });
+
+    // Live loop: synced lyrics + driving demo
+    let tick = 0;
+    setInterval(() => {
+      tick++;
+      if (state.playing) {
+        state.elapsed += 1;
+        if (state.elapsed >= SONGS[state.songIdx].duration) {
+          state.songIdx = (state.songIdx + 1) % SONGS.length;
+          state.elapsed = 0;
+        }
+      }
+      if (state.simRunning) {
+        if (tick % 3 === 0) {
+          state.speedIdx = (state.speedIdx + 1) % DEMO_SPEEDS.length;
+          state.heading = HEADINGS[state.speedIdx % HEADINGS.length];
+        }
+        const target = DEMO_SPEEDS[state.speedIdx];
+        state.speed += (target - state.speed) * 0.42;
+        state.trip += state.speed / 3600;
+      }
+      syncUI();
+    }, 1000);
+
+    window.addEventListener('resize', resizeScreens);
+    window.onload = () => {
+      syncUI();
+      setTimeout(resizeScreens, 40);
+    };
+  </script>
+</body>
+</html>

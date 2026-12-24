@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Offline-safe font-family placeholder for Plus Jakarta Sans.
+  Resolves cleanly to system sans-serif without GMS certificate errors offline.
+  To bundle Plus Jakarta Sans offline, add plus_jakarta_sans_{regular,medium,semibold,bold}.ttf
+  into res/font/ and declare <font> entries here.
+-->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android" />

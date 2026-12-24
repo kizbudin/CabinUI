@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:id="@+id/sheetGageCard"
+        android:layout_width="@dimen/sheet_width"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sheet_dialog"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvGageKicker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:letterSpacing="0.12"
+                    android:text="@string/gage_sheet_kicker"
+                    android:textAllCaps="true"
+                    android:textColor="@color/md_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvGageTitleDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:textColor="@color/md_on_surface"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    tools:text="Kamis, 24 Des 2026" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnCloseGage"
+                android:layout_width="@dimen/touch_min_size"
+                android:layout_height="@dimen/touch_min_size"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_close"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close"
+                app:tint="@color/md_on_surface_variant" />
+        </LinearLayout>
+
+        <!-- Row 1: Status Izin Melintas -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:minHeight="42dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvGageStatusLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/gage_sheet_status_label"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGageStatusBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_primary_container"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/md_on_primary_container"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Tgl Genap • Plat Ganjil" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/dividerGage1"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="4dp"
+            android:background="@color/hairline" />
+
+        <!-- Row 2: Nomor Plat & Paritas -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="42dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvGagePlateLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/gage_sheet_plate_label"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGagePlateValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Avante.Tabular"
+                android:textColor="@color/md_on_surface"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="B 1355 UZX (Digit 5 • Ganjil)" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/dividerGage2"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="4dp"
+            android:background="@color/hairline" />
+
+        <!-- Row 3: Tanggal & Paritas / Pengecualian Akhir Pekan -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="42dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvGageDateParityLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="Paritas &amp; Hari"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGageDateParityValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Avante.Tabular"
+                android:textColor="@color/md_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Tanggal Genap • Hari Kerja" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/dividerGage3"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="4dp"
+            android:background="@color/hairline" />
+
+        <!-- Row 4: Jam Aktif -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="42dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvGageHoursLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/gage_sheet_hours_label"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGageHoursValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Avante.Tabular"
+                android:text="@string/gage_sheet_hours_value"
+                android:textColor="@color/md_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Detail explanation -->
+        <TextView
+            android:id="@+id/tvGageDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:lineSpacingMultiplier="1.35"
+            android:textColor="@color/md_on_surface_variant"
+            android:textSize="13sp"
+            tools:text="Tanggal 24 adalah Genap, sedangkan plat B 1355 UZX berakhiran 5 (Ganjil). Hindari ruas GaGe pukul 06:00–10:00 &amp; 16:00–21:00 WIB." />
+
+        <!-- Actions (>= 48dp touch targets) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnOpenCarSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_pill_container_high"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:gravity="center"
+                android:minWidth="@dimen/touch_min_size"
+                android:minHeight="@dimen/touch_min_size"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="Ubah Plat"
+                android:textColor="@color/md_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnConfirmGage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_primary_container"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:gravity="center"
+                android:minWidth="@dimen/touch_min_size"
+                android:minHeight="@dimen/touch_min_size"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="@string/sheet_confirm"
+                android:textColor="@color/md_on_primary_container"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android / Build artifacts
+captures/
+.navigation/
+.cxx/
+.externalNativeBuild/
+local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.log
+
+# Keystores & Signing
+*.jks
+*.keystore
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+
+# macOS & Windows OS metadata
+.DS_Store
+._*
+Thumbs.db
+
+# Device dumps & internal development docs
+hu/
+*.md
+!README.md

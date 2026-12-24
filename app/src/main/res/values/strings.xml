@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CabinUI</string>
+    <string name="notification_listener_label">CabinUI Media &amp; Lyrics Listener</string>
+
+    <!-- Top Status Bar (Row 1) -->
+    <string name="status_gps">GPS</string>
+    <string name="status_gps_connected">GPS Terhubung</string>
+    <string name="status_location_gps_format">%1$s • GPS Terhubung</string>
+    <string name="status_bt">BT</string>
+    <string name="status_bt_audio">BT Audio</string>
+    <string name="status_no_wifi">Offline</string>
+    <string name="top_weather_pill_format">%1$d°C • %2$s</string>
+    <string name="top_weather_sunny_short">Cerah</string>
+    <string name="top_weather_cloudy_short">Berawan</string>
+    <string name="top_weather_rain_short">Hujan</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_auto_light">Auto (Light)</string>
+    <string name="theme_auto_dark">Auto (Dark)</string>
+    <string name="cd_toggle_theme">Ganti mode siang atau malam</string>
+    <string name="cd_settings">Setelan Launcher</string>
+
+    <!-- Hero Clock, Date & Ganjil/Genap -->
+    <string name="clock_timezone_wib">WIB</string>
+    <string name="gage_parity_even">Genap</string>
+    <string name="gage_parity_odd">Ganjil</string>
+    <string name="gage_pill_weekend">Akhir Pekan • Bebas Gage</string>
+    <string name="gage_pill_safe_format">Tgl %1$s • Aman Gage</string>
+    <string name="gage_pill_alert_format">Tgl %1$s • Plat %2$s</string>
+    <string name="gage_sheet_kicker">Detail Ganjil / Genap Jakarta</string>
+    <string name="gage_sheet_status_label">Status Hari Ini</string>
+    <string name="gage_sheet_plate_label">Nomor Plat</string>
+    <string name="gage_sheet_hours_label">Jam Aktif</string>
+    <string name="gage_sheet_hours_value">06:00–10:00 &amp; 16:00–21:00 WIB</string>
+    <string name="gage_detail_weekend_format">Hari %1$s seluruh ruas Ganjil/Genap Jakarta bebas dilintasi kendaraan plat %2$s.</string>
+    <string name="gage_detail_safe_format">Tanggal %1$d (%2$s) cocok dengan digit terakhir %3$d (%4$s) pada plat %5$s. Bebas melintas.</string>
+    <string name="gage_detail_alert_format">Tanggal %1$d adalah %2$s, sedangkan plat %3$s berakhiran %4$d (%5$s). Hindari ruas GaGe pukul 06:00–10:00 &amp; 16:00–21:00 WIB.</string>
+
+    <!-- Greeting Block -->
+    <string name="greet_default_name">Kizzie</string>
+    <string name="greet_warm_morning">Selamat pagi, %1$s</string>
+    <string name="greet_warm_afternoon">Selamat siang, %1$s</string>
+    <string name="greet_warm_evening">Selamat sore, %1$s</string>
+    <string name="greet_warm_night">Selamat malam, %1$s</string>
+    <string name="greet_sub_warm_morning">Awali pagi dengan tenang &amp; kopi hangat.</string>
+    <string name="greet_sub_warm_afternoon">Waktunya meluncur santai siang ini.</string>
+    <string name="greet_sub_warm_evening">Menemani perjalanan pulang yang lembut.</string>
+    <string name="greet_sub_warm_night">Jaga jarak &amp; hati-hati di jalan malam.</string>
+    <string name="greet_short_morning">Pagi, %1$s</string>
+    <string name="greet_short_afternoon">Siang, %1$s</string>
+    <string name="greet_short_evening">Sore, %1$s</string>
+    <string name="greet_short_night">Malam, %1$s</string>
+    <string name="greet_sub_short_morning">Siap berkendara aman.</string>
+    <string name="greet_sub_short_afternoon">Tetap fokus &amp; santai.</string>
+    <string name="greet_sub_short_evening">Hati-hati arus sore.</string>
+    <string name="greet_sub_short_night">Lampu aktif • tetap aman.</string>
+    <string name="greet_formal_morning">Selamat pagi</string>
+    <string name="greet_formal_afternoon">Selamat siang</string>
+    <string name="greet_formal_evening">Selamat sore</string>
+    <string name="greet_formal_night">Selamat malam</string>
+    <string name="greet_sub_formal_morning">Semoga perjalanan pagi Anda lancar.</string>
+    <string name="greet_sub_formal_afternoon">Utamakan keselamatan berkendara.</string>
+    <string name="greet_sub_formal_evening">Waspada kepadatan lalu lintas sore.</string>
+    <string name="greet_sub_formal_night">Selamat berkendara di malam hari.</string>
+
+    <!-- Speedometer -->
+    <string name="speed_unit_kmh">km/h</string>
+    <string name="gps_chip_idle">GPS</string>
+    <string name="gps_chip_moving">GPS Jalan</string>
+    <string name="speed_alt_format">Alt %dm</string>
+    <string name="speed_trip_format">%.1f km</string>
+    <string name="speed_trip_reset_toast">Trip direset ke 0.0 km</string>
+    <string name="speed_gps_permission_needed">Izin GPS diperlukan</string>
+
+    <!-- Weather -->
+    <string name="weather_sunny">Cerah Berawan</string>
+    <string name="weather_cloudy">Berawan Teduh</string>
+    <string name="weather_rain">Hujan Ringan</string>
+    <string name="weather_wet_road_badge">Jalan Basah</string>
+    <string name="weather_detail_format">Kelembapan %1$d%% · Hujan %2$d%%</string>
+    <string name="weather_meta_compact_format">%1$d%% • Hujan %2$d%%</string>
+    <string name="weather_location_fallback">Lokasi GPS</string>
+    <string name="weather_refreshing">Memperbarui cuaca…</string>
+    <string name="weather_slot_1h">+1j</string>
+    <string name="weather_slot_3h">+3j</string>
+    <string name="weather_slot_5h">+5j</string>
+
+    <!-- Nissan March (K13) Studio Showcase -->
+    <string name="car_showcase_title">Nissan March K13 • Abu Metalik</string>
+    <string name="wheel_te37_silver">TE37 Silver</string>
+    <string name="wheel_rpf1_silver">Enkei RPF1 Silver</string>
+    <string name="wheel_work_silver">Work RS II Silver</string>
+    <string name="plate_default">B 1355 UZX</string>
+    <string name="plate_masked">B •••• •••</string>
+    <string name="lights_auto_malam">Auto Malam</string>
+    <string name="lights_auto_short">Auto</string>
+    <string name="lights_auto_on_short">Auto On</string>
+    <string name="lights_on">Hidup</string>
+    <string name="lights_off">Mati</string>
+    <string name="toast_wheel_format">Velg: %1$s</string>
+
+    <!-- BitChord & Synced Lyrics -->
+    <string name="bitchord_badge_mediasession">BitChord • MediaSession</string>
+    <string name="bitchord_badge_lrclib">BitChord • Fallback LRC</string>
+    <string name="bitchord_badge_lrc_auto">BitChord • Fallback LRC Auto</string>
+    <string name="bitchord_idle_title">Belum ada lagu diputar</string>
+    <string name="bitchord_idle_artist">Buka BitChord untuk memutar musik</string>
+    <string name="lyrics_empty_hint">Lirik sinkron akan tampil otomatis saat lagu diputar</string>
+    <string name="lyrics_not_found">Lirik tidak ditemukan untuk lagu ini</string>
+    <string name="lyrics_loading">Mencari lirik…</string>
+    <string name="lyrics_head_ms">Lirik Sinkron • MediaSession</string>
+    <string name="lyrics_head_lrc">Lirik Sinkron • Fallback LRC Auto</string>
+    <string name="lyrics_fullscreen_btn">Layar Penuh</string>
+    <string name="lyrics_fullscreen_header">BitChord • Lirik Sinkron</string>
+    <string name="lyrics_fullscreen_title">BitChord • Lirik Layar Penuh</string>
+    <string name="lyrics_source_ms">MediaSession / Broadcast</string>
+    <string name="lyrics_source_lrc">Fallback LRC (Auto)</string>
+    <string name="lyrics_permission_cta">Aktifkan Akses Notifikasi</string>
+
+    <!-- Lyrics Info Sheet -->
+    <string name="sheet_kicker">Integrasi Lirik BitChord</string>
+    <string name="sheet_title">Cara Lirik Tampil di Home</string>
+    <string name="sheet_body_tier1">1. MediaSession / Broadcast (Utama): Jika BitChord mengirim metadata judul, artis, durasi, dan baris lirik aktif via Android MediaSession atau broadcast lokal, launcher langsung menyinkronkan posisi baris secara real-time.</string>
+    <string name="sheet_body_tier2">2. Fallback LRC / LRCLIB (Otomatis): Jika BitChord tidak mengekspos lirik mentah keluar, launcher membaca judul/artis dari NotificationListenerService lalu mengambil lirik ber-timestamp .lrc otomatis dengan cache lokal offline.</string>
+    <string name="sheet_confirm">Mengerti</string>
+
+    <!-- Home Shortcuts -->
+    <string name="shortcuts_section_title">Pintasan Aplikasi</string>
+    <string name="shortcuts_section_hint">Atur lewat menu Apps</string>
+    <string name="shortcut_manage">Atur</string>
+    <string name="shortcut_add_label">+ Atur</string>
+
+    <!-- Floating Bottom Dock (Row 3) -->
+    <string name="dock_home">Beranda</string>
+    <string name="dock_maps">Peta</string>
+    <string name="dock_lyrics">Lirik</string>
+    <string name="dock_camera">Kamera</string>
+    <string name="dock_apps">Apps</string>
+
+    <!-- All Apps Drawer -->
+    <string name="apps_title">Semua Aplikasi</string>
+    <string name="apps_subtitle">Ketuk Sematkan untuk menampilkan aplikasi di pintasan Beranda.</string>
+    <string name="apps_drawer_subtitle">Sematkan (Pin) atau lepas (Unpin) untuk menyinkronkan Pintasan Aplikasi di Beranda.</string>
+    <string name="apps_search_hint">Cari aplikasi…</string>
+    <string name="apps_pin">Semat</string>
+    <string name="apps_pinned">Disematkan</string>
+    <string name="pin_label">+ Pin</string>
+    <string name="pinned_label">Pinned</string>
+    <string name="apps_close">Tutup</string>
+    <string name="apps_back">Kembali</string>
+
+    <!-- Settings Overlay (5 Tabs) -->
+    <string name="settings_title">Setelan Launcher</string>
+    <string name="settings_subtitle">Semua perubahan tersimpan otomatis.</string>
+    <string name="settings_tab_theme">Tema &amp; Palet Pastel</string>
+    <string name="settings_tab_greet">Sapaan &amp; Nama</string>
+    <string name="settings_tab_car">Kendaraan &amp; Plat</string>
+    <string name="settings_tab_layout">Ergonomi &amp; Layar</string>
+    <string name="settings_tab_system">Sistem AC8257</string>
+
+    <!-- Settings Tab 1: Tema & Palet -->
+    <string name="settings_theme_mode_title">Mode Tampilan</string>
+    <string name="settings_theme_mode_desc">Auto mengikuti jam (gelap 18:00–04:59).</string>
+    <string name="settings_palette_title">Palet Pastel Material 3</string>
+    <string name="settings_palette_desc">Berubah langsung di kedua mode Light &amp; Dark.</string>
+    <string name="palette_sage_mint">Sage Mint</string>
+    <string name="palette_earth_terracotta">Earth Terracotta</string>
+    <string name="palette_sky_breeze">Sky Breeze</string>
+    <string name="palette_rose_quartz">Rose Quartz</string>
+
+    <!-- Settings Tab 2: Sapaan & Nama -->
+    <string name="settings_nickname_title">Nama Panggilan</string>
+    <string name="settings_nickname_desc">Ditampilkan pada sapaan di bawah jam &amp; tanggal.</string>
+    <string name="settings_greet_style_title">Gaya Sapaan</string>
+    <string name="settings_greet_style_desc">Sesuaikan kehangatan sapaan sehari-hari.</string>
+    <string name="greet_style_warm">Hangat &amp; Intim</string>
+    <string name="greet_style_short">Ringkas</string>
+    <string name="greet_style_formal">Formal</string>
+
+    <!-- Settings Tab 3: Kendaraan & Plat -->
+    <string name="settings_plate_title">Nomor Plat</string>
+    <string name="settings_plate_desc">Otomatis hitung ulang aturan Ganjil/Genap.</string>
+    <string name="settings_hide_plate_title">Privasi Plat</string>
+    <string name="settings_hide_plate_desc">Samarkan menjadi B •••• ••• di layar.</string>
+    <string name="settings_wheel_title">Model Velg Silver</string>
+    <string name="settings_wheel_desc">Berputar zero-slip searah laju mobil.</string>
+    <string name="settings_caliper_title">Warna Kaliper Rem</string>
+    <string name="settings_caliper_desc">Tetap diam saat velg berputar.</string>
+    <string name="caliper_brembo_red">Brembo Red</string>
+    <string name="caliper_stealth_silver">Stealth Silver</string>
+    <string name="caliper_pastel_mint">Pastel Mint</string>
+    <string name="settings_lights_title">Lampu Utama / DRL</string>
+    <string name="settings_lights_desc">Sorot lampu otomatis di mode malam.</string>
+
+    <!-- Settings Tab 4: Ergonomi & Layar -->
+    <string name="settings_hand_title">Posisi Volume Rail</string>
+    <string name="settings_hand_desc">Pindah mulus tanpa tumpang tindih.</string>
+    <string name="hand_rhd">Setir Kanan / RHD</string>
+    <string name="hand_lhd">Setir Kiri / LHD</string>
+    <string name="settings_lyric_size_title">Ukuran Font Lirik</string>
+    <string name="settings_lyric_size_desc">Keterbacaan lirik sinkron di Beranda.</string>
+    <string name="lyric_size_compact">Ringkas</string>
+    <string name="lyric_size_normal">Normal</string>
+    <string name="lyric_size_large">Besar</string>
+
+    <!-- Settings Tab 5: Sistem AC8257 -->
+    <string name="settings_lyric_src_title">Sumber Lirik Default</string>
+    <string name="settings_lyric_src_desc">Integrasi BitChord (com.music.bitchord.LauncherDefault).</string>
+    <string name="settings_weather_anim_title">Animasi Cuaca (Ringan 30fps)</string>
+    <string name="settings_weather_anim_active">Aktif • 28 partikel / 30fps</string>
+    <string name="settings_weather_anim_paused">Auto-Pause (onPause)</string>
+    <string name="settings_weather_anim_off">Nonaktif (Hemat GPU)</string>
+    <string name="settings_system_info_title">Info Sistem</string>
+    <string name="settings_system_info_desc">AC8257 • CVD1900-6-DJ-EN • Android 9 API 28 • 1280×800</string>
+    <string name="settings_reset_title">Reset ke Bawaan</string>
+    <string name="settings_reset_desc">Kembalikan seluruh preferensi launcher ke default.</string>
+    <string name="settings_reset_btn">Reset ke Bawaan</string>
+    <string name="settings_reset_toast">Setelan dikembalikan ke bawaan</string>
+
+    <!-- Navigation & Camera -->
+    <string name="nav_choose_title">Pilih Aplikasi Navigasi</string>
+    <string name="nav_gmaps">Google Maps</string>
+    <string name="nav_waze">Waze</string>
+    <string name="nav_not_installed">Aplikasi navigasi tidak terpasang</string>
+    <string name="maps_intent_badge">Intent: Google Maps (com.google.android.apps.maps)</string>
+    <string name="maps_open_gmaps">Buka Google Maps</string>
+    <string name="maps_open_waze">Buka Waze</string>
+    <string name="camera_title">Kamera Belakang</string>
+    <string name="camera_not_available">Aplikasi kamera tidak ditemukan</string>
+    <string name="camera_reverse_badge">R</string>
+    <string name="camera_avm_title">AVM / Gigi Mundur (R)</string>
+    <string name="camera_guide_05m">0.5 m</string>
+    <string name="camera_guide_10m">1.0 m</string>
+    <string name="camera_guide_20m">2.0 m</string>
+    <string name="camera_fallback_hint">Sinyal kamera mundur (AVM) belum terdeteksi — menampilkan garis panduan mundur.</string>
+
+    <!-- Volume -->
+    <string name="cd_volume_mute">Bisu</string>
+    <string name="volume_permission_needed">Izin Ubah Setelan Sistem diperlukan untuk volume amplifier</string>
+
+    <!-- Playback Content Descriptions -->
+    <string name="cd_prev_track">Lagu sebelumnya</string>
+    <string name="cd_play_pause">Putar atau jeda</string>
+    <string name="cd_next_track">Lagu berikutnya</string>
+    <string name="cd_expand_lyrics">Layar penuh lirik</string>
+    <string name="cd_close">Tutup</string>
+</resources>
