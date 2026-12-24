@@ -16,6 +16,7 @@ local.properties
 *.dex
 *.class
 *.log
+.vscode
 
 # Keystores & Signing
 *.jks
