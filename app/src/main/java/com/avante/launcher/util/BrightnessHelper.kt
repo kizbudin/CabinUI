@@ -34,9 +34,9 @@ class BrightnessHelper(context: Context) {
     }
 
     init {
-        if (brightnessUri != null) {
+        brightnessUri?.let { uri ->
             runCatching {
-                contentResolver.registerContentObserver(brightnessUri, false, observer)
+                contentResolver.registerContentObserver(uri, false, observer)
             }
         }
     }

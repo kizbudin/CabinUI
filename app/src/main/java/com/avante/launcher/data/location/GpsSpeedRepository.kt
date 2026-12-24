@@ -99,18 +99,17 @@ class GpsSpeedRepository(
     fun startListening() {
         val permitted = hasLocationPermission()
         _speedState.value = _speedState.value.copy(hasPermission = permitted)
-        if (!permitted || locationManager == null) {
-            return
-        }
+        if (!permitted) return
+        val lm = locationManager ?: return
         if (isListening) return
 
         val gpsEnabled = runCatching {
-            locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+            lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
         }.getOrDefault(false)
 
         if (gpsEnabled) {
             runCatching {
-                locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let { last ->
+                lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let { last ->
                     if (last.latitude != 0.0 || last.longitude != 0.0) {
                         prefs.lastKnownLat = last.latitude
                         prefs.lastKnownLon = last.longitude
@@ -125,7 +124,7 @@ class GpsSpeedRepository(
         }
 
         runCatching {
-            locationManager.requestLocationUpdates(
+            lm.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER,
                 MIN_UPDATE_INTERVAL_MS,
                 MIN_DISTANCE_METERS,

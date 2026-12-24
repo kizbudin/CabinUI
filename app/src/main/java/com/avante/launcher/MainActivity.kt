@@ -20,7 +20,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -29,6 +28,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -75,7 +75,9 @@ import kotlin.math.roundToInt
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: MainViewModel by viewModels()
+    private val viewModel: MainViewModel by lazy {
+        ViewModelProvider(this)[MainViewModel::class.java]
+    }
 
     private lateinit var ambientWashController: AmbientWashController
     private lateinit var dockController: FloatingDockController
@@ -211,7 +213,7 @@ class MainActivity : AppCompatActivity() {
                 viewModel.playPause()
                 true
             }
-            KeyEvent.KEYCODE_HCN_LAUNCHER_APPS -> {
+            KEYCODE_HCN_LAUNCHER_APPS -> {
                 viewModel.toggleOverlay(ActiveOverlay.APPS)
                 true
             }

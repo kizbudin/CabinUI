@@ -21,6 +21,7 @@ local.properties
 # Keystores & Signing
 *.jks
 *.keystore
+keystore.properties
 
 # IntelliJ / Android Studio
 .idea/

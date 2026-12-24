@@ -44,9 +44,9 @@ class AudioVolumeHelper(
     }
 
     init {
-        if (volumeUri != null) {
+        volumeUri?.let { uri ->
             runCatching {
-                contentResolver.registerContentObserver(volumeUri, false, volumeObserver)
+                contentResolver.registerContentObserver(uri, false, volumeObserver)
             }
         }
         refreshState()

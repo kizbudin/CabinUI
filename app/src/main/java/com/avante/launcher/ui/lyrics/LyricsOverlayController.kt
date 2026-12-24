@@ -306,15 +306,15 @@ class LyricsOverlayController(
     }
 
     private fun renderAmbientWash(mediaState: MediaState, isDarkTheme: Boolean) {
-        val colors = paletteColors
+        val palette = paletteColors
         val paletteColor = if (isDarkTheme) {
             mediaState.accentColorDark
         } else {
             mediaState.accentColorLight
-        } ?: colors?.primaryContainer ?: ContextCompat.getColor(context, R.color.amb_music_default)
+        } ?: palette?.primaryContainer ?: ContextCompat.getColor(context, R.color.amb_music_default)
 
-        val transparentSurface = if (colors != null) {
-            colors.surface and 0x00FFFFFF
+        val transparentSurface = if (palette != null) {
+            palette.surface and 0x00FFFFFF
         } else {
             ContextCompat.getColor(context, R.color.surface_transparent)
         }
