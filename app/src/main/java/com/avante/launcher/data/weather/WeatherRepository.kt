@@ -1,12 +1,19 @@
 package com.avante.launcher.data.weather
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.avante.launcher.data.db.LauncherPrefs
 import com.avante.launcher.data.db.WeatherCacheDao
 import com.avante.launcher.data.db.WeatherCacheEntity
+import com.avante.launcher.data.model.AppLanguage
 import com.avante.launcher.data.model.ForecastSlot
 import com.avante.launcher.data.model.SpeedState
 import com.avante.launcher.data.model.WeatherCondition
@@ -27,8 +34,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Serializable
@@ -37,6 +47,7 @@ private data class WeatherCachePayload(
     val humidityPercent: Int,
     val condition: WeatherCondition,
     val conditionLabel: String,
+    val symbolCode: String = "",
     val locationName: String,
     val precipitationProbability: Int,
     val isWetRoad: Boolean = false,
@@ -45,12 +56,12 @@ private data class WeatherCachePayload(
 )
 
 /**
- * Fetches adaptive weather from Open-Meteo every 15 minutes, reverse-geocodes the GPS
+ * Fetches adaptive weather from MET Norway (api.met.no) every 1 hour, reverse-geocodes the GPS
  * location with graceful fallback, and caches the last response in Room for offline boot.
  */
 class WeatherRepository(
     context: Context,
-    private val openMeteoApi: OpenMeteoApi,
+    private val weatherApi: MetNoWeatherApi,
     private val weatherCacheDao: WeatherCacheDao,
     private val speedState: StateFlow<SpeedState>,
     private val prefs: LauncherPrefs,
@@ -58,6 +69,8 @@ class WeatherRepository(
 ) {
 
     private val appContext = context.applicationContext
+    private val locationManager =
+        appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -67,7 +80,9 @@ class WeatherRepository(
     private var periodicJob: Job? = null
     private var networkJob: Job? = null
     private var locationJob: Job? = null
+    private var languageJob: Job? = null
     private var lastFetchTimeMs = 0L
+    private var lastSymbolCode: String? = null
     private var fetchedWithFallbackCoords = false
 
     init {
@@ -88,6 +103,7 @@ class WeatherRepository(
         periodicJob?.cancel()
         networkJob?.cancel()
         locationJob?.cancel()
+        languageJob?.cancel()
         scope.cancel()
     }
 
@@ -99,16 +115,23 @@ class WeatherRepository(
                     json.decodeFromString<WeatherCachePayload>(cached.weatherJson)
                 }.getOrNull()?.let { payload ->
                     lastFetchTimeMs = payload.updatedAtMs
+                    lastSymbolCode = payload.symbolCode.ifBlank { null }
+                    val language = prefs.appLanguage.value
                     val wetRoad = payload.isWetRoad || isWetRoadCondition(payload.condition)
+                    val localizedLabel = lastSymbolCode?.let { mapMetSymbolToLabel(it, language) }
+                        ?: localizeCachedLabel(payload.condition, payload.conditionLabel, language)
+                    val localizedForecast = payload.forecast.map { slot ->
+                        slot.copy(label = localizeSlotLabel(slot.label, language))
+                    }
                     _weatherState.value = WeatherState(
                         temperatureC = payload.temperatureC,
                         humidityPercent = payload.humidityPercent,
                         condition = payload.condition,
-                        conditionLabel = payload.conditionLabel,
+                        conditionLabel = localizedLabel,
                         locationName = payload.locationName,
                         precipitationProbability = payload.precipitationProbability,
                         isWetRoad = wetRoad,
-                        forecast = payload.forecast,
+                        forecast = localizedForecast,
                         updatedAtMs = payload.updatedAtMs,
                         isLoading = false,
                         isFromCache = true
@@ -143,56 +166,101 @@ class WeatherRepository(
 
         locationJob = scope.launch {
             speedState.collect { speed ->
-                if (fetchedWithFallbackCoords && speed.latitude != null && speed.longitude != null) {
+                val lat = speed.latitude
+                val lon = speed.longitude
+                if (fetchedWithFallbackCoords && lat != null && lon != null && isValidCoordinate(lat, lon)) {
                     fetchedWithFallbackCoords = false
                     fetchAndCacheWeather()
                 }
             }
         }
+
+        languageJob = scope.launch {
+            prefs.appLanguage.collect { language ->
+                remapWeatherForLanguage(language)
+            }
+        }
+    }
+
+    private fun remapWeatherForLanguage(language: AppLanguage) {
+        val current = _weatherState.value
+        val remappedLabel = lastSymbolCode?.let { mapMetSymbolToLabel(it, language) }
+            ?: localizeCachedLabel(current.condition, current.conditionLabel, language)
+        val remappedForecast = current.forecast.map { slot ->
+            slot.copy(label = localizeSlotLabel(slot.label, language))
+        }
+        if (remappedLabel != current.conditionLabel || remappedForecast != current.forecast) {
+            _weatherState.value = current.copy(
+                conditionLabel = remappedLabel,
+                forecast = remappedForecast
+            )
+        }
     }
 
     private suspend fun fetchAndCacheWeather() {
-        val currentSpeed = speedState.value
-        val hasGpsOrSavedCoords = (currentSpeed.latitude ?: prefs.lastKnownLat) != null &&
-            (currentSpeed.longitude ?: prefs.lastKnownLon) != null
-        fetchedWithFallbackCoords = !hasGpsOrSavedCoords
-        val lat = currentSpeed.latitude ?: prefs.lastKnownLat ?: DEFAULT_LAT
-        val lon = currentSpeed.longitude ?: prefs.lastKnownLon ?: DEFAULT_LON
+        val (lat, lon, usedFallback) = resolveCoordinates()
+        fetchedWithFallbackCoords = usedFallback
+
+        val roundedLat = roundCoordinate(lat)
+        val roundedLon = roundCoordinate(lon)
 
         _weatherState.value = _weatherState.value.copy(isLoading = true, errorMessage = null)
 
+        val language = prefs.appLanguage.value
         val response = runCatching {
-            openMeteoApi.getForecast(latitude = lat, longitude = lon)
+            weatherApi.getForecast(lat = roundedLat, lon = roundedLon)
         }.getOrElse { error ->
+            val fallbackError = if (language == AppLanguage.ENGLISH) {
+                "Failed to load weather"
+            } else {
+                "Gagal memuat cuaca"
+            }
             _weatherState.value = _weatherState.value.copy(
                 isLoading = false,
-                errorMessage = error.localizedMessage ?: "Gagal memuat cuaca"
+                errorMessage = error.localizedMessage ?: fallbackError
             )
             return
         }
 
-        val current = response.current ?: run {
+        val timeseries = response.properties?.timeseries.orEmpty()
+        if (timeseries.isEmpty()) {
             _weatherState.value = _weatherState.value.copy(isLoading = false)
             return
         }
 
-        val condition = mapWmoToCondition(current.weatherCode)
-        val conditionLabel = mapWmoToLabel(current.weatherCode)
+        val now = System.currentTimeMillis()
+        val currentIndex = findClosestTimeseriesIndex(timeseries, now)
+        val currentEntry = timeseries[currentIndex]
+        val instantDetails = currentEntry.data?.instant?.details
+
+        val temperatureC = instantDetails?.airTemperature?.roundToInt()
+            ?: _weatherState.value.temperatureC
+        val humidityPercent = instantDetails?.relativeHumidity?.roundToInt()?.coerceIn(0, 100)
+            ?: _weatherState.value.humidityPercent
+
+        val symbolCode = currentEntry.data?.next1Hours?.summary?.symbolCode
+            ?: currentEntry.data?.next6Hours?.summary?.symbolCode
+            ?: DEFAULT_SYMBOL_CODE
+        val precipMm = currentEntry.data?.next1Hours?.details?.precipitationAmount
+            ?: currentEntry.data?.next6Hours?.details?.precipitationAmount
+
+        val activeLanguage = prefs.appLanguage.value
+        lastSymbolCode = symbolCode
+        val condition = mapMetSymbolToCondition(symbolCode)
+        val conditionLabel = mapMetSymbolToLabel(symbolCode, activeLanguage)
+        val currentPrecip = estimatePrecipProbability(symbolCode, precipMm)
+        val isWetRoad = isWetRoadCondition(condition)
         val locationName = reverseGeocodeCity(lat, lon)
             ?: _weatherState.value.locationName.takeIf { it.isNotBlank() }
             ?: DEFAULT_LOCATION_NAME
-
-        val hourly = response.hourly
-        val currentPrecip = hourly?.precipitationProbability?.firstOrNull() ?: 0
-        val isWetRoad = isWetRoadCondition(condition)
-        val slots = buildForecastSlots(hourly)
-        val now = System.currentTimeMillis()
+        val slots = buildForecastSlots(timeseries, currentIndex, activeLanguage)
 
         val payload = WeatherCachePayload(
-            temperatureC = current.temperature2m.roundToInt(),
-            humidityPercent = current.relativeHumidity2m,
+            temperatureC = temperatureC,
+            humidityPercent = humidityPercent,
             condition = condition,
             conditionLabel = conditionLabel,
+            symbolCode = symbolCode,
             locationName = locationName,
             precipitationProbability = currentPrecip,
             isWetRoad = isWetRoad,
@@ -227,22 +295,115 @@ class WeatherRepository(
         )
     }
 
-    private fun buildForecastSlots(hourly: HourlyWeatherDto?): List<ForecastSlot> {
-        if (hourly == null) return emptyList()
-        val indicesAndLabels = listOf(
-            1 to "+1j",
-            3 to "+3j",
-            5 to "+5j"
+    private fun resolveCoordinates(): Triple<Double, Double, Boolean> {
+        val currentSpeed = speedState.value
+        val speedLat = currentSpeed.latitude
+        val speedLon = currentSpeed.longitude
+        if (speedLat != null && speedLon != null && isValidCoordinate(speedLat, speedLon)) {
+            saveCoordsIfChanged(speedLat, speedLon)
+            return Triple(speedLat, speedLon, false)
+        }
+
+        val lastKnown = queryLastKnownLocation()
+        if (lastKnown != null) {
+            saveCoordsIfChanged(lastKnown.latitude, lastKnown.longitude)
+            return Triple(lastKnown.latitude, lastKnown.longitude, false)
+        }
+
+        val savedLat = prefs.lastKnownLat
+        val savedLon = prefs.lastKnownLon
+        if (savedLat != null && savedLon != null && isValidCoordinate(savedLat, savedLon)) {
+            return Triple(savedLat, savedLon, false)
+        }
+
+        return Triple(DEFAULT_LAT, DEFAULT_LON, true)
+    }
+
+    private fun saveCoordsIfChanged(lat: Double, lon: Double) {
+        if (prefs.lastKnownLat != lat) {
+            prefs.lastKnownLat = lat
+        }
+        if (prefs.lastKnownLon != lon) {
+            prefs.lastKnownLon = lon
+        }
+    }
+
+    private fun hasAnyLocationPermission(): Boolean {
+        val fine = ContextCompat.checkSelfPermission(
+            appContext,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(
+            appContext,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun queryLastKnownLocation(): Location? {
+        if (!hasAnyLocationPermission()) return null
+        val lm = locationManager ?: return null
+        val providers = listOf(
+            LocationManager.GPS_PROVIDER,
+            LocationManager.NETWORK_PROVIDER,
+            LocationManager.PASSIVE_PROVIDER
         )
-        return indicesAndLabels.mapNotNull { (index, label) ->
-            val temp = hourly.temperature2m.getOrNull(index) ?: return@mapNotNull null
-            val code = hourly.weatherCode.getOrNull(index) ?: 1
-            val precip = hourly.precipitationProbability.getOrNull(index) ?: 0
+        return providers
+            .mapNotNull { provider ->
+                runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
+            }
+            .filter { loc -> isValidCoordinate(loc.latitude, loc.longitude) }
+            .maxByOrNull { it.time }
+    }
+
+    private fun findClosestTimeseriesIndex(
+        timeseries: List<MetTimeseriesEntry>,
+        nowMs: Long
+    ): Int {
+        var bestIndex = 0
+        var bestDiff = Long.MAX_VALUE
+        timeseries.forEachIndexed { index, entry ->
+            val timeMs = parseIsoUtcToMillis(entry.time) ?: return@forEachIndexed
+            val diff = abs(timeMs - nowMs)
+            if (diff < bestDiff) {
+                bestDiff = diff
+                bestIndex = index
+            }
+        }
+        return bestIndex
+    }
+
+    private fun parseIsoUtcToMillis(isoTime: String): Long? {
+        if (isoTime.isBlank()) return null
+        return runCatching {
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }.parse(isoTime)?.time
+        }.getOrNull()
+    }
+
+    private fun buildForecastSlots(
+        timeseries: List<MetTimeseriesEntry>,
+        currentIndex: Int,
+        language: AppLanguage = AppLanguage.INDONESIAN
+    ): List<ForecastSlot> {
+        if (timeseries.isEmpty()) return emptyList()
+        val offsets = listOf(1, 3, 5)
+        return offsets.mapNotNull { offset ->
+            val entry = timeseries.getOrNull(currentIndex + offset) ?: return@mapNotNull null
+            val data = entry.data ?: return@mapNotNull null
+            val temp = data.instant?.details?.airTemperature ?: return@mapNotNull null
+            val symbol = data.next1Hours?.summary?.symbolCode
+                ?: data.next6Hours?.summary?.symbolCode
+                ?: DEFAULT_SYMBOL_CODE
+            val precipMm = data.next1Hours?.details?.precipitationAmount
+                ?: data.next6Hours?.details?.precipitationAmount
             ForecastSlot(
-                label = label,
+                label = forecastSlotLabel(offset, language),
                 temperatureC = temp.roundToInt(),
-                condition = mapWmoToCondition(code),
-                precipitationProbability = precip
+                condition = mapMetSymbolToCondition(symbol),
+                precipitationProbability = estimatePrecipProbability(symbol, precipMm)
             )
         }
     }
@@ -250,7 +411,8 @@ class WeatherRepository(
     @Suppress("DEPRECATION")
     private suspend fun reverseGeocodeCity(lat: Double, lon: Double): String? {
         if (!Geocoder.isPresent()) return null
-        val geocoder = Geocoder(appContext, Locale("id", "ID"))
+        val locale = if (prefs.appLanguage.value == AppLanguage.ENGLISH) Locale.US else Locale("id", "ID")
+        val geocoder = Geocoder(appContext, locale)
 
         val addresses: List<Address>? = withContext(Dispatchers.IO) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -287,35 +449,170 @@ class WeatherRepository(
     }
 
     companion object {
-        private const val REFRESH_INTERVAL_MS = 15 * 60 * 1000L
-        private const val STALE_ON_RECONNECT_MS = 3 * 60 * 1000L
+        const val REFRESH_INTERVAL_MS = 60 * 60 * 1000L
+        private const val STALE_ON_RECONNECT_MS = 30 * 60 * 1000L
         private const val DEFAULT_LAT = -6.2088
         private const val DEFAULT_LON = 106.8456
         private const val DEFAULT_LOCATION_NAME = "Jakarta"
+        private const val DEFAULT_SYMBOL_CODE = "fair_day"
         const val WET_ROAD_BADGE_LABEL = "Jalan Basah"
+
+        private fun isValidCoordinate(lat: Double, lon: Double): Boolean {
+            return lat.isFinite() && lon.isFinite() &&
+                lat in -90.0..90.0 && lon in -180.0..180.0 &&
+                (lat != 0.0 || lon != 0.0)
+        }
+
+        private fun roundCoordinate(value: Double): Double {
+            return (value * 10000.0).roundToInt() / 10000.0
+        }
 
         fun isWetRoadCondition(condition: WeatherCondition): Boolean {
             return condition == WeatherCondition.RAIN
         }
 
-        fun mapWmoToCondition(wmoCode: Int): WeatherCondition {
-            return when (wmoCode) {
-                in 0..2 -> WeatherCondition.SUNNY
-                in 3..48 -> WeatherCondition.CLOUDY
-                else -> WeatherCondition.RAIN
+        fun mapMetSymbolToCondition(symbolCode: String): WeatherCondition {
+            val code = symbolCode.trim().lowercase(Locale.US)
+            return when {
+                code.contains("rain") ||
+                    code.contains("drizzle") ||
+                    code.contains("sleet") ||
+                    code.contains("snow") ||
+                    code.contains("thunder") ||
+                    code.contains("shower") -> WeatherCondition.RAIN
+                code.startsWith("clearsky") ||
+                    code.startsWith("fair") ||
+                    code.startsWith("partlycloudy") -> WeatherCondition.SUNNY
+                code.startsWith("cloudy") ||
+                    code.startsWith("fog") -> WeatherCondition.CLOUDY
+                else -> WeatherCondition.CLOUDY
             }
         }
 
-        fun mapWmoToLabel(wmoCode: Int): String {
-            return when (wmoCode) {
-                0 -> "Cerah"
-                in 1..2 -> "Cerah Berawan"
-                3 -> "Berawan Teduh"
-                in 4..48 -> "Berkabut"
-                in 51..57 -> "Gerimis"
-                in 61..67, in 80..82 -> "Hujan Ringan"
-                in 95..99 -> "Hujan Petir"
-                else -> "Hujan"
+        fun mapMetSymbolToLabel(
+            symbolCode: String,
+            language: AppLanguage = AppLanguage.INDONESIAN
+        ): String {
+            val code = symbolCode.trim().lowercase(Locale.US)
+            return if (language == AppLanguage.ENGLISH) {
+                when {
+                    code.contains("thunder") -> "Thunderstorm"
+                    code.contains("heavy") && (
+                        code.contains("rain") ||
+                            code.contains("shower") ||
+                            code.contains("sleet") ||
+                            code.contains("snow")
+                        ) -> "Heavy Rain"
+                    code.contains("drizzle") -> "Drizzle"
+                    code.contains("rain") ||
+                        code.contains("shower") ||
+                        code.contains("sleet") ||
+                        code.contains("snow") -> "Light Rain"
+                    code.startsWith("clearsky") -> "Clear"
+                    code.startsWith("fair") || code.startsWith("partlycloudy") -> "Partly Cloudy"
+                    code.startsWith("fog") -> "Foggy"
+                    code.startsWith("cloudy") -> "Cloudy"
+                    else -> "Cloudy"
+                }
+            } else {
+                when {
+                    code.contains("thunder") -> "Hujan Petir"
+                    code.contains("heavy") && (
+                        code.contains("rain") ||
+                            code.contains("shower") ||
+                            code.contains("sleet") ||
+                            code.contains("snow")
+                        ) -> "Hujan Deras"
+                    code.contains("drizzle") -> "Gerimis"
+                    code.contains("rain") ||
+                        code.contains("shower") ||
+                        code.contains("sleet") ||
+                        code.contains("snow") -> "Hujan Ringan"
+                    code.startsWith("clearsky") -> "Cerah"
+                    code.startsWith("fair") || code.startsWith("partlycloudy") -> "Cerah Berawan"
+                    code.startsWith("fog") -> "Berkabut"
+                    code.startsWith("cloudy") -> "Berawan Teduh"
+                    else -> "Berawan Teduh"
+                }
+            }
+        }
+
+        fun forecastSlotLabel(
+            offsetHours: Int,
+            language: AppLanguage = AppLanguage.INDONESIAN
+        ): String {
+            val suffix = if (language == AppLanguage.ENGLISH) "h" else "j"
+            return "+$offsetHours$suffix"
+        }
+
+        internal fun localizeSlotLabel(label: String, language: AppLanguage): String {
+            val match = Regex("""^\+(\d+)[jh]$""", RegexOption.IGNORE_CASE).matchEntire(label.trim())
+            val hours = match?.groupValues?.getOrNull(1)?.toIntOrNull() ?: return label
+            return forecastSlotLabel(hours, language)
+        }
+
+        internal fun localizeCachedLabel(
+            condition: WeatherCondition,
+            existingLabel: String,
+            language: AppLanguage
+        ): String {
+            val normalized = existingLabel.trim()
+            return if (language == AppLanguage.ENGLISH) {
+                when (normalized) {
+                    "Cerah" -> "Clear"
+                    "Cerah Berawan" -> "Partly Cloudy"
+                    "Berawan Teduh", "Berawan" -> "Cloudy"
+                    "Berkabut" -> "Foggy"
+                    "Gerimis" -> "Drizzle"
+                    "Hujan Ringan" -> "Light Rain"
+                    "Hujan Deras" -> "Heavy Rain"
+                    "Hujan Petir" -> "Thunderstorm"
+                    "" -> when (condition) {
+                        WeatherCondition.SUNNY -> "Partly Cloudy"
+                        WeatherCondition.CLOUDY -> "Cloudy"
+                        WeatherCondition.RAIN -> "Light Rain"
+                    }
+                    else -> normalized
+                }
+            } else {
+                when (normalized) {
+                    "Clear" -> "Cerah"
+                    "Partly Cloudy" -> "Cerah Berawan"
+                    "Cloudy" -> "Berawan Teduh"
+                    "Foggy" -> "Berkabut"
+                    "Drizzle" -> "Gerimis"
+                    "Light Rain" -> "Hujan Ringan"
+                    "Heavy Rain" -> "Hujan Deras"
+                    "Thunderstorm" -> "Hujan Petir"
+                    "" -> when (condition) {
+                        WeatherCondition.SUNNY -> "Cerah Berawan"
+                        WeatherCondition.CLOUDY -> "Berawan Teduh"
+                        WeatherCondition.RAIN -> "Hujan Ringan"
+                    }
+                    else -> normalized
+                }
+            }
+        }
+
+        fun estimatePrecipProbability(symbolCode: String, precipMm: Double?): Int {
+            if (precipMm != null) {
+                when {
+                    precipMm >= 2.0 -> return 90
+                    precipMm > 0.3 -> return 75
+                    precipMm > 0.0 -> return 55
+                }
+            }
+            val code = symbolCode.trim().lowercase(Locale.US)
+            return when {
+                code.contains("thunder") || code.contains("heavy") -> 85
+                code.contains("rain") ||
+                    code.contains("shower") ||
+                    code.contains("sleet") ||
+                    code.contains("snow") -> 65
+                code.contains("drizzle") -> 50
+                code.startsWith("cloudy") || code.startsWith("fog") -> 25
+                code.startsWith("partlycloudy") -> 15
+                else -> 10
             }
         }
     }

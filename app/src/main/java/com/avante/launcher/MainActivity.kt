@@ -7,12 +7,17 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -25,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -35,14 +41,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import coil.load
+import com.avante.launcher.data.db.LauncherPrefs
+import com.avante.launcher.data.model.AppLanguage
 import com.avante.launcher.data.model.ForecastSlot
 import com.avante.launcher.data.model.GreetingIconType
 import com.avante.launcher.data.model.HandMode
 import com.avante.launcher.data.model.LightsMode
 import com.avante.launcher.data.model.LyricSize
-import com.avante.launcher.data.model.LyricSourceMode
-import com.avante.launcher.data.model.LyricsSource
 import com.avante.launcher.data.model.LyricsState
 import com.avante.launcher.data.model.MediaState
 import com.avante.launcher.data.model.SpeedState
@@ -90,18 +95,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var settingsOverlayController: SettingsOverlayController
 
     private var isSeekingMedia = false
+    private var isDraggingVolume = false
     private var isLifecycleResumed = false
     private var lastInlineLyricsKey = ""
     private var lastInlineActiveIndex = -1
-    private var lastArtBitmapId = -1
+    private var lastArtTrackKey: String? = null
+    private var lastHasArt: Boolean = false
     private var hasPromptedGpsThisSession = false
     private var lastWriteSettingsToastAtMs = -WRITE_SETTINGS_TOAST_INTERVAL_MS
     private var timeReceiverRegistered = false
     private var appliedHandMode: HandMode = HandMode.RHD
     private var currentColors: PaletteColors? = null
-
-    private val indonesianLocale = Locale("id", "ID")
-    private val clockFormatter = SimpleDateFormat("HH:mm", indonesianLocale)
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -119,6 +123,17 @@ class MainActivity : AppCompatActivity() {
             updateDateTimeAndCockpitHeader()
             applyNightMode(viewModel.themeMode.value)
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val tag = LauncherPrefs.readLanguageTag(newBase)
+        val locale = if (tag == AppLanguage.ENGLISH.tag) Locale.US else Locale("id", "ID")
+        Locale.setDefault(locale)
+        val config = Configuration(newBase.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -184,18 +199,21 @@ class MainActivity : AppCompatActivity() {
             KeyEvent.KEYCODE_VOLUME_UP -> {
                 if (!viewModel.adjustVolume(VOLUME_STEP_PERCENT)) {
                     promptWriteSettingsToast()
+                    return super.onKeyDown(keyCode, event)
                 }
                 true
             }
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
                 if (!viewModel.adjustVolume(-VOLUME_STEP_PERCENT)) {
                     promptWriteSettingsToast()
+                    return super.onKeyDown(keyCode, event)
                 }
                 true
             }
             KeyEvent.KEYCODE_MUTE -> {
                 if (!viewModel.toggleMute()) {
                     promptWriteSettingsToast()
+                    return super.onKeyDown(keyCode, event)
                 }
                 true
             }
@@ -284,6 +302,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupCockpit() {
+        binding.greetingBlock.setOnClickListener {
+            viewModel.setOverlay(ActiveOverlay.SETTINGS)
+            settingsOverlayController.showTab(SettingsOverlayController.Tab.GREET)
+        }
+
         binding.btnGagePill.setOnClickListener {
             GanjilGenapDialog(
                 context = this,
@@ -394,6 +417,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupVolumeRail() {
+        binding.volumeRailView.onDragStateListener = { dragging ->
+            isDraggingVolume = dragging
+            updateVolumePercentStyle(
+                isMuted = viewModel.volumeState.value.isMuted,
+                isDragging = dragging
+            )
+        }
         binding.volumeRailView.onVolumeChangeListener = { pct, fromUser ->
             if (fromUser) {
                 binding.tvVolumePercent.text = "$pct%"
@@ -415,6 +445,10 @@ class MainActivity : AppCompatActivity() {
                     viewModel.openWriteSettings()
                 }
             }
+        }
+        binding.btnVolumeMute.setOnLongClickListener {
+            viewModel.showSystemVolumeUi()
+            true
         }
     }
 
@@ -467,15 +501,25 @@ class MainActivity : AppCompatActivity() {
                 onSelectLightsMode = { mode -> viewModel.setLightsMode(mode) },
                 onSelectHandMode = { hand -> viewModel.setHandMode(hand) },
                 onSelectLyricSize = { size -> viewModel.setLyricSize(size) },
+                onSelectAppLanguage = { language ->
+                    if (viewModel.appLanguage.value != language) {
+                        viewModel.setAppLanguage(language)
+                        recreate()
+                    }
+                },
                 onSelectLyricSourceMode = { mode -> viewModel.setLyricSourceMode(mode) },
                 onToggleWeatherAnim = { enabled -> viewModel.setWeatherAnimEnabled(enabled) },
                 onOpenNotificationListenerSettings = { viewModel.openNotificationListenerSettings() },
                 onOpenWriteSettings = { viewModel.openWriteSettings() },
                 onRequestGpsPermission = { requestGpsPermission() },
                 onResetDefaults = {
+                    val languageChanged = viewModel.appLanguage.value != AppLanguage.INDONESIAN
                     viewModel.resetSettingsToDefaults()
                     applyNightMode(viewModel.themeMode.value)
                     Toast.makeText(this, R.string.settings_reset_toast, Toast.LENGTH_SHORT).show()
+                    if (languageChanged) {
+                        recreate()
+                    }
                 },
                 onClose = { viewModel.closeOverlays() }
             )
@@ -493,9 +537,6 @@ class MainActivity : AppCompatActivity() {
             itemLyrics = binding.dockItemLyrics,
             iconLyrics = binding.dockIconLyrics,
             labelLyrics = binding.dockLabelLyrics,
-            itemCamera = binding.dockItemCamera,
-            iconCamera = binding.dockIconCamera,
-            labelCamera = binding.dockLabelCamera,
             itemApps = binding.dockItemApps,
             iconApps = binding.dockIconApps,
             labelApps = binding.dockLabelApps,
@@ -507,11 +548,6 @@ class MainActivity : AppCompatActivity() {
             },
             onMapsLongClick = { showNavChooserDialog() },
             onLyricsClick = { viewModel.toggleOverlay(ActiveOverlay.LYRICS) },
-            onCameraClick = {
-                if (!viewModel.launchRearCamera()) {
-                    Toast.makeText(this, R.string.camera_not_available, Toast.LENGTH_SHORT).show()
-                }
-            },
             onAppsClick = { viewModel.toggleOverlay(ActiveOverlay.APPS) }
         )
     }
@@ -546,7 +582,6 @@ class MainActivity : AppCompatActivity() {
                         renderCarMetaBar()
                         applyLyricSize(state.lyricSize)
                         lyricsOverlayController.updateLyricSourceMode(state.lyricSourceMode)
-                        renderInlineLyricsSourceHeader(state.lyricSourceMode, viewModel.lyricsState.value.source)
                         updateShowcaseState()
                         renderSettingsOverlay()
                     }
@@ -620,7 +655,6 @@ class MainActivity : AppCompatActivity() {
     private fun applyPalette(colors: PaletteColors) {
         val density = resources.displayMetrics.density
         val strokePx = density.roundToInt().coerceAtLeast(1)
-        val greetingRadiusPx = resources.getDimension(R.dimen.greeting_block_radius)
         val artRadiusPx = resources.getDimension(R.dimen.album_art_radius)
 
         // Root & Row Surfaces
@@ -652,15 +686,6 @@ class MainActivity : AppCompatActivity() {
         binding.tvHeroClock.setTextColor(colors.onSurface)
         binding.tvClockWib.setTextColor(colors.onSurfaceDim)
         binding.tvCockpitDate.setTextColor(colors.onSurface)
-
-        binding.greetingBlock.background = PaletteThemeManager.roundedDrawable(
-            fillColor = colors.elevated,
-            cornerRadiusPx = greetingRadiusPx,
-            strokeColor = colors.outlineVariant,
-            strokeWidthPx = strokePx
-        )
-        binding.greetIconWrap.background = PaletteThemeManager.circleDrawable(colors.primaryContainer)
-        binding.ivGreetIcon.imageTintList = ColorStateList.valueOf(colors.onPrimaryContainer)
         binding.tvGreetTitle.setTextColor(colors.onSurface)
         binding.tvGreetSub.setTextColor(colors.onSurfaceVariant)
 
@@ -716,14 +741,17 @@ class MainActivity : AppCompatActivity() {
         binding.tvShortcutsTitle.setTextColor(colors.onSurfaceDim)
         binding.btnManageShortcuts.setTextColor(colors.onSurface)
 
-        if (lastArtBitmapId == -1) {
+        if (!lastHasArt) {
             binding.ivAlbumArt.background = PaletteThemeManager.roundedDrawable(colors.secondaryContainer, artRadiusPx)
             binding.ivAlbumArt.imageTintList = ColorStateList.valueOf(colors.onSecondaryContainer)
         }
 
         // Volume Rail
-        binding.tvVolumePercent.setTextColor(colors.onSurface)
         binding.volumeRailView.applyPalette(colors)
+        updateVolumePercentStyle(
+            isMuted = viewModel.volumeState.value.isMuted,
+            isDragging = isDraggingVolume
+        )
 
         // Sub-controllers & Adapters
         ambientWashController.applyPalette(
@@ -740,6 +768,7 @@ class MainActivity : AppCompatActivity() {
 
         // Re-render stateful badges with new palette
         renderSystemStatus(viewModel.systemStatus.value)
+        renderGreeting()
         renderGanjilGenap()
         renderSpeed(viewModel.speedState.value)
         renderCarMetaBar()
@@ -796,15 +825,24 @@ class MainActivity : AppCompatActivity() {
         lyricsOverlayController.setLyricSize(size)
     }
 
+    private fun activeLocale(): Locale {
+        return when (viewModel.appLanguage.value) {
+            AppLanguage.ENGLISH -> Locale.US
+            AppLanguage.INDONESIAN -> Locale("id", "ID")
+        }
+    }
+
     private fun updateDateTimeAndCockpitHeader() {
-        binding.tvHeroClock.text = clockFormatter.format(Date())
+        binding.tvHeroClock.text = SimpleDateFormat("HH:mm", activeLocale()).format(Date())
         renderGreeting()
         renderGanjilGenap()
     }
 
     private fun renderGanjilGenap() {
         val status = viewModel.evaluateGanjilGenap()
-        binding.tvCockpitDate.text = status.formattedDate
+        binding.tvCockpitDate.text = status.formattedDate.ifBlank {
+            SimpleDateFormat("EEE, d MMM yyyy", activeLocale()).format(Date())
+        }
         binding.tvGagePill.text = status.summaryLabel
 
         val colors = currentColors
@@ -843,7 +881,28 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderGreeting() {
         val info = viewModel.computeGreeting()
-        binding.tvGreetTitle.text = info.greeting
+        val colors = currentColors
+        val nickname = viewModel.nickname.value.trim()
+
+        val titleColor = colors?.primary ?: ContextCompat.getColor(this, R.color.md_primary)
+        if (nickname.isNotEmpty()) {
+            val startIdx = info.greeting.indexOf(nickname, ignoreCase = true)
+            if (startIdx >= 0) {
+                val spannable = SpannableString(info.greeting)
+                spannable.setSpan(
+                    ForegroundColorSpan(titleColor),
+                    startIdx,
+                    startIdx + nickname.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                binding.tvGreetTitle.text = spannable
+            } else {
+                binding.tvGreetTitle.text = info.greeting
+            }
+        } else {
+            binding.tvGreetTitle.text = info.greeting
+        }
+
         binding.tvGreetSub.text = info.subtitle
         binding.ivGreetIcon.setImageResource(
             when (info.iconType) {
@@ -852,6 +911,40 @@ class MainActivity : AppCompatActivity() {
                 GreetingIconType.MOON -> R.drawable.ic_theme_moon
             }
         )
+
+        val isMoon = info.iconType == GreetingIconType.MOON
+        val accentColor = when {
+            colors != null && isMoon -> colors.secondary
+            colors != null -> colors.tertiary
+            isMoon -> ContextCompat.getColor(this, R.color.md_secondary)
+            else -> ContextCompat.getColor(this, R.color.md_tertiary)
+        }
+        val medallionBg = when {
+            colors != null && isMoon -> colors.secondaryContainer
+            colors != null -> colors.tertiaryContainer
+            isMoon -> ContextCompat.getColor(this, R.color.md_secondary_container)
+            else -> ContextCompat.getColor(this, R.color.md_tertiary_container)
+        }
+        val medallionFg = when {
+            colors != null && isMoon -> colors.onSecondaryContainer
+            colors != null -> colors.onTertiaryContainer
+            isMoon -> ContextCompat.getColor(this, R.color.md_on_secondary_container)
+            else -> ContextCompat.getColor(this, R.color.md_on_tertiary_container)
+        }
+
+        val bannerRadiusPx = resources.getDimension(R.dimen.greeting_block_radius)
+        val softTint = ColorUtils.setAlphaComponent(medallionBg, 158)
+        val transparentTint = ColorUtils.setAlphaComponent(medallionBg, 0)
+        binding.greetingBlock.background = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(softTint, transparentTint)
+        ).apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = bannerRadiusPx
+        }
+        binding.viewGreetAccentBar.background = PaletteThemeManager.pillDrawable(accentColor)
+        binding.greetIconWrap.background = PaletteThemeManager.circleDrawable(medallionBg)
+        binding.ivGreetIcon.imageTintList = ColorStateList.valueOf(medallionFg)
     }
 
     private fun renderCarMetaBar() {
@@ -973,7 +1066,7 @@ class MainActivity : AppCompatActivity() {
             }
             !status.hasWriteSettingsPermission -> {
                 binding.btnPermissionPill.visibility = View.VISIBLE
-                binding.btnPermissionPill.text = "Izin Volume Sistem"
+                binding.btnPermissionPill.setText(R.string.volume_permission_pill)
                 if (colors != null) {
                     binding.btnPermissionPill.background = PaletteThemeManager.pillDrawable(colors.secondaryContainer)
                     binding.btnPermissionPill.setTextColor(colors.onSecondaryContainer)
@@ -1119,16 +1212,16 @@ class MainActivity : AppCompatActivity() {
         )
 
         val bitmap = media.albumArt?.takeUnless { it.isRecycled }
-        val bitmapId = bitmap?.generationId ?: -1
-        if (bitmapId != lastArtBitmapId) {
-            lastArtBitmapId = bitmapId
+        val trackKey = "${media.packageName}|${media.title}|${media.artist}|${media.album}|${media.durationMs}"
+        val hasArt = bitmap != null
+        if (trackKey != lastArtTrackKey || hasArt != lastHasArt) {
+            lastArtTrackKey = trackKey
+            lastHasArt = hasArt
             if (bitmap != null) {
                 binding.ivAlbumArt.setPadding(0, 0, 0, 0)
                 binding.ivAlbumArt.imageTintList = null
                 binding.ivAlbumArt.scaleType = ImageView.ScaleType.CENTER_CROP
-                binding.ivAlbumArt.load(bitmap) {
-                    crossfade(true)
-                }
+                binding.ivAlbumArt.setImageBitmap(bitmap)
             } else {
                 val pad = dpToPx(16)
                 binding.ivAlbumArt.setPadding(pad, pad, pad, pad)
@@ -1149,19 +1242,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderInlineLyrics(lyrics: LyricsState) {
-        val badgeTextRes = when (lyrics.source) {
-            LyricsSource.MEDIA_SESSION -> R.string.bitchord_badge_mediasession
-            LyricsSource.LOCAL_CACHE,
-            LyricsSource.LRCLIB_API,
-            LyricsSource.DEMO -> R.string.bitchord_badge_lrc_auto
-            LyricsSource.NONE -> if (viewModel.lyricSourceMode.value == LyricSourceMode.LRCLIB) {
-                R.string.bitchord_badge_lrc_auto
-            } else {
-                R.string.bitchord_badge_mediasession
-            }
-        }
-        binding.tvLyricsSourceBadge.setText(badgeTextRes)
-        renderInlineLyricsSourceHeader(viewModel.lyricSourceMode.value, lyrics.source)
+        binding.tvLyricsSourceBadge.setText(R.string.bitchord_badge_mediasession)
+        binding.tvInlineLyricsHead.setText(R.string.lyrics_head_synced)
 
         if (lyrics.lines.isEmpty()) {
             inlineLyricsAdapter.submitLyrics(emptyList(), -1)
@@ -1208,19 +1290,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderInlineLyricsSourceHeader(mode: LyricSourceMode, source: LyricsSource) {
-        val useLrcLabel = when (source) {
-            LyricsSource.MEDIA_SESSION -> false
-            LyricsSource.LOCAL_CACHE,
-            LyricsSource.LRCLIB_API,
-            LyricsSource.DEMO -> true
-            LyricsSource.NONE -> mode == LyricSourceMode.LRCLIB
-        }
-        binding.tvInlineLyricsHead.setText(
-            if (useLrcLabel) R.string.lyrics_head_lrc else R.string.lyrics_head_ms
-        )
-    }
-
     private fun updateScrubber(positionMs: Long, durationMs: Long) {
         binding.tvMediaElapsed.text = formatDuration(positionMs)
         binding.tvMediaDuration.text = formatDuration(durationMs)
@@ -1237,15 +1306,21 @@ class MainActivity : AppCompatActivity() {
     private fun renderVolume(volume: VolumeState) {
         binding.tvVolumePercent.text = "${volume.percentage}%"
         binding.volumeRailView.setVolume(volume.percentage, volume.isMuted)
+        updateVolumePercentStyle(isMuted = volume.isMuted, isDragging = isDraggingVolume)
 
         val colors = currentColors
+        val strokePx = resources.displayMetrics.density.roundToInt().coerceAtLeast(1)
         if (colors != null) {
             if (volume.isMuted) {
                 binding.btnVolumeMute.background = PaletteThemeManager.circleDrawable(colors.errorContainer)
                 binding.btnVolumeMute.setImageResource(R.drawable.ic_volume_mute)
                 binding.btnVolumeMute.imageTintList = ColorStateList.valueOf(colors.onErrorContainer)
             } else {
-                binding.btnVolumeMute.background = PaletteThemeManager.circleDrawable(colors.containerHigh)
+                binding.btnVolumeMute.background = PaletteThemeManager.circleDrawable(
+                    fillColor = colors.elevated,
+                    strokeColor = colors.outlineVariant,
+                    strokeWidthPx = strokePx
+                )
                 binding.btnVolumeMute.setImageResource(R.drawable.ic_volume_up)
                 binding.btnVolumeMute.imageTintList = ColorStateList.valueOf(colors.onSurfaceVariant)
             }
@@ -1260,12 +1335,43 @@ class MainActivity : AppCompatActivity() {
                 R.color.md_on_error_container
             )
         } else {
-            binding.btnVolumeMute.setBackgroundResource(R.drawable.bg_pill_container_high)
+            binding.btnVolumeMute.setBackgroundResource(R.drawable.bg_circle_elevated_outline)
             binding.btnVolumeMute.setImageResource(R.drawable.ic_volume_up)
             binding.btnVolumeMute.imageTintList = ContextCompat.getColorStateList(
                 this,
                 R.color.md_on_surface_variant
             )
+        }
+    }
+
+    private fun updateVolumePercentStyle(isMuted: Boolean, isDragging: Boolean) {
+        val colors = currentColors
+        val strokePx = resources.displayMetrics.density.roundToInt().coerceAtLeast(1)
+        if (colors != null) {
+            val textColor = when {
+                isDragging -> colors.primary
+                isMuted -> colors.error
+                else -> colors.onSurface
+            }
+            val strokeColor = when {
+                isDragging -> colors.primary
+                isMuted -> colors.error
+                else -> colors.outlineVariant
+            }
+            binding.tvVolumePercent.setTextColor(textColor)
+            binding.tvVolumePercent.background = PaletteThemeManager.pillDrawable(
+                fillColor = colors.elevated,
+                strokeColor = strokeColor,
+                strokeWidthPx = strokePx
+            )
+        } else {
+            val textColorRes = when {
+                isDragging -> R.color.md_primary
+                isMuted -> R.color.md_error
+                else -> R.color.md_on_surface
+            }
+            binding.tvVolumePercent.setTextColor(ContextCompat.getColor(this, textColorRes))
+            binding.tvVolumePercent.setBackgroundResource(R.drawable.bg_pill_elevated_outline)
         }
     }
 
@@ -1380,7 +1486,9 @@ class MainActivity : AppCompatActivity() {
         locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-    private fun canWriteSettings(): Boolean = Settings.System.canWrite(this)
+    private fun canWriteSettings(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(this)
+    }
 
     private fun promptWriteSettingsToast(force: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
@@ -1403,7 +1511,7 @@ class MainActivity : AppCompatActivity() {
         val totalSec = (ms.coerceAtLeast(0L) / 1000L)
         val minutes = totalSec / 60L
         val seconds = totalSec % 60L
-        return String.format(indonesianLocale, "%d:%02d", minutes, seconds)
+        return String.format(activeLocale(), "%d:%02d", minutes, seconds)
     }
 
     private fun dpToPx(dp: Int): Int {

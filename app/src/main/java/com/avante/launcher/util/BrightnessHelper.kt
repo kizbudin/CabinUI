@@ -3,6 +3,7 @@ package com.avante.launcher.util
 import android.content.Context
 import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -51,9 +52,13 @@ class BrightnessHelper(context: Context) {
         }.getOrDefault(DEFAULT_DAY_BRIGHTNESS).coerceIn(0, 255)
     }
 
+    fun canWriteSettings(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(appContext)
+    }
+
     fun setBrightness(value: Int): Boolean {
         val clamped = value.coerceIn(0, 255)
-        if (!Settings.System.canWrite(appContext)) return false
+        if (!canWriteSettings()) return false
 
         val wrote = runCatching {
             Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)

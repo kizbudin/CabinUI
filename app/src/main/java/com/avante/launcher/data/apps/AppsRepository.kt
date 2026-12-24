@@ -259,7 +259,6 @@ class AppsRepository(
             listOf("com.music.bitchord", "com.bitchord.player"),
             listOf("com.waze"),
             listOf("com.google.android.youtube"),
-            listOf(HCN_CAMERA_PACKAGE, ALT_CAMERA_PACKAGE),
             listOf("com.hcn.autosetting", "com.android.settings")
         )
     }

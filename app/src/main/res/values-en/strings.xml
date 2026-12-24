@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CabinUI</string>
+    <string name="notification_listener_label">CabinUI Media &amp; Lyrics Listener</string>
+
+    <!-- Top Status Bar (Row 1) -->
+    <string name="status_gps">GPS</string>
+    <string name="status_gps_connected">GPS Connected</string>
+    <string name="status_location_gps_format">%1$s • GPS Connected</string>
+    <string name="status_bt">BT</string>
+    <string name="status_bt_audio">BT Audio</string>
+    <string name="status_no_wifi">Offline</string>
+    <string name="top_weather_pill_format">%1$d°C • %2$s</string>
+    <string name="top_weather_sunny_short">Clear</string>
+    <string name="top_weather_cloudy_short">Cloudy</string>
+    <string name="top_weather_rain_short">Rain</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_auto_light">Auto (Light)</string>
+    <string name="theme_auto_dark">Auto (Dark)</string>
+    <string name="cd_toggle_theme">Switch day or night mode</string>
+    <string name="cd_settings">Launcher Settings</string>
+
+    <!-- Hero Clock, Date & Odd-Even -->
+    <string name="clock_timezone_wib">WIB</string>
+    <string name="gage_parity_even">Even</string>
+    <string name="gage_parity_odd">Odd</string>
+    <string name="gage_pill_weekend">Weekend • Odd-Even Free</string>
+    <string name="gage_pill_safe_format">%1$s Date • Odd-Even OK</string>
+    <string name="gage_pill_alert_format">%1$s Date • %2$s Plate</string>
+    <string name="gage_sheet_kicker">Jakarta Odd-Even Details</string>
+    <string name="gage_sheet_status_label">Today\'s Status</string>
+    <string name="gage_sheet_plate_label">License Plate</string>
+    <string name="gage_sheet_hours_label">Active Hours</string>
+    <string name="gage_sheet_hours_value">06:00–10:00 &amp; 16:00–21:00 WIB</string>
+    <string name="gage_detail_weekend_format">On %1$s, all Jakarta Odd-Even corridors are unrestricted for plate %2$s.</string>
+    <string name="gage_detail_safe_format">Date %1$d (%2$s) matches last digit %3$d (%4$s) on plate %5$s. Free to drive.</string>
+    <string name="gage_detail_alert_format">Date %1$d is %2$s, while plate %3$s ends in %4$d (%5$s). Avoid Odd-Even corridors during 06:00–10:00 &amp; 16:00–21:00 WIB.</string>
+
+    <!-- Greeting Block -->
+    <string name="greet_default_name">Kizzie</string>
+    <string name="greet_warm_morning">Good morning, %1$s</string>
+    <string name="greet_warm_afternoon">Good afternoon, %1$s</string>
+    <string name="greet_warm_evening">Good evening, %1$s</string>
+    <string name="greet_warm_night">Good night, %1$s</string>
+    <string name="greet_sub_warm_morning">Start your morning calm with warm coffee.</string>
+    <string name="greet_sub_warm_afternoon">Time for a smooth, relaxed midday drive.</string>
+    <string name="greet_sub_warm_evening">Accompanying a gentle drive home.</string>
+    <string name="greet_sub_warm_night">Keep safe distance &amp; drive carefully tonight.</string>
+    <string name="greet_short_morning">Morning, %1$s</string>
+    <string name="greet_short_afternoon">Afternoon, %1$s</string>
+    <string name="greet_short_evening">Evening, %1$s</string>
+    <string name="greet_short_night">Night, %1$s</string>
+    <string name="greet_sub_short_morning">Ready for a safe drive.</string>
+    <string name="greet_sub_short_afternoon">Stay focused &amp; relaxed.</string>
+    <string name="greet_sub_short_evening">Watch evening traffic.</string>
+    <string name="greet_sub_short_night">Headlights on • stay safe.</string>
+    <string name="greet_formal_morning">Good morning</string>
+    <string name="greet_formal_afternoon">Good afternoon</string>
+    <string name="greet_formal_evening">Good evening</string>
+    <string name="greet_formal_night">Good night</string>
+    <string name="greet_sub_formal_morning">Wishing you a smooth morning drive.</string>
+    <string name="greet_sub_formal_afternoon">Prioritize road safety.</string>
+    <string name="greet_sub_formal_evening">Stay alert for evening congestion.</string>
+    <string name="greet_sub_formal_night">Have a safe night drive.</string>
+
+    <!-- Speedometer -->
+    <string name="speed_unit_kmh">km/h</string>
+    <string name="gps_chip_idle">GPS</string>
+    <string name="gps_chip_moving">GPS Moving</string>
+    <string name="speed_alt_format">Alt %dm</string>
+    <string name="speed_trip_format">%.1f km</string>
+    <string name="speed_trip_reset_toast">Trip reset to 0.0 km</string>
+    <string name="speed_gps_permission_needed">GPS permission required</string>
+
+    <!-- Weather -->
+    <string name="weather_sunny">Partly Cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_rain">Light Rain</string>
+    <string name="weather_wet_road_badge">Wet Road</string>
+    <string name="weather_detail_format">Humidity %1$d%% · Rain %2$d%%</string>
+    <string name="weather_meta_compact_format">%1$d%% • Rain %2$d%%</string>
+    <string name="weather_location_fallback">GPS Location</string>
+    <string name="weather_refreshing">Updating weather…</string>
+    <string name="weather_slot_1h">+1h</string>
+    <string name="weather_slot_3h">+3h</string>
+    <string name="weather_slot_5h">+5h</string>
+
+    <!-- Nissan March (K13) Studio Showcase -->
+    <string name="car_showcase_title">Nissan March K13 • Metallic Gray</string>
+    <string name="wheel_te37_silver">TE37 Silver</string>
+    <string name="wheel_rpf1_silver">Enkei RPF1 Silver</string>
+    <string name="wheel_work_silver">Work RS II Silver</string>
+    <string name="plate_default">B 1235 ABC</string>
+    <string name="plate_masked">B •••• •••</string>
+    <string name="lights_auto_malam">Auto Night</string>
+    <string name="lights_auto_short">Auto</string>
+    <string name="lights_auto_on_short">Auto On</string>
+    <string name="lights_on">On</string>
+    <string name="lights_off">Off</string>
+    <string name="toast_wheel_format">Wheels: %1$s</string>
+
+    <!-- BitChord & Synced Lyrics -->
+    <string name="bitchord_badge_mediasession">BitChord • MediaSession</string>
+    <string name="bitchord_badge_lrclib">BitChord • MediaSession</string>
+    <string name="bitchord_badge_lrc_auto">BitChord • MediaSession</string>
+    <string name="bitchord_idle_title">No track playing</string>
+    <string name="bitchord_idle_artist">Open BitChord to play music</string>
+    <string name="lyrics_empty_hint">Synced lyrics appear automatically while music plays</string>
+    <string name="lyrics_not_found">No lyrics found for this track</string>
+    <string name="lyrics_loading">Searching lyrics…</string>
+    <string name="lyrics_head_synced">Synced Lyrics</string>
+    <string name="lyrics_head_ms">Synced Lyrics</string>
+    <string name="lyrics_head_lrc">Synced Lyrics</string>
+    <string name="lyrics_fullscreen_btn">Fullscreen</string>
+    <string name="lyrics_fullscreen_header">BitChord • Synced Lyrics</string>
+    <string name="lyrics_fullscreen_title">BitChord • Fullscreen Lyrics</string>
+    <string name="lyrics_source_ms">MediaSession / Broadcast</string>
+    <string name="lyrics_source_lrc">Fallback LRC (Auto)</string>
+    <string name="lyrics_permission_cta">Enable Notification Access</string>
+
+    <!-- Lyrics Info Sheet -->
+    <string name="sheet_kicker">BitChord Lyrics Integration</string>
+    <string name="sheet_title">How Lyrics Work on Home</string>
+    <string name="sheet_body_tier1">1. MediaSession / Broadcast (Primary): When BitChord sends track title, artist, duration, and active lyric lines via Android MediaSession or local broadcast, the launcher syncs each line in real time.</string>
+    <string name="sheet_body_tier2">2. Fallback LRC / LRCLIB (Automatic): When BitChord does not expose raw lyrics externally, the launcher reads title/artist via NotificationListenerService and fetches timestamped .lrc lyrics automatically with offline local caching.</string>
+    <string name="sheet_confirm">Got It</string>
+
+    <!-- Home Shortcuts -->
+    <string name="shortcuts_section_title">App Shortcuts</string>
+    <string name="shortcuts_section_hint">Manage via Apps drawer</string>
+    <string name="shortcut_manage">Edit</string>
+    <string name="shortcut_add_label">+ Edit</string>
+
+    <!-- Floating Bottom Dock (Row 3) -->
+    <string name="dock_home">Home</string>
+    <string name="dock_maps">Maps</string>
+    <string name="dock_lyrics">Lyrics</string>
+    <string name="dock_camera">Camera</string>
+    <string name="dock_apps">Apps</string>
+
+    <!-- All Apps Drawer -->
+    <string name="apps_title">All Apps</string>
+    <string name="apps_subtitle">Tap Pin to show an app in Home App Shortcuts.</string>
+    <string name="apps_drawer_subtitle">Pin or unpin apps to sync Home App Shortcuts.</string>
+    <string name="apps_search_hint">Search apps…</string>
+    <string name="apps_pin">Pin</string>
+    <string name="apps_pinned">Pinned</string>
+    <string name="pin_label">+ Pin</string>
+    <string name="pinned_label">Pinned</string>
+    <string name="apps_close">Close</string>
+    <string name="apps_back">Back</string>
+
+    <!-- Settings Overlay (5 Tabs) -->
+    <string name="settings_title">Launcher Settings</string>
+    <string name="settings_subtitle">All changes are saved automatically.</string>
+    <string name="settings_tab_theme">Theme &amp; Pastel Palette</string>
+    <string name="settings_tab_greet">Greeting &amp; Name</string>
+    <string name="settings_tab_car">Vehicle &amp; Plate</string>
+    <string name="settings_tab_layout">Ergonomics &amp; Display</string>
+    <string name="settings_tab_system">AC8257 System</string>
+
+    <!-- Settings Tab 1: Theme & Palette -->
+    <string name="settings_theme_mode_title">Display Mode</string>
+    <string name="settings_theme_mode_desc">Auto follows time of day (dark 18:00–04:59).</string>
+    <string name="settings_palette_title">Material 3 Pastel Palette</string>
+    <string name="settings_palette_desc">Applies immediately in both Light &amp; Dark modes.</string>
+    <string name="palette_sage_mint">Sage Mint</string>
+    <string name="palette_earth_terracotta">Earth Terracotta</string>
+    <string name="palette_sky_breeze">Sky Breeze</string>
+    <string name="palette_rose_quartz">Rose Quartz</string>
+
+    <!-- Settings Tab 2: Greeting & Name -->
+    <string name="settings_nickname_title">Driver Name</string>
+    <string name="settings_nickname_desc">Shown in the greeting below the clock &amp; date.</string>
+    <string name="settings_greet_style_title">Greeting Style</string>
+    <string name="settings_greet_style_desc">Adjust the warmth of daily greetings.</string>
+    <string name="greet_style_warm">Warm &amp; Friendly</string>
+    <string name="greet_style_short">Short</string>
+    <string name="greet_style_formal">Formal</string>
+
+    <!-- Settings Tab 3: Vehicle & Plate -->
+    <string name="settings_plate_title">License Plate</string>
+    <string name="settings_plate_desc">Automatically recalculates Odd-Even status.</string>
+    <string name="settings_hide_plate_title">Plate Privacy</string>
+    <string name="settings_hide_plate_desc">Mask as B •••• ••• on screen.</string>
+    <string name="settings_wheel_title">Silver Wheel Style</string>
+    <string name="settings_wheel_desc">Zero-slip rotation synced to driving speed.</string>
+    <string name="settings_caliper_title">Brake Caliper Color</string>
+    <string name="settings_caliper_desc">Stays stationary while wheels spin.</string>
+    <string name="caliper_brembo_red">Brembo Red</string>
+    <string name="caliper_stealth_silver">Stealth Silver</string>
+    <string name="caliper_pastel_mint">Pastel Mint</string>
+    <string name="settings_lights_title">Headlights / DRL</string>
+    <string name="settings_lights_desc">Automatic headlight beam in night mode.</string>
+
+    <!-- Settings Tab 4: Ergonomics & Display -->
+    <string name="settings_hand_title">Volume Rail Side</string>
+    <string name="settings_hand_desc">Switches smoothly with zero overlap.</string>
+    <string name="hand_rhd">Right-Hand Drive / RHD</string>
+    <string name="hand_lhd">Left-Hand Drive / LHD</string>
+    <string name="settings_lyric_size_title">Lyrics Font Size</string>
+    <string name="settings_lyric_size_desc">Readability of synced lyrics on Home.</string>
+    <string name="lyric_size_compact">Compact</string>
+    <string name="lyric_size_normal">Normal</string>
+    <string name="lyric_size_large">Large</string>
+    <string name="settings_language_title">Language / Bahasa</string>
+    <string name="settings_language_desc">Choose CabinUI interface language.</string>
+    <string name="lang_indonesian">Indonesia</string>
+    <string name="lang_english">English</string>
+    <string name="settings_apply_btn">Apply</string>
+    <string name="settings_permissions_title">System &amp; Sensor Permissions</string>
+    <string name="settings_permissions_desc">Tap to open permission settings on the AC8257 head unit.</string>
+    <string name="settings_perm_active_format">%1$s • Active</string>
+    <string name="settings_perm_grant_format">%1$s • Allow</string>
+
+    <!-- Settings Tab 5: AC8257 System -->
+    <string name="settings_lyric_src_title">Default Lyrics Source</string>
+    <string name="settings_lyric_src_desc">BitChord integration (com.music.bitchord.LauncherDefault).</string>
+    <string name="settings_weather_anim_title">Weather Animation (Light 30fps)</string>
+    <string name="settings_weather_anim_active">Active • 28 particles / 30fps</string>
+    <string name="settings_weather_anim_paused">Auto-Paused (onPause)</string>
+    <string name="settings_weather_anim_off">Off (Save GPU)</string>
+    <string name="settings_system_info_title">System Info</string>
+    <string name="settings_system_info_desc">AC8257 • CVD1900-6-DJ-EN • Android 9 API 28 • 1280×800</string>
+    <string name="settings_reset_title">Reset to Defaults</string>
+    <string name="settings_reset_desc">Restore all launcher preferences to factory defaults.</string>
+    <string name="settings_reset_btn">Reset to Defaults</string>
+    <string name="settings_reset_toast">Settings restored to defaults</string>
+
+    <!-- Navigation & Camera -->
+    <string name="nav_choose_title">Choose Navigation App</string>
+    <string name="nav_gmaps">Google Maps</string>
+    <string name="nav_maps_lite">Maps Lite</string>
+    <string name="nav_waze">Waze</string>
+    <string name="nav_not_installed">Navigation app is not installed</string>
+    <string name="nav_status_installed_format">Installed · %1$s</string>
+    <string name="nav_status_not_installed_format">Not installed · %1$s</string>
+    <string name="nav_badge_default">Default</string>
+    <string name="nav_badge_default_fallback">Default (Fallback)</string>
+    <string name="nav_badge_select">Select</string>
+    <string name="nav_badge_open">Open</string>
+    <string name="nav_badge_not_installed">Not installed</string>
+    <string name="maps_intent_badge">Intent: Google Maps (com.google.android.apps.maps)</string>
+    <string name="maps_open_gmaps">Open Google Maps</string>
+    <string name="maps_open_waze">Open Waze</string>
+    <string name="camera_title">Rear Camera</string>
+    <string name="camera_not_available">Camera app not found</string>
+    <string name="camera_reverse_badge">R</string>
+    <string name="camera_avm_title">AVM / Reverse Gear (R)</string>
+    <string name="camera_guide_05m">0.5 m</string>
+    <string name="camera_guide_10m">1.0 m</string>
+    <string name="camera_guide_20m">2.0 m</string>
+    <string name="camera_fallback_hint">Reverse camera signal (AVM) not detected — showing reverse guidelines.</string>
+
+    <!-- Volume -->
+    <string name="cd_volume_mute">Mute</string>
+    <string name="volume_permission_pill">System Volume Permission</string>
+    <string name="volume_permission_needed">Modify System Settings permission is required for amplifier volume</string>
+
+    <!-- Playback Content Descriptions -->
+    <string name="cd_prev_track">Previous track</string>
+    <string name="cd_play_pause">Play or pause</string>
+    <string name="cd_next_track">Next track</string>
+    <string name="cd_expand_lyrics">Fullscreen lyrics</string>
+    <string name="cd_close">Close</string>
+</resources>

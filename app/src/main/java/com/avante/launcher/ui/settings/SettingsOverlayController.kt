@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.avante.launcher.R
 import com.avante.launcher.data.db.LauncherPrefs
+import com.avante.launcher.data.model.AppLanguage
 import com.avante.launcher.data.model.CaliperColor
 import com.avante.launcher.data.model.GreetStyle
 import com.avante.launcher.data.model.HandMode
@@ -40,6 +41,7 @@ data class SettingsState(
     val lightsMode: LightsMode = LightsMode.AUTO,
     val handMode: HandMode = HandMode.RHD,
     val lyricSize: LyricSize = LyricSize.NORMAL,
+    val appLanguage: AppLanguage = AppLanguage.INDONESIAN,
     val lyricSourceMode: LyricSourceMode = LyricSourceMode.MEDIASESSION,
     val weatherAnimEnabled: Boolean = true
 )
@@ -59,6 +61,7 @@ data class SettingsCallbacks(
     val onSelectLightsMode: (LightsMode) -> Unit = {},
     val onSelectHandMode: (HandMode) -> Unit = {},
     val onSelectLyricSize: (LyricSize) -> Unit = {},
+    val onSelectAppLanguage: (AppLanguage) -> Unit = {},
     val onSelectLyricSourceMode: (LyricSourceMode) -> Unit = {},
     val onToggleWeatherAnim: (Boolean) -> Unit = {},
     val onOpenNotificationListenerSettings: () -> Unit = {},
@@ -217,6 +220,9 @@ class SettingsOverlayController(
         binding.btnPaletteSky.setOnClickListener { callbacks.onSelectPalette(PastelPalette.SKY_BREEZE) }
         binding.btnPaletteRose.setOnClickListener { callbacks.onSelectPalette(PastelPalette.ROSE_QUARTZ) }
 
+        binding.btnLangId.setOnClickListener { callbacks.onSelectAppLanguage(AppLanguage.INDONESIAN) }
+        binding.btnLangEn.setOnClickListener { callbacks.onSelectAppLanguage(AppLanguage.ENGLISH) }
+
         // Tab 2: Greeting
         binding.btnApplyNickname.setOnClickListener { submitNickname() }
         binding.etNickname.setOnEditorActionListener { _, actionId, _ ->
@@ -265,12 +271,6 @@ class SettingsOverlayController(
         binding.btnLyricLarge.setOnClickListener { callbacks.onSelectLyricSize(LyricSize.LARGE) }
 
         // Tab 5: AC8257 System
-        binding.btnSysLyricMs.setOnClickListener {
-            callbacks.onSelectLyricSourceMode(LyricSourceMode.MEDIASESSION)
-        }
-        binding.btnSysLyricLrc.setOnClickListener {
-            callbacks.onSelectLyricSourceMode(LyricSourceMode.LRCLIB)
-        }
         binding.btnToggleWeatherAnim.setOnClickListener {
             callbacks.onToggleWeatherAnim(!currentState.weatherAnimEnabled)
         }
@@ -326,6 +326,7 @@ class SettingsOverlayController(
         listOf(
             binding.rowThemeMode,
             binding.rowPalette,
+            binding.rowLanguage,
             binding.rowNickname,
             binding.rowGreetStyle,
             binding.rowPlate,
@@ -335,7 +336,6 @@ class SettingsOverlayController(
             binding.rowLights,
             binding.rowHandMode,
             binding.rowLyricSize,
-            binding.rowLyricSource,
             binding.rowWeatherAnim,
             binding.rowSystemInfo,
             binding.rowPermissions,
@@ -345,6 +345,7 @@ class SettingsOverlayController(
         listOf(
             binding.tvThemeModeTitle,
             binding.tvPaletteTitle,
+            binding.tvLanguageTitle,
             binding.tvNicknameTitle,
             binding.tvGreetStyleTitle,
             binding.tvPlateTitle,
@@ -354,7 +355,6 @@ class SettingsOverlayController(
             binding.tvLightsTitle,
             binding.tvHandTitle,
             binding.tvLyricSizeTitle,
-            binding.tvSysLyricSrcTitle,
             binding.tvWeatherAnimTitle,
             binding.tvSystemInfoTitle,
             binding.tvPermissionsTitle,
@@ -364,6 +364,7 @@ class SettingsOverlayController(
         listOf(
             binding.tvThemeModeDesc,
             binding.tvPaletteDesc,
+            binding.tvLanguageDesc,
             binding.tvNicknameDesc,
             binding.tvGreetStyleDesc,
             binding.tvPlateDesc,
@@ -373,7 +374,6 @@ class SettingsOverlayController(
             binding.tvLightsDesc,
             binding.tvHandDesc,
             binding.tvLyricSizeDesc,
-            binding.tvSysLyricSrcDesc,
             binding.tvSystemInfoDesc,
             binding.tvPermissionsDesc,
             binding.tvResetDesc
@@ -445,6 +445,9 @@ class SettingsOverlayController(
             state.palette == PastelPalette.ROSE_QUARTZ,
             colors
         )
+
+        styleTextPill(binding.btnLangId, state.appLanguage == AppLanguage.INDONESIAN, colors)
+        styleTextPill(binding.btnLangEn, state.appLanguage == AppLanguage.ENGLISH, colors)
     }
 
     private fun renderGreeting(state: SettingsState, colors: PaletteColors) {
@@ -538,17 +541,6 @@ class SettingsOverlayController(
         systemStatus: SystemStatus,
         colors: PaletteColors
     ) {
-        styleTextPill(
-            binding.btnSysLyricMs,
-            state.lyricSourceMode == LyricSourceMode.MEDIASESSION,
-            colors
-        )
-        styleTextPill(
-            binding.btnSysLyricLrc,
-            state.lyricSourceMode == LyricSourceMode.LRCLIB,
-            colors
-        )
-
         renderSwitch(
             track = binding.trackWeatherAnim,
             thumb = binding.thumbWeatherAnim,
@@ -601,11 +593,11 @@ class SettingsOverlayController(
         colors: PaletteColors
     ) {
         if (granted) {
-            button.text = "$label • Aktif"
+            button.text = context.getString(R.string.settings_perm_active_format, label)
             button.background = PaletteThemeManager.pillDrawable(colors.primaryContainer)
             button.setTextColor(colors.onPrimaryContainer)
         } else {
-            button.text = "$label • Izinkan"
+            button.text = context.getString(R.string.settings_perm_grant_format, label)
             button.background = PaletteThemeManager.pillDrawable(colors.errorContainer)
             button.setTextColor(colors.onErrorContainer)
         }

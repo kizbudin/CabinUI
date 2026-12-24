@@ -16,7 +16,7 @@ class GanjilGenapHelperTest {
 
     @Test
     fun `parseLastDigit extracts trailing numeric digit from Indonesian plates`() {
-        assertEquals(5, GanjilGenapHelper.parseLastDigit("B 1355 UZX"))
+        assertEquals(5, GanjilGenapHelper.parseLastDigit("B 1235 ABC"))
         assertEquals(8, GanjilGenapHelper.parseLastDigit("B 2468 ABC"))
         assertEquals(0, GanjilGenapHelper.parseLastDigit("D 10 XY"))
         assertNull(GanjilGenapHelper.parseLastDigit("B ABC"))
@@ -28,8 +28,8 @@ class GanjilGenapHelperTest {
         val oddDay = calendarOn(2026, Calendar.DECEMBER, 23)
         val evenDay = calendarOn(2026, Calendar.DECEMBER, 24)
 
-        val allowed = GanjilGenapHelper.evaluate("B 1355 UZX", oddDay)
-        assertEquals("B 1355 UZX", allowed.plate)
+        val allowed = GanjilGenapHelper.evaluate("B 1235 ABC", oddDay)
+        assertEquals("B 1235 ABC", allowed.plate)
         assertEquals(5, allowed.lastDigit)
         assertTrue(allowed.isPlateOdd)
         assertTrue(allowed.isDateOdd)
@@ -38,7 +38,7 @@ class GanjilGenapHelperTest {
         assertEquals("Tgl Ganjil • Aman Gage", allowed.summaryLabel)
         assertEquals("Rabu, 23 Des 2026", allowed.formattedDate)
 
-        val restricted = GanjilGenapHelper.evaluate("B 1355 UZX", evenDay)
+        val restricted = GanjilGenapHelper.evaluate("B 1235 ABC", evenDay)
         assertEquals(5, restricted.lastDigit)
         assertTrue(restricted.isPlateOdd)
         assertFalse(restricted.isDateOdd)
@@ -77,7 +77,7 @@ class GanjilGenapHelperTest {
         val saturday = calendarOn(2026, Calendar.DECEMBER, 26)
         val sunday = calendarOn(2026, Calendar.DECEMBER, 27)
 
-        val satStatus = GanjilGenapHelper.evaluate("B 1355 UZX", saturday)
+        val satStatus = GanjilGenapHelper.evaluate("B 1235 ABC", saturday)
         assertTrue(satStatus.isWeekend)
         assertTrue(satStatus.isAllowedToday)
         assertEquals("Akhir Pekan • Bebas Gage", satStatus.summaryLabel)
@@ -94,14 +94,14 @@ class GanjilGenapHelperTest {
     fun `hidePlate masks digits while preserving parity evaluation`() {
         val evenDay = calendarOn(2026, Calendar.DECEMBER, 24)
 
-        assertEquals("B 1355 UZX", GanjilGenapHelper.formatDisplayPlate("B 1355 UZX", hidePlate = false))
-        assertEquals("B •••• •••", GanjilGenapHelper.formatDisplayPlate("B 1355 UZX", hidePlate = true))
+        assertEquals("B 1235 ABC", GanjilGenapHelper.formatDisplayPlate("B 1235 ABC", hidePlate = false))
+        assertEquals("B •••• •••", GanjilGenapHelper.formatDisplayPlate("B 1235 ABC", hidePlate = true))
         assertEquals("DB •••• •••", GanjilGenapHelper.formatDisplayPlate("db 2468 abc", hidePlate = true))
 
-        val maskedStatus = GanjilGenapHelper.evaluate("B 1355 UZX", evenDay, hidePlate = true)
+        val maskedStatus = GanjilGenapHelper.evaluate("B 1235 ABC", evenDay, hidePlate = true)
         assertEquals("B •••• •••", maskedStatus.plate)
         assertTrue(maskedStatus.detailText.contains("B •••• •••"))
-        assertFalse(maskedStatus.detailText.contains("1355"))
+        assertFalse(maskedStatus.detailText.contains("1235"))
         assertTrue(maskedStatus.isPlateOdd)
         assertFalse(maskedStatus.isAllowedToday)
     }

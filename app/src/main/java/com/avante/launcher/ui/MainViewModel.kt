@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.avante.launcher.data.LauncherContainer
 import com.avante.launcher.data.model.AppInfo
+import com.avante.launcher.data.model.AppLanguage
 import com.avante.launcher.data.model.CaliperColor
 import com.avante.launcher.data.model.GanjilGenapStatus
 import com.avante.launcher.data.model.GreetStyle
@@ -75,6 +76,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val lightsMode: StateFlow<LightsMode> = container.prefs.lightsMode
     val handMode: StateFlow<HandMode> = container.prefs.handMode
     val lyricSize: StateFlow<LyricSize> = container.prefs.lyricSize
+    val appLanguage: StateFlow<AppLanguage> = container.prefs.appLanguage
     val lyricSourceMode: StateFlow<LyricSourceMode> = container.lyricsRepository.lyricSourceMode
     val weatherAnimEnabled: StateFlow<Boolean> = container.prefs.weatherAnimEnabled
 
@@ -118,10 +120,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val systemPrefsFlow = combine(
         handMode,
         lyricSize,
+        appLanguage,
         lyricSourceMode,
         weatherAnimEnabled
-    ) { hand, size, src, anim ->
-        SystemPrefs(hand, size, src, anim)
+    ) { hand, size, lang, src, anim ->
+        SystemPrefs(hand, size, lang, src, anim)
     }
 
     val settingsState: StateFlow<SettingsState> = combine(
@@ -141,6 +144,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             lightsMode = vehicle.lightsMode,
             handMode = system.handMode,
             lyricSize = system.lyricSize,
+            appLanguage = system.appLanguage,
             lyricSourceMode = system.lyricSourceMode,
             weatherAnimEnabled = system.weatherAnimEnabled
         )
@@ -234,6 +238,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setHandMode(mode: HandMode) = container.prefs.setHandMode(mode)
     fun setLyricSize(size: LyricSize) = container.prefs.setLyricSize(size)
+    fun setAppLanguage(language: AppLanguage) = container.prefs.setAppLanguage(language)
     fun setLyricSourceMode(mode: LyricSourceMode) = container.lyricsRepository.setLyricSourceMode(mode)
     fun setWeatherAnimEnabled(enabled: Boolean) = container.prefs.setWeatherAnimEnabled(enabled)
 
@@ -246,7 +251,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return GreetingHelper.compute(
             nickname = nickname.value,
             style = greetStyle.value,
-            calendar = calendar
+            calendar = calendar,
+            language = appLanguage.value
         )
     }
 
@@ -254,7 +260,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return GanjilGenapHelper.evaluate(
             plate = plate.value,
             calendar = calendar,
-            hidePlate = hidePlate.value
+            hidePlate = hidePlate.value,
+            language = appLanguage.value
         )
     }
 
@@ -282,6 +289,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun adjustVolume(delta: Int): Boolean = container.audioVolumeHelper.adjustVolume(delta)
     fun toggleMute(): Boolean = container.audioVolumeHelper.toggleMute()
     fun refreshVolume() = container.audioVolumeHelper.refreshState()
+    fun showSystemVolumeUi() = container.audioVolumeHelper.showSystemVolumeUi()
 
     // Apps, Navigation & Rear Camera
     fun togglePinApp(packageName: String) {
@@ -330,6 +338,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private data class SystemPrefs(
         val handMode: HandMode,
         val lyricSize: LyricSize,
+        val appLanguage: AppLanguage,
         val lyricSourceMode: LyricSourceMode,
         val weatherAnimEnabled: Boolean
     )

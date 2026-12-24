@@ -92,7 +92,7 @@
     <string name="wheel_te37_silver">TE37 Silver</string>
     <string name="wheel_rpf1_silver">Enkei RPF1 Silver</string>
     <string name="wheel_work_silver">Work RS II Silver</string>
-    <string name="plate_default">B 1355 UZX</string>
+    <string name="plate_default">B 1235 ABC</string>
     <string name="plate_masked">B •••• •••</string>
     <string name="lights_auto_malam">Auto Malam</string>
     <string name="lights_auto_short">Auto</string>
@@ -103,15 +103,16 @@
 
     <!-- BitChord & Synced Lyrics -->
     <string name="bitchord_badge_mediasession">BitChord • MediaSession</string>
-    <string name="bitchord_badge_lrclib">BitChord • Fallback LRC</string>
-    <string name="bitchord_badge_lrc_auto">BitChord • Fallback LRC Auto</string>
+    <string name="bitchord_badge_lrclib">BitChord • MediaSession</string>
+    <string name="bitchord_badge_lrc_auto">BitChord • MediaSession</string>
     <string name="bitchord_idle_title">Belum ada lagu diputar</string>
     <string name="bitchord_idle_artist">Buka BitChord untuk memutar musik</string>
     <string name="lyrics_empty_hint">Lirik sinkron akan tampil otomatis saat lagu diputar</string>
     <string name="lyrics_not_found">Lirik tidak ditemukan untuk lagu ini</string>
     <string name="lyrics_loading">Mencari lirik…</string>
-    <string name="lyrics_head_ms">Lirik Sinkron • MediaSession</string>
-    <string name="lyrics_head_lrc">Lirik Sinkron • Fallback LRC Auto</string>
+    <string name="lyrics_head_synced">Lirik Sinkron</string>
+    <string name="lyrics_head_ms">Lirik Sinkron</string>
+    <string name="lyrics_head_lrc">Lirik Sinkron</string>
     <string name="lyrics_fullscreen_btn">Layar Penuh</string>
     <string name="lyrics_fullscreen_header">BitChord • Lirik Sinkron</string>
     <string name="lyrics_fullscreen_title">BitChord • Lirik Layar Penuh</string>
@@ -204,6 +205,15 @@
     <string name="lyric_size_compact">Ringkas</string>
     <string name="lyric_size_normal">Normal</string>
     <string name="lyric_size_large">Besar</string>
+    <string name="settings_language_title">Bahasa / Language</string>
+    <string name="settings_language_desc">Pilih bahasa tampilan antarmuka CabinUI.</string>
+    <string name="lang_indonesian">Indonesia</string>
+    <string name="lang_english">English</string>
+    <string name="settings_apply_btn">Terapkan</string>
+    <string name="settings_permissions_title">Izin Sistem &amp; Sensor</string>
+    <string name="settings_permissions_desc">Ketuk untuk membuka pengaturan izin pada head unit AC8257.</string>
+    <string name="settings_perm_active_format">%1$s • Aktif</string>
+    <string name="settings_perm_grant_format">%1$s • Izinkan</string>
 
     <!-- Settings Tab 5: Sistem AC8257 -->
     <string name="settings_lyric_src_title">Sumber Lirik Default</string>
@@ -222,8 +232,16 @@
     <!-- Navigation & Camera -->
     <string name="nav_choose_title">Pilih Aplikasi Navigasi</string>
     <string name="nav_gmaps">Google Maps</string>
+    <string name="nav_maps_lite">Maps Lite</string>
     <string name="nav_waze">Waze</string>
     <string name="nav_not_installed">Aplikasi navigasi tidak terpasang</string>
+    <string name="nav_status_installed_format">Terpasang · %1$s</string>
+    <string name="nav_status_not_installed_format">Tidak terpasang · %1$s</string>
+    <string name="nav_badge_default">Default</string>
+    <string name="nav_badge_default_fallback">Default (Fallback)</string>
+    <string name="nav_badge_select">Pilih</string>
+    <string name="nav_badge_open">Buka</string>
+    <string name="nav_badge_not_installed">Belum terpasang</string>
     <string name="maps_intent_badge">Intent: Google Maps (com.google.android.apps.maps)</string>
     <string name="maps_open_gmaps">Buka Google Maps</string>
     <string name="maps_open_waze">Buka Waze</string>
@@ -238,6 +256,7 @@
 
     <!-- Volume -->
     <string name="cd_volume_mute">Bisu</string>
+    <string name="volume_permission_pill">Izin Volume Sistem</string>
     <string name="volume_permission_needed">Izin Ubah Setelan Sistem diperlukan untuk volume amplifier</string>
 
     <!-- Playback Content Descriptions -->

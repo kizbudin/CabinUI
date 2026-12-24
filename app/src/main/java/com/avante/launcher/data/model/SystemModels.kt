@@ -64,6 +64,14 @@ enum class GreetStyle(val displayName: String) {
 }
 
 /**
+ * User-selectable UI language for CabinUI (Indonesian default, English optional).
+ */
+enum class AppLanguage(val tag: String, val displayName: String) {
+    INDONESIAN("id", "Indonesia"),
+    ENGLISH("en", "English")
+}
+
+/**
  * Ergonomic steering / driver position controlling Volume Rail placement (RHD vs LHD).
  */
 enum class HandMode(val displayName: String) {

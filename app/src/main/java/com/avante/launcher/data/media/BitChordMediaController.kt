@@ -48,6 +48,7 @@ class BitChordMediaController(context: Context) {
     private var boundController: MediaController? = null
     private var paletteJob: Job? = null
     private var artDecodeJob: Job? = null
+    private var lastTrackIdentity: String? = null
     private var lastArtSignature: String? = null
     private var sessionsObserverJob: Job? = null
 
@@ -191,6 +192,7 @@ class BitChordMediaController(context: Context) {
         unbindCurrentController()
         boundController = controller
         if (controller == null) {
+            lastTrackIdentity = null
             lastArtSignature = null
             _mediaState.value = MediaState(hasActiveSession = false)
             return
@@ -240,6 +242,34 @@ class BitChordMediaController(context: Context) {
             if (durationMs > 0L) pos.coerceIn(0L, durationMs) else pos
         }
 
+        val current = _mediaState.value
+        val pkg = controller.packageName.orEmpty()
+        val trackIdentity = "$pkg|$title|$artist|$album|$durationMs"
+        val isSameTrack = current.hasActiveSession && trackIdentity == lastTrackIdentity
+        val canReuseExistingArt = isSameTrack &&
+            current.albumArt != null &&
+            !current.albumArt.isRecycled
+
+        if (canReuseExistingArt) {
+            _mediaState.value = current.copy(
+                title = title,
+                artist = artist,
+                album = album,
+                packageName = pkg,
+                durationMs = durationMs,
+                positionMs = adjustedPosition,
+                playbackSpeed = speed,
+                isPlaying = isPlaying,
+                albumArt = current.albumArt,
+                accentColorLight = current.accentColorLight,
+                accentColorDark = current.accentColorDark,
+                hasActiveSession = true,
+                isDemo = false,
+                lastUpdatedElapsedRealtimeMs = elapsedNow
+            )
+            return
+        }
+
         val bitmapArt = (metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
             ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON))
@@ -247,31 +277,46 @@ class BitChordMediaController(context: Context) {
         val artUriString = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
             ?: metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI)
 
-        val current = _mediaState.value
-        val signature = "${controller.packageName}|$title|$artist|${bitmapArt?.generationId ?: artUriString.orEmpty()}"
+        val isTrackChanged = !isSameTrack
+        lastTrackIdentity = trackIdentity
+
+        val artSignature = when {
+            bitmapArt != null -> "$trackIdentity|bmp"
+            !artUriString.isNullOrBlank() -> "$trackIdentity|$artUriString"
+            else -> "$trackIdentity|none"
+        }
+
+        val resolvedAccentLight = if (isTrackChanged) null else current.accentColorLight
+        val resolvedAccentDark = if (isTrackChanged) null else current.accentColorDark
 
         _mediaState.value = current.copy(
             title = title,
             artist = artist,
             album = album,
-            packageName = controller.packageName.orEmpty(),
+            packageName = pkg,
             durationMs = durationMs,
             positionMs = adjustedPosition,
             playbackSpeed = speed,
             isPlaying = isPlaying,
-            albumArt = bitmapArt ?: if (signature == lastArtSignature) current.albumArt else null,
+            albumArt = bitmapArt,
+            accentColorLight = resolvedAccentLight,
+            accentColorDark = resolvedAccentDark,
             hasActiveSession = true,
             isDemo = false,
             lastUpdatedElapsedRealtimeMs = elapsedNow
         )
 
-        if (signature != lastArtSignature) {
-            lastArtSignature = signature
+        if (isTrackChanged || artSignature != lastArtSignature) {
+            lastArtSignature = artSignature
             if (bitmapArt != null) {
-                extractPastelPaletteAsync(bitmapArt, signature)
+                artDecodeJob?.cancel()
+                extractPastelPaletteAsync(bitmapArt, artSignature)
             } else if (!artUriString.isNullOrBlank()) {
-                decodeArtUriAsync(artUriString, signature)
+                paletteJob?.cancel()
+                decodeArtUriAsync(artUriString, artSignature)
             } else {
+                artDecodeJob?.cancel()
+                paletteJob?.cancel()
                 _mediaState.value = _mediaState.value.copy(
                     accentColorLight = null,
                     accentColorDark = null

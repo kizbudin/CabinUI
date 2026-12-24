@@ -7,14 +7,12 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.SeekBar
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.avante.launcher.R
 import com.avante.launcher.data.model.LyricLine
 import com.avante.launcher.data.model.LyricSize
 import com.avante.launcher.data.model.LyricSourceMode
-import com.avante.launcher.data.model.LyricsSource
 import com.avante.launcher.data.model.LyricsState
 import com.avante.launcher.data.model.MediaState
 import com.avante.launcher.data.model.SystemStatus
@@ -49,13 +47,13 @@ class LyricsOverlayController(
 
     private var isUserSeeking = false
     private var lastTrackKey: String = ""
+    private var lastArtTrackKey: String? = null
+    private var lastHasArt: Boolean = false
     private var lastActiveLineIndex: Int = -1
     private var lastAmbientColor: Int? = null
     private var lastAmbientWasDark: Boolean? = null
     private var lastAmbientSurfaceColor: Int? = null
     private var hasNotifPermission: Boolean = true
-    private var selectedSourceMode: LyricSourceMode? = null
-    private var currentSource: LyricsSource = LyricsSource.NONE
     private var paletteColors: PaletteColors? = null
 
     val isVisible: Boolean
@@ -114,16 +112,14 @@ class LyricsOverlayController(
     }
 
     fun render(mediaState: MediaState, lyricsState: LyricsState, isDarkTheme: Boolean) {
-        renderTrackMetadata(mediaState, lyricsState)
-        renderSourcePills(lyricsState.source)
+        renderTrackMetadata(mediaState)
         renderAmbientWash(mediaState, isDarkTheme)
         renderProgress(mediaState, lyricsState)
         renderLyricsList(mediaState, lyricsState)
     }
 
-    fun updateLyricSourceMode(mode: LyricSourceMode) {
-        selectedSourceMode = mode
-        renderSourcePills(currentSource)
+    fun updateLyricSourceMode(@Suppress("UNUSED_PARAMETER") mode: LyricSourceMode) {
+        // Static BitChord • MediaSession badge (Fallback LRC toggle removed)
     }
 
     fun setLyricSize(size: LyricSize) {
@@ -134,7 +130,8 @@ class LyricsOverlayController(
         paletteColors = colors
         binding.overlayFullscreenLyrics.setBackgroundColor(colors.surface)
         binding.tvLyricsHeader.setTextColor(colors.onSurfaceVariant)
-        binding.pillSourceGroup.background = PaletteThemeManager.pillDrawable(colors.containerHigh)
+        binding.pillSourceGroup.background = PaletteThemeManager.pillDrawable(colors.secondaryContainer)
+        binding.tvSourceMediaSession.setTextColor(colors.onSecondaryContainer)
 
         binding.btnCloseLyrics.background = PaletteThemeManager.pillDrawable(colors.containerHigh)
         binding.ivCloseLyricsIcon.imageTintList = ColorStateList.valueOf(colors.onSurface)
@@ -155,7 +152,7 @@ class LyricsOverlayController(
 
         binding.seekFsProgress.progressTintList = ColorStateList.valueOf(colors.secondary)
         binding.seekFsProgress.thumbTintList = ColorStateList.valueOf(colors.secondary)
-        binding.seekFsProgress.progressBackgroundTintList = ColorStateList.valueOf(colors.outlineVariant)
+        binding.seekFsProgress.progressBackgroundTintList = ColorStateList.valueOf(colors.containerHigh)
         binding.tvFsElapsed.setTextColor(colors.onSurfaceVariant)
         binding.tvFsDuration.setTextColor(colors.onSurfaceVariant)
 
@@ -168,7 +165,6 @@ class LyricsOverlayController(
         binding.btnFsEnableNotif.background = PaletteThemeManager.pillDrawable(colors.primaryContainer)
         binding.btnFsEnableNotif.setTextColor(colors.onPrimaryContainer)
 
-        renderSourcePills(currentSource)
         lyricsAdapter.applyPalette(colors)
         // Force ambient wash transparent edge to match new surface
         lastAmbientSurfaceColor = null
@@ -207,16 +203,6 @@ class LyricsOverlayController(
         binding.btnFsPlayPause.setOnClickListener { onPlayPause() }
         binding.btnFsPrev.setOnClickListener { onPrevious() }
         binding.btnFsNext.setOnClickListener { onNext() }
-        binding.btnSourceMediaSession.setOnClickListener {
-            updateLyricSourceMode(LyricSourceMode.MEDIASESSION)
-            onSelectLyricSource(LyricSourceMode.MEDIASESSION)
-            onRefreshLyrics()
-        }
-        binding.btnSourceFallbackLrc.setOnClickListener {
-            updateLyricSourceMode(LyricSourceMode.LRCLIB)
-            onSelectLyricSource(LyricSourceMode.LRCLIB)
-            onRefreshLyrics()
-        }
         binding.btnFsEnableNotif.setOnClickListener { onOpenNotificationListenerSettings() }
 
         binding.seekFsProgress.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -237,7 +223,7 @@ class LyricsOverlayController(
         })
     }
 
-    private fun renderTrackMetadata(mediaState: MediaState, lyricsState: LyricsState) {
+    private fun renderTrackMetadata(mediaState: MediaState) {
         if (mediaState.hasActiveSession && mediaState.title.isNotBlank()) {
             binding.tvFsTitle.text = mediaState.title
             binding.tvFsArtist.text = listOf(mediaState.artist, mediaState.album)
@@ -249,60 +235,28 @@ class LyricsOverlayController(
             binding.tvFsArtist.text = context.getString(R.string.bitchord_idle_artist)
         }
 
-        val art = mediaState.albumArt
-        if (art != null && !art.isRecycled) {
-            binding.ivFsAlbumArt.setImageBitmap(art)
-            binding.ivFsAlbumArt.visibility = View.VISIBLE
-            binding.ivFsAlbumArtPlaceholder.visibility = View.GONE
-        } else {
-            binding.ivFsAlbumArt.setImageDrawable(null)
-            binding.ivFsAlbumArt.visibility = View.INVISIBLE
-            binding.ivFsAlbumArtPlaceholder.visibility = View.VISIBLE
+        val art = mediaState.albumArt?.takeUnless { it.isRecycled }
+        val artTrackKey = "${mediaState.packageName}|${mediaState.title}|${mediaState.artist}|${mediaState.album}|${mediaState.durationMs}"
+        val hasArt = art != null
+        if (artTrackKey != lastArtTrackKey || hasArt != lastHasArt) {
+            lastArtTrackKey = artTrackKey
+            lastHasArt = hasArt
+            if (art != null) {
+                binding.ivFsAlbumArt.setImageBitmap(art)
+                binding.ivFsAlbumArt.visibility = View.VISIBLE
+                binding.ivFsAlbumArtPlaceholder.visibility = View.GONE
+            } else {
+                binding.ivFsAlbumArt.setImageDrawable(null)
+                binding.ivFsAlbumArt.visibility = View.INVISIBLE
+                binding.ivFsAlbumArtPlaceholder.visibility = View.VISIBLE
+            }
         }
 
         binding.btnFsPlayPause.setImageResource(
             if (mediaState.isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play
         )
 
-        binding.tvFsSourceBadge.text = when (lyricsState.source) {
-            LyricsSource.MEDIA_SESSION -> context.getString(R.string.bitchord_badge_mediasession)
-            LyricsSource.LOCAL_CACHE,
-            LyricsSource.LRCLIB_API,
-            LyricsSource.DEMO,
-            LyricsSource.NONE -> context.getString(R.string.bitchord_badge_lrc_auto)
-        }
-    }
-
-    private fun renderSourcePills(source: LyricsSource) {
-        currentSource = source
-        val isMediaSessionSelected = when (selectedSourceMode) {
-            LyricSourceMode.MEDIASESSION -> true
-            LyricSourceMode.LRCLIB -> false
-            null -> source == LyricsSource.MEDIA_SESSION || source == LyricsSource.NONE
-        }
-        styleSourcePill(binding.tvSourceMediaSession, isSelected = isMediaSessionSelected)
-        styleSourcePill(binding.tvSourceFallbackLrc, isSelected = !isMediaSessionSelected)
-    }
-
-    private fun styleSourcePill(label: TextView, isSelected: Boolean) {
-        val colors = paletteColors
-        if (colors != null) {
-            if (isSelected) {
-                label.background = PaletteThemeManager.pillDrawable(colors.secondaryContainer)
-                label.setTextColor(colors.onSecondaryContainer)
-            } else {
-                label.background = null
-                label.setTextColor(colors.onSurfaceVariant)
-            }
-            return
-        }
-        if (isSelected) {
-            label.setBackgroundResource(R.drawable.bg_pill_secondary_container)
-            label.setTextColor(ContextCompat.getColor(context, R.color.md_on_secondary_container))
-        } else {
-            label.background = null
-            label.setTextColor(ContextCompat.getColor(context, R.color.md_on_surface_variant))
-        }
+        binding.tvFsSourceBadge.setText(R.string.bitchord_badge_mediasession)
     }
 
     private fun renderAmbientWash(mediaState: MediaState, isDarkTheme: Boolean) {

@@ -14,7 +14,7 @@ import com.avante.launcher.ui.theme.PaletteThemeManager
 import kotlin.math.roundToInt
 
 /**
- * Controls the 5-item Floating Bottom Pill Dock (`Beranda`, `Peta`, `Lirik`, `Kamera`, `Apps`)
+ * Controls the 4-item Floating Bottom Pill Dock (`Beranda`, `Peta`, `Lirik`, `Apps`)
  * inside dedicated Row 3 (`84dp`).
  */
 class FloatingDockController(
@@ -29,9 +29,6 @@ class FloatingDockController(
     private val itemLyrics: LinearLayout,
     private val iconLyrics: ImageView,
     private val labelLyrics: TextView,
-    private val itemCamera: LinearLayout,
-    private val iconCamera: ImageView,
-    private val labelCamera: TextView,
     private val itemApps: LinearLayout,
     private val iconApps: ImageView,
     private val labelApps: TextView,
@@ -39,7 +36,6 @@ class FloatingDockController(
     private val onMapsClick: () -> Unit,
     private val onMapsLongClick: () -> Unit,
     private val onLyricsClick: () -> Unit,
-    private val onCameraClick: () -> Unit,
     private val onAppsClick: () -> Unit
 ) {
 
@@ -54,7 +50,6 @@ class FloatingDockController(
             true
         }
         itemLyrics.setOnClickListener { onLyricsClick() }
-        itemCamera.setOnClickListener { onCameraClick() }
         itemApps.setOnClickListener { onAppsClick() }
         updateActiveOverlay(ActiveOverlay.NONE)
     }
@@ -75,7 +70,6 @@ class FloatingDockController(
         setItemActive(itemHome, iconHome, labelHome, overlay == ActiveOverlay.NONE)
         setItemActive(itemMaps, iconMaps, labelMaps, false)
         setItemActive(itemLyrics, iconLyrics, labelLyrics, overlay == ActiveOverlay.LYRICS)
-        setItemActive(itemCamera, iconCamera, labelCamera, false)
         setItemActive(itemApps, iconApps, labelApps, overlay == ActiveOverlay.APPS)
     }
 

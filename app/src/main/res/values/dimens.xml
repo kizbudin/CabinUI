@@ -74,7 +74,7 @@
     <dimen name="lyric_dot_size">7dp</dimen>
     <dimen name="lyric_fs_dot_size">9dp</dimen>
     <dimen name="scrubber_height">14dp</dimen>
-    <dimen name="scrubber_rail_height">5dp</dimen>
+    <dimen name="scrubber_rail_height">4dp</dimen>
 
     <!-- Touch Targets -->
     <dimen name="touch_min_size">48dp</dimen>

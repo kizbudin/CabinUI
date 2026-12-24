@@ -131,7 +131,7 @@
                 android:textColor="@color/md_on_surface"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                tools:text="B 1355 UZX (Digit 5 • Ganjil)" />
+                tools:text="B 1235 ABC (Digit 5 • Ganjil)" />
         </LinearLayout>
 
         <View
@@ -216,7 +216,7 @@
             android:lineSpacingMultiplier="1.35"
             android:textColor="@color/md_on_surface_variant"
             android:textSize="13sp"
-            tools:text="Tanggal 24 adalah Genap, sedangkan plat B 1355 UZX berakhiran 5 (Ganjil). Hindari ruas GaGe pukul 06:00–10:00 &amp; 16:00–21:00 WIB." />
+            tools:text="Tanggal 24 adalah Genap, sedangkan plat B 1235 ABC berakhiran 5 (Ganjil). Hindari ruas GaGe pukul 06:00–10:00 &amp; 16:00–21:00 WIB." />
 
         <!-- Actions (>= 48dp touch targets) -->
         <LinearLayout

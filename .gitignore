@@ -34,5 +34,7 @@ Thumbs.db
 
 # Device dumps & internal development docs
 hu/
+headunit-specs.txt
+*.html
 *.md
 !README.md

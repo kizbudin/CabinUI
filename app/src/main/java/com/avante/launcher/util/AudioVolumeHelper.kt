@@ -3,11 +3,14 @@ package com.avante.launcher.util
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import com.avante.launcher.data.db.LauncherPrefs
 import com.avante.launcher.data.model.VolumeState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * as documented in `headunit-specs.txt`.
  *
  * Uses a [ContentObserver] to stay synchronized with external MCU/SWC/system changes
- * and safely guards writes with [Settings.System.canWrite].
+ * and safely guards writes with [canWriteSettings].
  */
 class AudioVolumeHelper(
     context: Context,
@@ -29,6 +32,8 @@ class AudioVolumeHelper(
 
     private val appContext = context.applicationContext
     private val contentResolver = appContext.contentResolver
+    private val audioManager =
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val _volumeState = MutableStateFlow(readCurrentState())
@@ -81,11 +86,7 @@ class AudioVolumeHelper(
      */
     fun setVolume(percentage: Int): Boolean {
         val clamped = clampPercentage(percentage)
-        if (clamped > 0) {
-            prefs.lastMuteVolume = clamped
-        }
-
-        val canWrite = Settings.System.canWrite(appContext)
+        val canWrite = canWriteSettings()
         if (!canWrite) {
             _volumeState.value = _volumeState.value.copy(canWriteSettings = false)
             return false
@@ -95,21 +96,33 @@ class AudioVolumeHelper(
         lastLocalWriteAtMs = SystemClock.elapsedRealtime()
         mainHandler.removeCallbacks(pendingObserverRefresh)
 
-        val wrote = runCatching {
-            Settings.System.putInt(contentResolver, HCN_AUDIO_AMP_KEY, clamped)
-        }.getOrDefault(false)
+        val wrote = try {
+            val ok = Settings.System.putInt(contentResolver, HCN_AUDIO_AMP_KEY, clamped)
+            if (!ok) {
+                Log.w(TAG, "Settings.System.putInt returned false for $HCN_AUDIO_AMP_KEY=$clamped")
+            }
+            ok
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed writing $HCN_AUDIO_AMP_KEY=$clamped", e)
+            false
+        }
 
         if (!wrote) {
             lastLocalWriteAtMs = previousWriteAtMs
+            return false
         }
 
-        _volumeState.value = _volumeState.value.copy(
-            percentage = clamped,
-            isMuted = clamped == 0,
-            lastNonZeroPercentage = prefs.lastMuteVolume,
-            canWriteSettings = true
+        if (clamped > 0) {
+            prefs.lastMuteVolume = clamped
+        }
+
+        _volumeState.value = resolveStateAfterWrite(
+            current = _volumeState.value,
+            targetPct = clamped,
+            lastNonZeroPct = prefs.lastMuteVolume,
+            writeSucceeded = true
         )
-        return wrote
+        return true
     }
 
     /**
@@ -134,11 +147,34 @@ class AudioVolumeHelper(
             _volumeState.value = current.copy(canWriteSettings = false)
             return false
         }
+        val previousSaved = prefs.lastMuteVolume
         prefs.lastMuteVolume = savedNonZero
-        return setVolume(targetPct)
+        val ok = setVolume(targetPct)
+        if (!ok) {
+            prefs.lastMuteVolume = previousSaved
+        }
+        return ok
     }
 
-    fun canWriteSettings(): Boolean = Settings.System.canWrite(appContext)
+    /**
+     * Opens the Android SystemUI native volume slider (`uid=1000`) as a graceful
+     * escape hatch if a head unit firmware ever blocks direct amplifier writes.
+     */
+    fun showSystemVolumeUi() {
+        try {
+            audioManager?.adjustSuggestedStreamVolume(
+                AudioManager.ADJUST_SAME,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.FLAG_SHOW_UI
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed showing system volume UI", e)
+        }
+    }
+
+    fun canWriteSettings(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(appContext)
+    }
 
     fun release() {
         mainHandler.removeCallbacks(pendingObserverRefresh)
@@ -160,7 +196,7 @@ class AudioVolumeHelper(
             percentage = pct,
             isMuted = pct == 0,
             lastNonZeroPercentage = prefs.lastMuteVolume,
-            canWriteSettings = Settings.System.canWrite(appContext),
+            canWriteSettings = canWriteSettings(),
             brightness = runCatching {
                 Settings.System.getInt(
                     contentResolver,
@@ -172,6 +208,7 @@ class AudioVolumeHelper(
     }
 
     companion object {
+        private const val TAG = "AudioVolumeHelper"
         const val HCN_AUDIO_AMP_KEY = "hcnhw/audio_amp_percentage"
         const val LOCAL_WRITE_ECHO_WINDOW_MS = 150L
         private const val DEFAULT_AMP_PERCENT = 90
@@ -196,8 +233,34 @@ class AudioVolumeHelper(
             }
         }
 
+        /**
+         * Resolves the next [VolumeState] after a `Settings.System.putInt` attempt.
+         * Never optimistically mutates volume when [writeSucceeded] is `false`.
+         */
+        fun resolveStateAfterWrite(
+            current: VolumeState,
+            targetPct: Int,
+            lastNonZeroPct: Int,
+            writeSucceeded: Boolean
+        ): VolumeState {
+            if (!writeSucceeded) return current
+            val clamped = clampPercentage(targetPct)
+            val savedNonZero = if (clamped > 0) clamped else lastNonZeroPct.coerceIn(1, 100)
+            return current.copy(
+                percentage = clamped,
+                isMuted = clamped == 0,
+                lastNonZeroPercentage = savedNonZero,
+                canWriteSettings = true
+            )
+        }
+
         fun createWriteSettingsIntent(context: Context): Intent {
-            return Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
+            val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Settings.ACTION_MANAGE_WRITE_SETTINGS
+            } else {
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            }
+            return Intent(action).apply {
                 data = Uri.parse("package:${context.packageName}")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }

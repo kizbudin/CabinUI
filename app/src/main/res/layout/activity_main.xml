@@ -348,27 +348,40 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- 2. Greeting Block (Directly below Clock & Date) -->
+                    <!-- 2. Greeting Block (Open-Canvas Pastel Fade Banner below Clock & Date) -->
                     <LinearLayout
                         android:id="@+id/greetingBlock"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/greeting_block_height"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_greeting_card"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
+                        android:minHeight="52dp"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="14dp">
+                        android:paddingStart="12dp"
+                        android:paddingTop="9dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="9dp">
+
+                        <View
+                            android:id="@+id/viewGreetAccentBar"
+                            android:layout_width="3dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_pill_primary_container" />
 
                         <FrameLayout
                             android:id="@+id/greetIconWrap"
-                            android:layout_width="@dimen/greeting_icon_size"
-                            android:layout_height="@dimen/greeting_icon_size"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="10dp"
                             android:background="@drawable/bg_pill_primary_container">
 
                             <ImageView
                                 android:id="@+id/ivGreetIcon"
-                                android:layout_width="14dp"
-                                android:layout_height="14dp"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_theme_sun" />
@@ -377,7 +390,7 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
+                            android:layout_marginStart="11dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -386,9 +399,11 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="-0.01"
                                 android:maxLines="1"
                                 android:textColor="@color/md_on_surface"
-                                android:textSize="13.5sp"
+                                android:textSize="15.5sp"
                                 android:textStyle="bold"
                                 tools:text="Selamat siang, Kizzie" />
 
@@ -396,10 +411,13 @@
                                 android:id="@+id/tvGreetSub"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:ellipsize="end"
+                                android:fontFamily="sans-serif-medium"
+                                android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:textColor="@color/md_on_surface_variant"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 tools:text="Waktunya meluncur santai siang ini." />
                         </LinearLayout>
                     </LinearLayout>
@@ -976,17 +994,20 @@
                                 <SeekBar
                                     android:id="@+id/sbMediaProgress"
                                     android:layout_width="0dp"
-                                    android:layout_height="20dp"
+                                    android:layout_height="28dp"
                                     android:layout_weight="1"
                                     android:max="1000"
-                                    android:maxHeight="@dimen/scrubber_rail_height"
-                                    android:minHeight="@dimen/scrubber_rail_height"
-                                    android:paddingStart="0dp"
-                                    android:paddingEnd="0dp"
+                                    android:maxHeight="4dp"
+                                    android:minHeight="4dp"
+                                    android:paddingStart="5dp"
+                                    android:paddingEnd="5dp"
                                     android:progress="0"
-                                    android:progressBackgroundTint="@color/track_subtle"
+                                    android:progressBackgroundTint="@color/md_surface_container_high"
+                                    android:progressDrawable="@drawable/bg_scrubber_progress"
                                     android:progressTint="@color/md_secondary"
                                     android:splitTrack="false"
+                                    android:thumb="@drawable/bg_scrubber_thumb"
+                                    android:thumbOffset="5dp"
                                     android:thumbTint="@color/md_secondary" />
 
                                 <TextView
@@ -1048,7 +1069,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:letterSpacing="0.08"
-                                android:text="@string/lyrics_head_ms"
+                                android:text="@string/lyrics_head_synced"
                                 android:textAllCaps="true"
                                 android:textColor="@color/md_on_surface_dim"
                                 android:textSize="10.5sp"
@@ -1177,14 +1198,23 @@
                     android:layout_marginStart="@dimen/workspace_column_gap"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp">
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
 
                     <TextView
                         android:id="@+id/tvVolumePercent"
                         style="@style/TextAppearance.Avante.Tabular"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_elevated_outline"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:minWidth="48dp"
+                        android:paddingStart="5dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="5dp"
+                        android:paddingBottom="4dp"
                         android:text="90%"
                         android:textColor="@color/md_on_surface"
                         android:textSize="15sp"
@@ -1192,17 +1222,19 @@
 
                     <com.avante.launcher.ui.home.VolumeRailView
                         android:id="@+id/volumeRailView"
-                        android:layout_width="@dimen/volume_track_width"
+                        android:layout_width="48dp"
                         android:layout_height="0dp"
-                        android:layout_marginVertical="10dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
                         android:layout_weight="1" />
 
                     <ImageButton
                         android:id="@+id/btnVolumeMute"
-                        android:layout_width="@dimen/mute_button_size"
-                        android:layout_height="@dimen/mute_button_size"
-                        android:background="@drawable/bg_pill_container_high"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_circle_elevated_outline"
                         android:contentDescription="@string/cd_volume_mute"
+                        android:longClickable="true"
                         android:padding="12dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_volume_up" />
@@ -1345,39 +1377,7 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- 4. Kamera -->
-                    <LinearLayout
-                        android:id="@+id/dockItemCamera"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/dock_item_height"
-                        android:layout_marginStart="@dimen/dock_item_gap"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="@dimen/dock_item_padding_horizontal">
-
-                        <ImageView
-                            android:id="@+id/dockIconCamera"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_dock_camera"
-                            app:tint="@color/md_on_surface_variant" />
-
-                        <TextView
-                            android:id="@+id/dockLabelCamera"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/dock_camera"
-                            android:textColor="@color/md_on_surface_variant"
-                            android:textSize="13.5sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- 5. Apps -->
+                    <!-- 4. Apps -->
                     <LinearLayout
                         android:id="@+id/dockItemApps"
                         android:layout_width="wrap_content"

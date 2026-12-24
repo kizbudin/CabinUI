@@ -7,37 +7,109 @@ import org.junit.Test
 class WeatherMappingTest {
 
     @Test
-    fun `mapWmoToCondition maps 0 to 2 as SUNNY`() {
-        for (code in 0..2) {
-            assertEquals("Expected SUNNY for WMO $code", WeatherCondition.SUNNY, WeatherRepository.mapWmoToCondition(code))
+    fun `refresh interval is one hour`() {
+        assertEquals(60 * 60 * 1000L, WeatherRepository.REFRESH_INTERVAL_MS)
+    }
+
+    @Test
+    fun `mapMetSymbolToCondition maps clear, fair, and partly cloudy as SUNNY`() {
+        val sunnySymbols = listOf(
+            "clearsky_day",
+            "clearsky_night",
+            "clearsky_polartwilight",
+            "fair_day",
+            "fair_night",
+            "partlycloudy_day",
+            "partlycloudy_night"
+        )
+        sunnySymbols.forEach { symbol ->
+            assertEquals(
+                "Expected SUNNY for $symbol",
+                WeatherCondition.SUNNY,
+                WeatherRepository.mapMetSymbolToCondition(symbol)
+            )
         }
     }
 
     @Test
-    fun `mapWmoToCondition maps 3 to 48 as CLOUDY`() {
-        for (code in 3..48) {
-            assertEquals("Expected CLOUDY for WMO $code", WeatherCondition.CLOUDY, WeatherRepository.mapWmoToCondition(code))
+    fun `mapMetSymbolToCondition maps cloudy and fog as CLOUDY`() {
+        val cloudySymbols = listOf("cloudy", "fog", "CLOUDY", "FOG")
+        cloudySymbols.forEach { symbol ->
+            assertEquals(
+                "Expected CLOUDY for $symbol",
+                WeatherCondition.CLOUDY,
+                WeatherRepository.mapMetSymbolToCondition(symbol)
+            )
         }
     }
 
     @Test
-    fun `mapWmoToCondition maps 51 to 99 as RAIN`() {
-        val rainCodes = listOf(51, 53, 55, 57, 61, 63, 65, 67, 71, 75, 80, 81, 82, 95, 96, 99)
-        rainCodes.forEach { code ->
-            assertEquals("Expected RAIN for WMO $code", WeatherCondition.RAIN, WeatherRepository.mapWmoToCondition(code))
+    fun `mapMetSymbolToCondition maps precipitation and thunder symbols as RAIN`() {
+        val rainSymbols = listOf(
+            "lightrain",
+            "rain",
+            "heavyrain",
+            "lightrainshowers_day",
+            "rainshowers_night",
+            "heavyrainshowers_day",
+            "lightrainandthunder",
+            "rainandthunder",
+            "heavyrainshowersandthunder_day",
+            "drizzle",
+            "lightsleet",
+            "sleet",
+            "heavysleet",
+            "lightsnow",
+            "snow",
+            "heavysnow"
+        )
+        rainSymbols.forEach { symbol ->
+            assertEquals(
+                "Expected RAIN for $symbol",
+                WeatherCondition.RAIN,
+                WeatherRepository.mapMetSymbolToCondition(symbol)
+            )
         }
     }
 
     @Test
-    fun `mapWmoToLabel returns expected Indonesian labels`() {
-        assertEquals("Cerah", WeatherRepository.mapWmoToLabel(0))
-        assertEquals("Cerah Berawan", WeatherRepository.mapWmoToLabel(1))
-        assertEquals("Cerah Berawan", WeatherRepository.mapWmoToLabel(2))
-        assertEquals("Berawan Teduh", WeatherRepository.mapWmoToLabel(3))
-        assertEquals("Berkabut", WeatherRepository.mapWmoToLabel(45))
-        assertEquals("Gerimis", WeatherRepository.mapWmoToLabel(53))
-        assertEquals("Hujan Ringan", WeatherRepository.mapWmoToLabel(61))
-        assertEquals("Hujan Ringan", WeatherRepository.mapWmoToLabel(80))
-        assertEquals("Hujan Petir", WeatherRepository.mapWmoToLabel(95))
+    fun `mapMetSymbolToLabel returns expected Indonesian labels`() {
+        assertEquals("Cerah", WeatherRepository.mapMetSymbolToLabel("clearsky_day"))
+        assertEquals("Cerah", WeatherRepository.mapMetSymbolToLabel("clearsky_night"))
+        assertEquals("Cerah Berawan", WeatherRepository.mapMetSymbolToLabel("fair_day"))
+        assertEquals("Cerah Berawan", WeatherRepository.mapMetSymbolToLabel("partlycloudy_day"))
+        assertEquals("Berawan Teduh", WeatherRepository.mapMetSymbolToLabel("cloudy"))
+        assertEquals("Berkabut", WeatherRepository.mapMetSymbolToLabel("fog"))
+        assertEquals("Gerimis", WeatherRepository.mapMetSymbolToLabel("drizzle"))
+        assertEquals("Hujan Ringan", WeatherRepository.mapMetSymbolToLabel("lightrain"))
+        assertEquals("Hujan Ringan", WeatherRepository.mapMetSymbolToLabel("rainshowers_day"))
+        assertEquals("Hujan Deras", WeatherRepository.mapMetSymbolToLabel("heavyrain"))
+        assertEquals("Hujan Deras", WeatherRepository.mapMetSymbolToLabel("heavyrainshowers_night"))
+        assertEquals("Hujan Petir", WeatherRepository.mapMetSymbolToLabel("rainandthunder"))
+        assertEquals("Hujan Petir", WeatherRepository.mapMetSymbolToLabel("heavyrainshowersandthunder_day"))
+    }
+
+    @Test
+    fun `estimatePrecipProbability prioritizes measured precipitation thresholds`() {
+        assertEquals(90, WeatherRepository.estimatePrecipProbability("lightrain", 2.0))
+        assertEquals(90, WeatherRepository.estimatePrecipProbability("heavyrain", 5.4))
+        assertEquals(75, WeatherRepository.estimatePrecipProbability("lightrain", 0.31))
+        assertEquals(75, WeatherRepository.estimatePrecipProbability("rain", 1.99))
+        assertEquals(55, WeatherRepository.estimatePrecipProbability("cloudy", 0.05))
+        assertEquals(55, WeatherRepository.estimatePrecipProbability("lightrain", 0.3))
+    }
+
+    @Test
+    fun `estimatePrecipProbability falls back to symbol heuristics when precip is zero or null`() {
+        assertEquals(85, WeatherRepository.estimatePrecipProbability("rainandthunder", null))
+        assertEquals(85, WeatherRepository.estimatePrecipProbability("heavyrain", 0.0))
+        assertEquals(65, WeatherRepository.estimatePrecipProbability("lightrain", null))
+        assertEquals(65, WeatherRepository.estimatePrecipProbability("rainshowers_day", 0.0))
+        assertEquals(50, WeatherRepository.estimatePrecipProbability("drizzle", null))
+        assertEquals(25, WeatherRepository.estimatePrecipProbability("cloudy", 0.0))
+        assertEquals(25, WeatherRepository.estimatePrecipProbability("fog", null))
+        assertEquals(15, WeatherRepository.estimatePrecipProbability("partlycloudy_day", 0.0))
+        assertEquals(10, WeatherRepository.estimatePrecipProbability("clearsky_day", 0.0))
+        assertEquals(10, WeatherRepository.estimatePrecipProbability("fair_day", null))
     }
 }

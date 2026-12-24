@@ -64,18 +64,19 @@ class NavChooserDialog(
         // Google Maps
         val isGmapsDefault = currentDefault == NavAppTarget.GMAPS && gmapsInstalled
         binding.optionGmaps.alpha = if (gmapsInstalled) 1f else DISABLED_ALPHA
-        binding.tvGmapsStatus.text = if (gmapsInstalled) {
-            "Terpasang · ${NavAppTarget.GMAPS.packageName}"
-        } else {
-            "Tidak terpasang · ${NavAppTarget.GMAPS.packageName}"
-        }
+        binding.tvGmapsStatus.text = context.getString(
+            if (gmapsInstalled) R.string.nav_status_installed_format else R.string.nav_status_not_installed_format,
+            NavAppTarget.GMAPS.packageName
+        )
         styleBadge(
             badge = binding.badgeGmaps,
-            text = when {
-                isGmapsDefault -> "Default"
-                gmapsInstalled -> "Pilih"
-                else -> "Belum terpasang"
-            },
+            text = context.getString(
+                when {
+                    isGmapsDefault -> R.string.nav_badge_default
+                    gmapsInstalled -> R.string.nav_badge_select
+                    else -> R.string.nav_badge_not_installed
+                }
+            ),
             selected = isGmapsDefault
         )
         binding.optionGmaps.setOnClickListener {
@@ -90,18 +91,19 @@ class NavChooserDialog(
         // Google Maps Lite
         val isMapsLiteFallback = currentDefault == NavAppTarget.GMAPS && !gmapsInstalled && mapsLiteInstalled
         binding.optionMapsLite.alpha = if (mapsLiteInstalled) 1f else DISABLED_ALPHA
-        binding.tvMapsLiteStatus.text = if (mapsLiteInstalled) {
-            "Terpasang · $MAPS_LITE_PACKAGE"
-        } else {
-            "Tidak terpasang · $MAPS_LITE_PACKAGE"
-        }
+        binding.tvMapsLiteStatus.text = context.getString(
+            if (mapsLiteInstalled) R.string.nav_status_installed_format else R.string.nav_status_not_installed_format,
+            MAPS_LITE_PACKAGE
+        )
         styleBadge(
             badge = binding.badgeMapsLite,
-            text = when {
-                isMapsLiteFallback -> "Default (Fallback)"
-                mapsLiteInstalled -> "Buka"
-                else -> "Belum terpasang"
-            },
+            text = context.getString(
+                when {
+                    isMapsLiteFallback -> R.string.nav_badge_default_fallback
+                    mapsLiteInstalled -> R.string.nav_badge_open
+                    else -> R.string.nav_badge_not_installed
+                }
+            ),
             selected = isMapsLiteFallback
         )
         binding.optionMapsLite.setOnClickListener {
@@ -114,25 +116,26 @@ class NavChooserDialog(
                 }
                 dismiss()
             } else {
-                showNotInstalledToast("Maps Lite")
+                showNotInstalledToast(context.getString(R.string.nav_maps_lite))
             }
         }
 
         // Waze
         val isWazeDefault = currentDefault == NavAppTarget.WAZE && wazeInstalled
         binding.optionWaze.alpha = if (wazeInstalled) 1f else DISABLED_ALPHA
-        binding.tvWazeStatus.text = if (wazeInstalled) {
-            "Terpasang · ${NavAppTarget.WAZE.packageName}"
-        } else {
-            "Tidak terpasang · ${NavAppTarget.WAZE.packageName}"
-        }
+        binding.tvWazeStatus.text = context.getString(
+            if (wazeInstalled) R.string.nav_status_installed_format else R.string.nav_status_not_installed_format,
+            NavAppTarget.WAZE.packageName
+        )
         styleBadge(
             badge = binding.badgeWaze,
-            text = when {
-                isWazeDefault -> "Default"
-                wazeInstalled -> "Pilih"
-                else -> "Belum terpasang"
-            },
+            text = context.getString(
+                when {
+                    isWazeDefault -> R.string.nav_badge_default
+                    wazeInstalled -> R.string.nav_badge_select
+                    else -> R.string.nav_badge_not_installed
+                }
+            ),
             selected = isWazeDefault
         )
         binding.optionWaze.setOnClickListener {

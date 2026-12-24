@@ -1,8 +1,9 @@
 package com.avante.launcher.ui.home
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -14,23 +15,28 @@ import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
 import androidx.core.graphics.ColorUtils
+import com.avante.launcher.R
 import com.avante.launcher.data.model.CaliperColor
 import com.avante.launcher.data.model.LightsMode
 import com.avante.launcher.data.model.WeatherCondition
 import com.avante.launcher.data.model.WheelStyle
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Pure-Canvas Nissan March (K13) Abu Metalik studio showcase with:
- * - Proportional scaling from the 600x186 prototype stage (facing right)
- * - Zero-slip forward rolling wheel & road translation physics (no stroke-dashoffset)
- * - Stationary brake discs & calipers (drawn before rotating wheel spokes)
+ * Nissan March (K13) Abu Metalik showcase powered by a high-resolution transparent
+ * studio body bitmap (`R.drawable.img_nissan_march_k13`) paired with real-time Canvas physics:
+ * - High-velocity speed-driven 4-layer road parallax & slipstream ribbons (`pxPerSec = speedKmh * 9.5f`)
+ * - Strict zero-slip forward rolling hollow tires & selectable alloy spokes (`TE37`/`RPF1`/`WORK`)
+ * - Stationary cross-drilled brake discs & 3D-shaded calipers (`RED`/`SILVER`/`MINT`) behind spokes
+ * - Dynamic headlight beam cones, lens glow, and ruby taillight halo/spill anchored to exact asset points
+ * - Micro-suspension bounce & high-speed rear-squat pitch (steady at 0 km/h)
  * - 30fps-capped lightweight weather FX behind the car with auto-pause support
- * - Zero BlurMaskFilter, RenderEffect, or shadowLayer blur
+ * - Zero BlurMaskFilter, RenderEffect, setShadowLayer, or pure #FFFFFF/#000000
  */
 class MarchShowcaseView @JvmOverloads constructor(
     context: Context,
@@ -50,10 +56,12 @@ class MarchShowcaseView @JvmOverloads constructor(
     private var isPaused: Boolean = false
 
     // Physics state
+    private var horizonOffset: Float = 0f
+    private var curbOffset: Float = 0f
     private var roadOffset: Float = 0f
-    private var bgOffset: Float = 0f
-    private var fgOffset: Float = 0f
+    private var asphaltOffset: Float = 0f
     private var airOffset: Float = 0f
+    private var slipOffset: Float = 0f
     private var wheelDeg: Float = 0f
     private var bouncePhase: Float = 0f
 
@@ -80,17 +88,42 @@ class MarchShowcaseView @JvmOverloads constructor(
         RainDrop(
             x = (i * 23.7f + (i % 5) * 11f) % SCENE_WIDTH,
             y = (i * 19.3f) % ROAD_Y,
-            len = 10f + (i % 4) * 3f,
-            speed = 240f + (i % 5) * 32f
+            len = 10f + (i % 4) * 3.2f,
+            speed = 250f + (i % 5) * 34f
         )
     }
 
     private val splashTicks = Array(SPLASH_COUNT) { i ->
         SplashTick(
-            x = 30f + i * 56f,
+            x = 28f + i * 56f,
             life = (i * 0.27f) % 1f
         )
     }
+
+    // Decoded studio car bitmap (decoded once in constructor)
+    private val carBitmap: Bitmap? = runCatching {
+        BitmapFactory.decodeResource(resources, R.drawable.img_nissan_march_k13)
+    }.getOrNull()
+
+    private val carBitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    // Calibrated stage placement for the 900x334 car bitmap inside the 600x186 scene
+    private val carAspect: Float = carBitmap?.let {
+        if (it.height > 0) it.width.toFloat() / it.height.toFloat() else DEFAULT_BITMAP_ASPECT
+    } ?: DEFAULT_BITMAP_ASPECT
+    private val carDrawH: Float = CAR_DRAW_W / carAspect
+    private val wheelRadius: Float = CAR_DRAW_W * WHEEL_RADIUS_NW
+    private val wheelScale: Float = wheelRadius / BASE_WHEEL_RADIUS
+    private val wheelCy: Float = ROAD_Y - wheelRadius
+    private val carTop: Float = wheelCy - carDrawH * REAR_WHEEL_NY
+    private val carDestRect = RectF(CAR_LEFT, carTop, CAR_LEFT + CAR_DRAW_W, carTop + carDrawH)
+
+    private val rearWheelCx: Float = CAR_LEFT + CAR_DRAW_W * REAR_WHEEL_NX
+    private val frontWheelCx: Float = CAR_LEFT + CAR_DRAW_W * FRONT_WHEEL_NX
+    private val headlightX: Float = CAR_LEFT + CAR_DRAW_W * HEADLIGHT_NX
+    private val headlightY: Float = carTop + carDrawH * HEADLIGHT_NY
+    private val taillightX: Float = CAR_LEFT + CAR_DRAW_W * TAILLIGHT_NX
+    private val taillightY: Float = carTop + carDrawH * TAILLIGHT_NY
 
     // Viewport transform cache
     private var renderScale: Float = 1f
@@ -99,25 +132,29 @@ class MarchShowcaseView @JvmOverloads constructor(
     private val stageRect = RectF(0f, 0f, SCENE_WIDTH, SCENE_HEIGHT)
     private val shadowRect = RectF()
     private val scratchRect = RectF()
+    private val motionArcRect = RectF()
 
     // Theme-resolved palette colors (zero pure #FFFFFF or #000000)
-    private var roadBaseColor: Int = 0x141E2622
-    private var roadDashColor: Int = 0x571E2622
-    private var roadCurbColor: Int = 0x291E2622
-    private var roadEdgeColor: Int = 0x1C1D2420
-    private var floorShadowColor: Int = 0x2B161C19
-    private var tireShadowColor: Int = 0x6B0E1210
+    private var roadBaseColor: Int = 0x161E2622
+    private var roadDashColor: Int = 0x5E1E2622
+    private var roadHorizonColor: Int = 0x1E1E2622
+    private var roadCurbColor: Int = 0x2E1E2622
+    private var roadEdgeColor: Int = 0x221D2420
+    private var wetRoadSheenColor: Int = 0x1A5F7382
+    private var floorShadowColor: Int = 0x33161C19
+    private var tireShadowColor: Int = 0x780E1210
     private var sunOuterColor: Int = 0xFFFCE5D8.toInt()
     private var sunInnerColor: Int = 0xFFD48257.toInt()
     private var cloudBaseColor: Int = 0xFF7A857F.toInt()
     private var rainBaseColor: Int = 0xFF6B74B8.toInt()
-    private var airflowBaseColor: Int = 0xFF7A857F.toInt()
+    private var airflowBaseColor: Int = 0xFF6D7B84.toInt()
 
-    // Pre-allocated Paints
+    // Pre-allocated general Paints
     private val solidFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val solidStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
     private val rainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -127,92 +164,101 @@ class MarchShowcaseView @JvmOverloads constructor(
     private val splashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        strokeWidth = 1.2f
+        strokeWidth = 1.25f
     }
 
-    private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    // Dark wheel-well backing arches behind the car body cutouts (never extend below road)
+    private val rearArchBackingPath = Path().apply {
+        val r = wheelRadius * 1.07f
+        addArc(RectF(rearWheelCx - r, wheelCy - r, rearWheelCx + r, wheelCy + r), 168f, 204f)
+        close()
+    }
+    private val frontArchBackingPath = Path().apply {
+        val r = wheelRadius * 1.07f
+        addArc(RectF(frontWheelCx - r, wheelCy - r, frontWheelCx + r, wheelCy + r), 168f, 204f)
+        close()
+    }
+
+    // Wheel & Stationary Brake Paints (authored in local R=31 space, scaled by wheelScale)
+    private val innerBarrelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        shader = LinearGradient(
-            0f, 16f, 0f, 147f,
-            intArrayOf(
-                0xFFA8B2BC.toInt(),
-                0xFF8E9699.toInt(),
-                0xFF6E777B.toInt(),
-                0xFF4E565A.toInt(),
-                0xFF252B31.toInt()
-            ),
-            floatArrayOf(0f, 0.25f, 0.50f, 0.76f, 1f),
+        shader = RadialGradient(
+            0f, 0f, 21.2f,
+            intArrayOf(0xFF1E242A.toInt(), 0xFF151A1F.toInt(), 0xFF0E1216.toInt()),
+            floatArrayOf(0f, 0.72f, 1f),
             Shader.TileMode.CLAMP
         )
     }
-    private val bodyOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val tireRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1f
-        color = 0x38F2F5F7
+        strokeWidth = 9.4f
+        color = 0xFF1D2227.toInt()
     }
-    private val clearcoatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val tireShoulderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeWidth = 3.2f
+        strokeWidth = 1.2f
+        color = 0xFF2B3138.toInt()
+    }
+    private val tireSidewallSheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.4f
         shader = LinearGradient(
-            118f, 84f, 462f, 84f,
-            intArrayOf(0x0FF4F7F9, 0x70F4F7F9, 0x33F4F7F9, 0x0AF4F7F9),
-            floatArrayOf(0f, 0.32f, 0.72f, 1f),
+            -27f, -27f, 27f, 27f,
+            intArrayOf(0x34EBF0F4, 0x0CEBF0F4, 0x20101418),
+            floatArrayOf(0f, 0.52f, 1f),
             Shader.TileMode.CLAMP
         )
     }
-    private val roofHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeWidth = 1.6f
-        color = 0x6BF4F7F9
-    }
-    private val glassFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val glassStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1.8f
-        color = 0xFF131619.toInt()
-    }
-    private val shutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1.1f
-        color = 0x730E1216
-    }
-
-    // Wheel & brake Paints
     private val rotorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         shader = RadialGradient(
-            0f, 0f, 18f,
-            intArrayOf(0xFF3E454C.toInt(), 0xFF8B949C.toInt(), 0xFF565F67.toInt()),
-            floatArrayOf(0f, 0.68f, 1f),
+            0f, 0f, 17.4f,
+            intArrayOf(
+                0xFF353C43.toInt(),
+                0xFF475059.toInt(),
+                0xFFA7B1BA.toInt(),
+                0xFFBCC5CD.toInt(),
+                0xFF7A848E.toInt()
+            ),
+            floatArrayOf(0f, 0.42f, 0.48f, 0.80f, 1f),
             Shader.TileMode.CLAMP
         )
     }
     private val rotorSlotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 0.9f
-        color = 0x29F2F5F7
-        pathEffect = DashPathEffect(floatArrayOf(1.5f, 3.2f), 0f)
+        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 0.8f
+        color = 0x6B1C2228
     }
     private val caliperFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = caliperColor.argbHex
     }
+    private val caliperHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 1.1f
+        color = 0x5CEFF4F8
+    }
     private val caliperStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 0.8f
-        color = 0x730D1114
+        strokeWidth = 0.85f
+        color = 0x8F101418.toInt()
     }
     private val rimGradient = LinearGradient(
-        -24f, -24f, 24f, 24f,
-        intArrayOf(0xFFF2F5F7.toInt(), 0xFFC3CBD2.toInt(), 0xFF6B747D.toInt()),
-        floatArrayOf(0f, 0.52f, 1f),
+        -22f, -22f, 22f, 22f,
+        intArrayOf(
+            0xFFF0F4F7.toInt(),
+            0xFFC8D0D7.toInt(),
+            0xFF8B949D.toInt(),
+            0xFF5D666F.toInt()
+        ),
+        floatArrayOf(0f, 0.38f, 0.72f, 1f),
         Shader.TileMode.CLAMP
     )
     private val rimLipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 3.2f
+        strokeWidth = 3.1f
         shader = rimGradient
     }
     private val spokeFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -221,190 +267,151 @@ class MarchShowcaseView @JvmOverloads constructor(
     }
     private val spokeStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 0.4f
-        color = 0xFF5D666F.toInt()
+        strokeWidth = 0.42f
+        color = 0xFF4F5861.toInt()
     }
     private val hubFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         shader = rimGradient
     }
+    private val wheelMotionArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private val wheelSheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         shader = RadialGradient(
-            -7.2f, -9.6f, 31.2f,
-            intArrayOf(0x29F4F7F9, 0x00F4F7F9, 0x1F0D1114),
-            floatArrayOf(0f, 0.55f, 1f),
+            -8.5f, -10.5f, 33.0f,
+            intArrayOf(0x2EF4F7F9, 0x00F4F7F9, 0x260E1216),
+            floatArrayOf(0f, 0.56f, 1f),
             Shader.TileMode.CLAMP
         )
     }
 
-    // Lighting Paints
-    private val headlightBeamPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    // Dynamic Lighting Paints anchored to exact measured headlight & taillight coordinates
+    private val headlightWideBeamPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         shader = LinearGradient(
-            512f, 110f, 600f, 110f,
-            intArrayOf(0xA6FFF5D6.toInt(), 0x2EEBF5FF, 0x00EBF5FF),
-            floatArrayOf(0f, 0.50f, 1f),
+            headlightX + 4f, headlightY + 2f, SCENE_WIDTH, headlightY + 18f,
+            intArrayOf(0x88FFF4D6.toInt(), 0x34F0F6FC, 0x00F0F6FC),
+            floatArrayOf(0f, 0.54f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+    private val headlightCoreBeamPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = LinearGradient(
+            headlightX + 4f, headlightY, SCENE_WIDTH - 10f, headlightY + 14f,
+            intArrayOf(0xB8FFF7DF.toInt(), 0x40FFF5D6, 0x00FFF5D6),
+            floatArrayOf(0f, 0.46f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+    private val headlightLensGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = RadialGradient(
+            headlightX, headlightY, 17f,
+            intArrayOf(0xCCFFF8E1.toInt(), 0x58FFF1C4, 0x00FFF1C4),
+            floatArrayOf(0f, 0.48f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+    private val headlightRoadSpillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = LinearGradient(
+            headlightX - 4f, ROAD_Y, SCENE_WIDTH, ROAD_Y,
+            intArrayOf(0x00FFF3D4, 0x42FFF3D4, 0x16FFF3D4),
+            floatArrayOf(0f, 0.40f, 1f),
             Shader.TileMode.CLAMP
         )
     }
     private val taillightHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         shader = RadialGradient(
-            96f, 100f, 24f,
-            intArrayOf(0xCCD86A6A.toInt(), 0x55F2A2A2, 0x00F2A2A2),
-            floatArrayOf(0f, 0.48f, 1f),
+            taillightX, taillightY, 24f,
+            intArrayOf(0xD6E35B5B.toInt(), 0x62EB8686, 0x00EB8686),
+            floatArrayOf(0f, 0.46f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+    private val taillightRoadSpillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = RadialGradient(
+            taillightX - 2f, ROAD_Y, 44f,
+            intArrayOf(0x4CE05656, 0x1EE05656, 0x00E05656),
+            floatArrayOf(0f, 0.52f, 1f),
             Shader.TileMode.CLAMP
         )
     }
 
-    // Pre-built Car & Wheel Paths
-    private val spoilerPath = Path().apply {
-        moveTo(122f, 47f)
-        cubicTo(114f, 43f, 106f, 41f, 98f, 44f)
-        cubicTo(104f, 49f, 114f, 52f, 126f, 53f)
+    private val headlightWideBeamPath = Path().apply {
+        moveTo(headlightX + 4f, headlightY - 7f)
+        lineTo(SCENE_WIDTH, headlightY - 34f)
+        lineTo(SCENE_WIDTH, ROAD_Y - 2f)
+        lineTo(headlightX + 1f, headlightY + 14f)
+        close()
+    }
+    private val headlightCoreBeamPath = Path().apply {
+        moveTo(headlightX + 5f, headlightY - 4f)
+        lineTo(SCENE_WIDTH - 8f, headlightY - 16f)
+        lineTo(SCENE_WIDTH - 8f, headlightY + 34f)
+        lineTo(headlightX + 3f, headlightY + 7f)
         close()
     }
 
-    private val bodyPath = Path().apply {
-        moveTo(98f, 142f)
-        cubicTo(88f, 139f, 84f, 128f, 88f, 112f)
-        cubicTo(91f, 98f, 94f, 84f, 102f, 71f)
-        cubicTo(116f, 49f, 139f, 32f, 170f, 25f)
-        cubicTo(209f, 16f, 260f, 15f, 302f, 20f)
-        cubicTo(344f, 25f, 376f, 40f, 404f, 62f)
-        cubicTo(434f, 65f, 470f, 70f, 500f, 83f)
-        cubicTo(516f, 90f, 527f, 104f, 530f, 122f)
-        cubicTo(531f, 135f, 524f, 146f, 510f, 147f)
-        lineTo(467f, 147f)
-        arcTo(RectF(393f, 110f, 467f, 184f), 0f, -180f, false)
-        lineTo(199f, 147f)
-        arcTo(RectF(125f, 110f, 199f, 184f), 0f, -180f, false)
-        close()
+    // Dynamic contoured aerodynamic slipstream ribbons hugging the K13 hood & bubbly roof
+    private val slipstreamCurve1 = Path().apply {
+        moveTo(462f, 84f)
+        cubicTo(408f, 60f, 344f, 30f, 274f, 24f)
+        cubicTo(214f, 20f, 162f, 32f, 118f, 44f)
+    }
+    private val slipstreamCurve2 = Path().apply {
+        moveTo(476f, 102f)
+        cubicTo(436f, 72f, 372f, 44f, 300f, 30f)
+        cubicTo(238f, 18f, 178f, 28f, 132f, 40f)
     }
 
-    private val sideSkirtPath = Path().apply {
-        moveTo(199f, 138f)
-        lineTo(393f, 138f)
-        lineTo(391f, 147f)
-        lineTo(201f, 147f)
-        close()
-    }
-
-    private val bumperIntakePath = Path().apply {
-        moveTo(504f, 135f)
-        lineTo(526f, 132f)
-        cubicTo(525f, 140f, 519f, 146f, 506f, 146f)
-        close()
-    }
-
-    private val shoulderHighlightPath = Path().apply {
-        moveTo(118f, 92f)
-        cubicTo(206f, 76f, 332f, 74f, 462f, 84f)
-    }
-
-    private val roofHighlightPath = Path().apply {
-        moveTo(182f, 26f)
-        cubicTo(228f, 18f, 278f, 18f, 322f, 25f)
-    }
-
-    private val glassPath = Path().apply {
-        moveTo(134f, 62f)
-        cubicTo(158f, 34f, 206f, 23f, 270f, 24f)
-        cubicTo(316f, 25f, 354f, 38f, 381f, 62f)
-        cubicTo(384f, 65f, 381f, 69f, 375f, 69f)
-        lineTo(140f, 69f)
-        cubicTo(134f, 69f, 130f, 66f, 134f, 62f)
-        close()
-    }
-
-    private val glassSheen1Path = Path().apply {
-        moveTo(176f, 70f)
-        lineTo(208f, 26f)
-        lineTo(230f, 24f)
-        lineTo(196f, 70f)
-        close()
-    }
-
-    private val glassSheen2Path = Path().apply {
-        moveTo(298f, 70f)
-        lineTo(328f, 30f)
-        lineTo(346f, 35f)
-        lineTo(316f, 70f)
-        close()
-    }
-
-    private val bPillarPath = Path().apply {
-        moveTo(256f, 23f)
-        lineTo(270f, 23f)
-        lineTo(265f, 70f)
-        lineTo(250f, 70f)
-        close()
-    }
-
-    private val fenderShutlinePath = Path().apply {
-        moveTo(375f, 69f)
-        cubicTo(378f, 90f, 375f, 114f, 366f, 138f)
-    }
-
-    private val sideMirrorPath = Path().apply {
-        moveTo(360f, 62f)
-        cubicTo(368f, 55f, 382f, 57f, 386f, 66f)
-        cubicTo(382f, 72f, 368f, 74f, 360f, 70f)
-        close()
-    }
-
-    private val headlightPath = Path().apply {
-        moveTo(464f, 81f)
-        cubicTo(484f, 78f, 507f, 85f, 515f, 98f)
-        cubicTo(505f, 105f, 482f, 103f, 465f, 95f)
-        cubicTo(459f, 92f, 459f, 84f, 464f, 81f)
-        close()
-    }
-
-    private val taillightPath = Path().apply {
-        moveTo(93f, 81f)
-        cubicTo(103f, 78f, 112f, 81f, 116f, 93f)
-        cubicTo(116f, 105f, 107f, 111f, 92f, 111f)
-        cubicTo(90f, 100f, 90f, 90f, 93f, 81f)
-        close()
-    }
-
-    private val headlightBeamPath = Path().apply {
-        moveTo(512f, 98f)
-        lineTo(600f, 72f)
-        lineTo(600f, 148f)
-        lineTo(512f, 118f)
-        close()
-    }
-
+    // Stationary Brake Caliper & Rotor Detail Paths (local to wheel center 0,0; R=31)
     private val frontCaliperPath = Path().apply {
-        arcTo(RectF(-22f, -22f, 22f, 22f), 206.57f, 41.63f, true)
-        lineTo(-5f, -13f)
-        arcTo(RectF(-14f, -14f, 14f, 14f), 248.96f, -44.18f, false)
+        arcTo(RectF(-19.4f, -19.4f, 19.4f, 19.4f), 198f, 48f, true)
+        lineTo(-4.96f, -11.15f)
+        arcTo(RectF(-12.2f, -12.2f, 12.2f, 12.2f), 246f, -48f, false)
         close()
     }
-
+    private val frontCaliperHighlightPath = Path().apply {
+        arcTo(RectF(-17.8f, -17.8f, 17.8f, 17.8f), 204f, 36f, true)
+    }
     private val rearCaliperPath = Path().apply {
-        arcTo(RectF(-22f, -22f, 22f, 22f), 291.80f, 41.63f, true)
-        lineTo(13f, -6f)
-        arcTo(RectF(-14f, -14f, 14f, 14f), 335.22f, -44.18f, false)
+        arcTo(RectF(-18.6f, -18.6f, 18.6f, 18.6f), 296f, 44f, true)
+        lineTo(11.28f, -4.10f)
+        arcTo(RectF(-12.0f, -12.0f, 12.0f, 12.0f), 340f, -44f, false)
         close()
     }
+    private val rearCaliperHighlightPath = Path().apply {
+        arcTo(RectF(-17.2f, -17.2f, 17.2f, 17.2f), 302f, 32f, true)
+    }
 
+    private val rotorVentsPath = buildRotorVentsPath()
     private val treadNotchesPath = buildTreadNotchesPath()
+    private val sidewallMarksPath = buildSidewallMarksPath()
+    private val workLipRivetsPath = buildWorkLipRivetsPath()
+
     private val te37SpokePath = buildRotatedPolyPath(
         floatArrayOf(0f, 60f, 120f, 180f, 240f, 300f),
-        floatArrayOf(-2.7f, -3f, 2.7f, -3f, 3.9f, -21.5f, -3.9f, -21.5f)
+        floatArrayOf(-2.6f, -5.0f, 2.6f, -5.0f, 3.7f, -19.7f, -3.7f, -19.7f)
+    )
+    private val te37SpokeAccentPath = buildRotatedPolyPath(
+        floatArrayOf(0f, 60f, 120f, 180f, 240f, 300f),
+        floatArrayOf(-1.1f, -6.6f, 1.1f, -6.6f, 1.6f, -18.4f, -1.6f, -18.4f)
     )
     private val rpf1SpokePath = buildRotatedPolyPath(
         floatArrayOf(0f, 60f, 120f, 180f, 240f, 300f),
-        floatArrayOf(-3.3f, -4.2f, -1.3f, -4.2f, -1.9f, -21.2f, -4.1f, -21.2f),
-        floatArrayOf(1.3f, -4.2f, 3.3f, -4.2f, 4.1f, -21.2f, 1.9f, -21.2f)
+        floatArrayOf(-3.1f, -4.8f, -1.25f, -4.8f, -1.8f, -19.5f, -3.6f, -19.5f),
+        floatArrayOf(1.25f, -4.8f, 3.1f, -4.8f, 3.6f, -19.5f, 1.8f, -19.5f)
     )
     private val workSpokePath = buildRotatedPolyPath(
         floatArrayOf(0f, 36f, 72f, 108f, 144f, 180f, 216f, 252f, 288f, 324f),
-        floatArrayOf(-1.5f, -4f, 1.5f, -4f, 1.8f, -21.5f, -1.8f, -21.5f)
+        floatArrayOf(-1.32f, -5.0f, 1.32f, -5.0f, 1.68f, -19.5f, -1.68f, -19.5f)
     )
 
     private val frameCallback = object : Choreographer.FrameCallback {
@@ -567,38 +574,64 @@ class MarchShowcaseView @JvmOverloads constructor(
         canvas.scale(renderScale, renderScale)
         canvas.clipRect(stageRect)
 
-        // 1. 30fps-capped atmospheric weather FX behind car only
+        // 1. 30fps-capped atmospheric weather FX behind car
         if (weatherAnimEnabled) {
             drawWeatherFx(canvas)
         }
 
-        // 2. Road surface & parallax ground motion (right -> left)
-        drawRoadAndAirflow(canvas)
+        // 2. 4-layer fast 9.5x road parallax & wet road sheen
+        drawRoadAndParallax(canvas)
 
-        // 3. Static ground contact shadows
+        // 3. Ground contact & tire shadows on ROAD_Y
         drawGroundShadows(canvas)
 
-        // 4. Headlight beam & taillight halo when lights are active
-        val lightsOn = lightsMode.isLightsOn(isDarkTheme)
-        if (lightsOn) {
-            canvas.drawPath(headlightBeamPath, headlightBeamPaint)
-            canvas.drawCircle(96f, 100f, 24f, taillightHaloPaint)
-        }
-
-        // 5. Nissan March (K13) Abu Metalik body with subtle motion bounce
-        val bounceY = if (currentSpeedKmh * SPEED_TO_PX_PER_SEC > 1f) {
-            sin(bouncePhase.toDouble()).toFloat() * 0.45f
+        // Compute speed-driven micro-suspension bounce & rear-squat pitch
+        val isMoving = currentSpeedKmh > 0.1f
+        val speedRatio = (currentSpeedKmh / MAX_SPEED_KMH).coerceIn(0f, 1f)
+        val bounceY = if (isMoving) {
+            val amp = (0.40f + speedRatio * 0.78f).coerceAtMost(1.18f)
+            (sin(bouncePhase.toDouble()).toFloat() * 0.72f +
+                sin((bouncePhase * 2.35f).toDouble()).toFloat() * 0.28f) * amp
         } else {
             0f
         }
+        val pitchDeg = if (isMoving) -speedRatio * 0.75f else 0f
+
+        // 4. Dark wheel-well backing arches at exact rear & front wheel centers
+        solidFillPaint.color = 0xFF101418.toInt()
+        canvas.drawPath(rearArchBackingPath, solidFillPaint)
+        canvas.drawPath(frontArchBackingPath, solidFillPaint)
+
+        // 5. Nissan March K13 transparent studio body bitmap with micro-suspension bounce & pitch
+        val lightsOn = lightsMode.isLightsOn(isDarkTheme)
         canvas.save()
         canvas.translate(0f, bounceY)
-        drawCarBody(canvas, lightsOn)
+        if (pitchDeg != 0f) {
+            canvas.rotate(pitchDeg, CAR_LEFT + CAR_DRAW_W * 0.5f, wheelCy)
+        }
+        carBitmap?.let { bmp ->
+            canvas.drawBitmap(bmp, null, carDestRect, carBitmapPaint)
+        }
+
+        // 6. Dynamic headlight beam & lens glow + ruby taillight glow anchored to car body
+        if (lightsOn) {
+            drawHeadlightAndTaillightGlow(canvas)
+        }
         canvas.restore()
 
-        // 6. Zero-slip wheels (stationary brakes & calipers drawn before rotating spokes)
-        drawWheelAssembly(canvas, REAR_WHEEL_CX, WHEEL_CY, isFront = false)
-        drawWheelAssembly(canvas, FRONT_WHEEL_CX, WHEEL_CY, isFront = true)
+        // Road-level light spills stay grounded cleanly on ROAD_Y
+        if (lightsOn) {
+            drawRoadLightSpills(canvas)
+        }
+
+        // 7. Zero-slip rotating hollow tires + stationary brakes & calipers + rotating spokes
+        drawWheelAssembly(canvas, rearWheelCx, wheelCy, isFront = false)
+        drawWheelAssembly(canvas, frontWheelCx, wheelCy, isFront = true)
+
+        // 8. Dynamic aerodynamic slipstream ribbons (>= 25 km/h)
+        if (currentSpeedKmh >= 25f) {
+            drawAerodynamicSlipstream(canvas)
+        }
 
         canvas.restore()
     }
@@ -638,7 +671,7 @@ class MarchShowcaseView @JvmOverloads constructor(
         if (dt <= 0f) return false
 
         val previousSpeed = currentSpeedKmh
-        val easing = (dt * 6f).coerceAtMost(1f)
+        val easing = (dt * 7.2f).coerceAtMost(1f)
         currentSpeedKmh += (targetSpeedKmh - currentSpeedKmh) * easing
         if (abs(currentSpeedKmh) < 0.08f && targetSpeedKmh == 0f) {
             currentSpeedKmh = 0f
@@ -646,12 +679,14 @@ class MarchShowcaseView @JvmOverloads constructor(
 
         val pxPerSec = currentSpeedKmh * SPEED_TO_PX_PER_SEC
         if (pxPerSec > 0f) {
+            horizonOffset = (horizonOffset + pxPerSec * 0.20f * dt) % HORIZON_PERIOD
+            curbOffset = (curbOffset + pxPerSec * 0.42f * dt) % CURB_PERIOD
             roadOffset = (roadOffset + pxPerSec * dt) % ROAD_PERIOD
-            bgOffset = (bgOffset + pxPerSec * 0.38f * dt) % BG_PERIOD
-            fgOffset = (fgOffset + pxPerSec * 1.22f * dt) % FG_PERIOD
-            airOffset = (airOffset + pxPerSec * 1.65f * dt) % AIR_WRAP_WIDTH
-            wheelDeg = (wheelDeg + (pxPerSec * dt / WHEEL_RADIUS) * RAD_TO_DEG) % 360f
-            bouncePhase += dt * (4f + currentSpeedKmh * 0.12f)
+            asphaltOffset = (asphaltOffset + pxPerSec * 1.35f * dt) % ASPHALT_PERIOD
+            airOffset = (airOffset + pxPerSec * 1.85f * dt) % AIR_WRAP_WIDTH
+            slipOffset = (slipOffset + pxPerSec * 1.15f * dt) % SLIP_PERIOD
+            wheelDeg = (wheelDeg + (pxPerSec * dt / wheelRadius) * RAD_TO_DEG) % 360f
+            bouncePhase = (bouncePhase + dt * (8.5f + currentSpeedKmh * 0.24f)) % (TWO_PI * 100f)
             return true
         }
         return previousSpeed != currentSpeedKmh
@@ -667,20 +702,20 @@ class MarchShowcaseView @JvmOverloads constructor(
             }
             WeatherCondition.RAIN -> {
                 cloudOffset = (cloudOffset + wDt * 9f * 0.25f) % CLOUD_WRAP_WIDTH
-                val windShift = (48f + currentSpeedKmh * 1.2f) * wDt
+                val windShift = (52f + currentSpeedKmh * 2.4f) * wDt
                 for (drop in rainDrops) {
                     drop.y += drop.speed * wDt
                     drop.x -= windShift
                     if (drop.y > ROAD_Y) {
-                        drop.y = -12f
-                        drop.x = (drop.x + 620f) % SCENE_WIDTH
+                        drop.y = -14f
+                        drop.x = (drop.x + 625f) % SCENE_WIDTH
                     }
-                    if (drop.x < -10f) {
-                        drop.x += 610f
+                    if (drop.x < -14f) {
+                        drop.x += 620f
                     }
                 }
                 for (splash in splashTicks) {
-                    splash.life = (splash.life + wDt * 2.1f) % 1f
+                    splash.life = (splash.life + wDt * (2.1f + currentSpeedKmh * 0.015f)) % 1f
                 }
             }
         }
@@ -694,13 +729,13 @@ class MarchShowcaseView @JvmOverloads constructor(
                     sunOuterColor,
                     (pulse * 0.55f * 255f).roundToInt().coerceIn(0, 255)
                 )
-                canvas.drawCircle(515f, 34f, 28f, solidFillPaint)
+                canvas.drawCircle(518f, 32f, 29f, solidFillPaint)
 
                 solidFillPaint.color = ColorUtils.setAlphaComponent(
                     sunInnerColor,
-                    (pulse * 0.32f * 255f).roundToInt().coerceIn(0, 255)
+                    (pulse * 0.34f * 255f).roundToInt().coerceIn(0, 255)
                 )
-                canvas.drawCircle(515f, 34f, 14f, solidFillPaint)
+                canvas.drawCircle(518f, 32f, 14f, solidFillPaint)
             }
             WeatherCondition.CLOUDY -> {
                 drawDriftingClouds(canvas)
@@ -708,15 +743,15 @@ class MarchShowcaseView @JvmOverloads constructor(
             WeatherCondition.RAIN -> {
                 drawDriftingClouds(canvas)
 
-                rainPaint.color = ColorUtils.setAlphaComponent(rainBaseColor, 115)
-                val slantDx = -4f - currentSpeedKmh * 0.06f
+                rainPaint.color = ColorUtils.setAlphaComponent(rainBaseColor, 122)
+                val slantDx = -4.5f - currentSpeedKmh * 0.14f
                 for (drop in rainDrops) {
                     canvas.drawLine(drop.x, drop.y, drop.x + slantDx, drop.y + drop.len, rainPaint)
                 }
 
                 for (splash in splashTicks) {
-                    val halfW = 2f + splash.life * 5f
-                    val alpha = ((1f - splash.life) * 0.38f * 255f).roundToInt().coerceIn(0, 255)
+                    val halfW = 2f + splash.life * 5.5f
+                    val alpha = ((1f - splash.life) * 0.40f * 255f).roundToInt().coerceIn(0, 255)
                     splashPaint.color = ColorUtils.setAlphaComponent(rainBaseColor, alpha)
                     canvas.drawLine(splash.x - halfW, ROAD_Y, splash.x + halfW, ROAD_Y, splashPaint)
                 }
@@ -748,49 +783,307 @@ class MarchShowcaseView @JvmOverloads constructor(
         canvas.drawCircle(x + bumpOffsetX, y, bumpRadius, solidFillPaint)
     }
 
-    private fun drawRoadAndAirflow(canvas: Canvas) {
+    private fun drawRoadAndParallax(canvas: Canvas) {
+        val speedRatio = (currentSpeedKmh / MAX_SPEED_KMH).coerceIn(0f, 1f)
+
+        // 1. Far background horizon ticks (0.20x parallax)
+        solidFillPaint.color = roadHorizonColor
+        var x = -HORIZON_PERIOD - horizonOffset
+        while (x <= SCENE_WIDTH + HORIZON_PERIOD) {
+            scratchRect.set(x, 146f, x + 1.8f, 153f)
+            canvas.drawRoundRect(scratchRect, 0.8f, 0.8f, solidFillPaint)
+            scratchRect.set(x + 28f, 150.5f, x + 42f + speedRatio * 10f, 152f)
+            canvas.drawRoundRect(scratchRect, 0.7f, 0.7f, solidFillPaint)
+            x += HORIZON_PERIOD
+        }
+
+        // 2. Midground guard-rail / curb posts (0.42x parallax)
+        solidStrokePaint.color = roadHorizonColor
+        solidStrokePaint.strokeWidth = 1.0f
+        canvas.drawLine(0f, 157.5f, SCENE_WIDTH, 157.5f, solidStrokePaint)
+
+        solidFillPaint.color = roadCurbColor
+        x = -CURB_PERIOD - curbOffset
+        while (x <= SCENE_WIDTH + CURB_PERIOD) {
+            scratchRect.set(x, 155f, x + 2.6f, 164.5f)
+            canvas.drawRoundRect(scratchRect, 0.9f, 0.9f, solidFillPaint)
+            scratchRect.set(x + 12f, 160.5f, x + 36f + speedRatio * 12f, 162.6f)
+            canvas.drawRoundRect(scratchRect, 1.0f, 1.0f, solidFillPaint)
+            x += CURB_PERIOD
+        }
+
         // Static asphalt plane
         solidFillPaint.color = roadBaseColor
         canvas.drawRect(0f, ROAD_Y, SCENE_WIDTH, SCENE_HEIGHT, solidFillPaint)
 
-        solidStrokePaint.color = roadEdgeColor
-        solidStrokePaint.strokeWidth = 1f
-        canvas.drawLine(0f, ROAD_Y, SCENE_WIDTH, ROAD_Y, solidStrokePaint)
-
-        // Background curb ticks (0.38x parallax, right -> left)
-        solidFillPaint.color = roadCurbColor
-        var x = -BG_PERIOD - bgOffset
-        while (x <= 800f) {
-            scratchRect.set(x, 159f, x + 22f, 161f)
-            canvas.drawRoundRect(scratchRect, 1f, 1f, solidFillPaint)
-            x += BG_PERIOD
+        // Wet-road sheen band during RAIN
+        if (weather == WeatherCondition.RAIN) {
+            solidFillPaint.color = wetRoadSheenColor
+            canvas.drawRect(0f, ROAD_Y + 1f, SCENE_WIDTH, ROAD_Y + 5.5f, solidFillPaint)
         }
 
-        // Primary road dashes (1.0x zero-slip speed, right -> left)
+        // Road upper edge line
+        solidStrokePaint.color = roadEdgeColor
+        solidStrokePaint.strokeWidth = 1.1f
+        canvas.drawLine(0f, ROAD_Y, SCENE_WIDTH, ROAD_Y, solidStrokePaint)
+
+        // 3. Primary road lane dashes (1.0x zero-slip speed, dynamically elongating)
         solidFillPaint.color = roadDashColor
+        val dashLen = 46f + speedRatio * 34f
         x = -ROAD_PERIOD - roadOffset
-        while (x <= 840f) {
-            scratchRect.set(x, 172f, x + 48f, 175.2f)
-            canvas.drawRoundRect(scratchRect, 1.6f, 1.6f, solidFillPaint)
+        while (x <= SCENE_WIDTH + ROAD_PERIOD) {
+            scratchRect.set(x, 170.5f, x + dashLen, 173.9f)
+            canvas.drawRoundRect(scratchRect, 1.7f, 1.7f, solidFillPaint)
             x += ROAD_PERIOD
         }
 
-        // Foreground asphalt streaks (1.22x speed, right -> left)
-        val fgAlpha = ((roadDashColor ushr 24) * 0.45f).roundToInt().coerceIn(0, 255)
+        // 4. Foreground asphalt texture streaks (1.35x speed)
+        val fgAlpha = ((roadDashColor ushr 24) * (0.42f + speedRatio * 0.25f)).roundToInt().coerceIn(0, 255)
         solidFillPaint.color = ColorUtils.setAlphaComponent(roadDashColor, fgAlpha)
-        x = -FG_PERIOD - fgOffset
-        while (x <= 900f) {
-            scratchRect.set(x, 180f, x + 32f, 181.6f)
+        val streakLen1 = 22f + speedRatio * 38f
+        val streakLen2 = 16f + speedRatio * 28f
+        x = -ASPHALT_PERIOD - asphaltOffset
+        while (x <= SCENE_WIDTH + ASPHALT_PERIOD) {
+            scratchRect.set(x, 177.8f, x + streakLen1, 179.4f)
             canvas.drawRoundRect(scratchRect, 0.8f, 0.8f, solidFillPaint)
-            x += FG_PERIOD
+            scratchRect.set(x + 76f, 181.4f, x + 76f + streakLen2, 182.8f)
+            canvas.drawRoundRect(scratchRect, 0.7f, 0.7f, solidFillPaint)
+            x += ASPHALT_PERIOD
+        }
+    }
+
+    private fun drawGroundShadows(canvas: Canvas) {
+        // Underbody ambient floor shadow
+        solidFillPaint.color = floorShadowColor
+        shadowRect.set(CAR_LEFT + 6f, ROAD_Y - 5.8f, CAR_LEFT + CAR_DRAW_W - 4f, ROAD_Y + 6.8f)
+        canvas.drawOval(shadowRect, solidFillPaint)
+
+        // Deep tire contact patch shadows
+        solidFillPaint.color = tireShadowColor
+        shadowRect.set(rearWheelCx - 31f, ROAD_Y - 3.5f, rearWheelCx + 31f, ROAD_Y + 3.9f)
+        canvas.drawOval(shadowRect, solidFillPaint)
+
+        shadowRect.set(frontWheelCx - 31f, ROAD_Y - 3.5f, frontWheelCx + 31f, ROAD_Y + 3.9f)
+        canvas.drawOval(shadowRect, solidFillPaint)
+    }
+
+    private fun drawHeadlightAndTaillightGlow(canvas: Canvas) {
+        // Multi-layer forward headlight cones + luminous lens glow
+        canvas.drawPath(headlightWideBeamPath, headlightWideBeamPaint)
+        canvas.drawPath(headlightCoreBeamPath, headlightCoreBeamPaint)
+        canvas.drawCircle(headlightX, headlightY, 17f, headlightLensGlowPaint)
+
+        // Warm core pinpoint on teardrop headlamp
+        solidFillPaint.color = 0xE6FFF9E6.toInt()
+        canvas.drawCircle(headlightX + 1.5f, headlightY + 0.5f, 4.2f, solidFillPaint)
+
+        // Ruby taillight LED halo + bright core accent
+        canvas.drawCircle(taillightX, taillightY, 24f, taillightHaloPaint)
+        solidFillPaint.color = 0xCCFF8A8A.toInt()
+        scratchRect.set(taillightX - 3.5f, taillightY - 8.5f, taillightX + 3.5f, taillightY + 7.5f)
+        canvas.drawOval(scratchRect, solidFillPaint)
+    }
+
+    private fun drawRoadLightSpills(canvas: Canvas) {
+        scratchRect.set(headlightX - 6f, ROAD_Y - 2f, SCENE_WIDTH, ROAD_Y + 9f)
+        canvas.drawOval(scratchRect, headlightRoadSpillPaint)
+
+        scratchRect.set(taillightX - 42f, ROAD_Y - 6f, taillightX + 38f, ROAD_Y + 9f)
+        canvas.drawOval(scratchRect, taillightRoadSpillPaint)
+    }
+
+    private fun drawWheelAssembly(canvas: Canvas, cx: Float, cy: Float, isFront: Boolean) {
+        canvas.save()
+        canvas.translate(cx, cy)
+        canvas.scale(wheelScale, wheelScale)
+
+        // 1. Deep tire backing & dark inner alloy barrel (sits BEHIND brake rotor)
+        solidFillPaint.color = 0xFF0E1215.toInt()
+        canvas.drawCircle(0f, 0f, 30.8f, solidFillPaint)
+        canvas.drawCircle(0f, 0f, 21.2f, innerBarrelPaint)
+
+        // 2. ROTATING outer hollow tire rubber ring (+wheelDeg clockwise)
+        canvas.save()
+        canvas.rotate(wheelDeg)
+        canvas.drawCircle(0f, 0f, 26.2f, tireRingPaint)
+        canvas.drawCircle(0f, 0f, 30.4f, tireShoulderPaint)
+        solidFillPaint.color = 0xFF333940.toInt()
+        canvas.drawPath(treadNotchesPath, solidFillPaint)
+        solidFillPaint.color = 0xFF282E35.toInt()
+        canvas.drawPath(sidewallMarksPath, solidFillPaint)
+        canvas.restore()
+
+        // Non-rotating radial rubber sidewall sheen ring
+        canvas.drawCircle(0f, 0f, 26.2f, tireSidewallSheenPaint)
+
+        // 3. STATIONARY Brake Assembly (drawn BEFORE rotating spokes — NEVER rotates!)
+        canvas.drawCircle(0f, 0f, 17.4f, rotorPaint)
+        solidStrokePaint.color = 0x36F0F4F8
+        solidStrokePaint.strokeWidth = 0.65f
+        canvas.drawCircle(0f, 0f, 13.4f, solidStrokePaint)
+        canvas.drawPath(rotorVentsPath, rotorSlotPaint)
+
+        // Dark machined rotor center hat
+        solidFillPaint.color = 0xFF2A3138.toInt()
+        canvas.drawCircle(0f, 0f, 7.6f, solidFillPaint)
+        solidStrokePaint.color = 0x45DCE4EA
+        solidStrokePaint.strokeWidth = 0.6f
+        canvas.drawCircle(0f, 0f, 7.6f, solidStrokePaint)
+
+        // Sculpted 3D-shaded Brake Caliper (RED, SILVER, or MINT) with mounting bolts
+        val caliperPath = if (isFront) frontCaliperPath else rearCaliperPath
+        val caliperHiPath = if (isFront) frontCaliperHighlightPath else rearCaliperHighlightPath
+        canvas.drawPath(caliperPath, caliperFillPaint)
+        canvas.drawPath(caliperHiPath, caliperHighlightPaint)
+        canvas.drawPath(caliperPath, caliperStrokePaint)
+
+        solidFillPaint.color = 0xFFD9E1E7.toInt()
+        if (isFront) {
+            canvas.drawCircle(-13.68f, -7.90f, 0.9f, solidFillPaint)
+            canvas.drawCircle(-9.29f, -12.78f, 0.9f, solidFillPaint)
+        } else {
+            canvas.drawCircle(9.36f, -11.98f, 0.85f, solidFillPaint)
+            canvas.drawCircle(12.89f, -8.05f, 0.85f, solidFillPaint)
         }
 
-        // Airflow breeze streaks (fade in when speedKmh >= 40, right -> left)
-        if (currentSpeedKmh >= 40f) {
-            val airOp = ((currentSpeedKmh - 40f) / 50f).coerceIn(0f, 0.85f)
-            drawAirStreak(canvas, 220f, 12f, 70f, 1.3f, 0.50f * airOp)
-            drawAirStreak(canvas, 410f, 22f, 85f, 1.1f, 0.40f * airOp)
-            drawAirStreak(canvas, 110f, 32f, 55f, 1.1f, 0.35f * airOp)
+        // 4. ROTATING Alloy Rim Lip, Selectable Spokes, Center Cap & 4 Lug Nuts
+        canvas.save()
+        canvas.rotate(wheelDeg)
+
+        solidStrokePaint.color = 0xB80E1216.toInt()
+        solidStrokePaint.strokeWidth = 1.0f
+        canvas.drawCircle(0f, 0f, 22.5f, solidStrokePaint)
+
+        canvas.drawCircle(0f, 0f, 21.0f, rimLipPaint)
+        solidStrokePaint.color = 0x8AF2F6F9.toInt()
+        solidStrokePaint.strokeWidth = 0.8f
+        canvas.drawCircle(0f, 0f, 19.4f, solidStrokePaint)
+
+        when (wheelStyle) {
+            WheelStyle.TE37 -> {
+                spokeStrokePaint.strokeWidth = 0.42f
+                canvas.drawPath(te37SpokePath, spokeFillPaint)
+                canvas.drawPath(te37SpokePath, spokeStrokePaint)
+                solidFillPaint.color = 0x3AF4F7F9
+                canvas.drawPath(te37SpokeAccentPath, solidFillPaint)
+            }
+            WheelStyle.RPF1 -> {
+                spokeStrokePaint.strokeWidth = 0.32f
+                canvas.drawPath(rpf1SpokePath, spokeFillPaint)
+                canvas.drawPath(rpf1SpokePath, spokeStrokePaint)
+                solidStrokePaint.color = 0x7A4F5861
+                solidStrokePaint.strokeWidth = 0.65f
+                canvas.drawCircle(0f, 0f, 7.8f, solidStrokePaint)
+            }
+            WheelStyle.WORK -> {
+                spokeStrokePaint.strokeWidth = 0.30f
+                canvas.drawPath(workSpokePath, spokeFillPaint)
+                canvas.drawPath(workSpokePath, spokeStrokePaint)
+                solidFillPaint.color = 0xCCEDF2F6.toInt()
+                canvas.drawPath(workLipRivetsPath, solidFillPaint)
+            }
+        }
+
+        // Center hub cap & 4x100 PCD recessed lug nuts
+        canvas.drawCircle(0f, 0f, 6.5f, hubFillPaint)
+        solidStrokePaint.color = 0xFF49525B.toInt()
+        solidStrokePaint.strokeWidth = 0.7f
+        canvas.drawCircle(0f, 0f, 6.5f, solidStrokePaint)
+
+        solidFillPaint.color = 0xFF262C32.toInt()
+        canvas.drawCircle(0f, 0f, 2.9f, solidFillPaint)
+        solidStrokePaint.color = 0x6ADCE4EA
+        solidStrokePaint.strokeWidth = 0.55f
+        canvas.drawCircle(0f, 0f, 2.0f, solidStrokePaint)
+
+        drawLugNut(canvas, 0f, -4.6f)
+        drawLugNut(canvas, 4.6f, 0f)
+        drawLugNut(canvas, 0f, 4.6f)
+        drawLugNut(canvas, -4.6f, 0f)
+
+        canvas.restore()
+
+        // 5. High-Speed Rim Motion Streaks (>= 50 km/h)
+        if (currentSpeedKmh >= 50f) {
+            drawWheelMotionStreaks(canvas)
+        }
+
+        // 6. Static studio lighting sheen
+        canvas.drawCircle(0f, 0f, 22.4f, wheelSheenPaint)
+
+        canvas.restore()
+    }
+
+    private fun drawLugNut(canvas: Canvas, x: Float, y: Float) {
+        solidFillPaint.color = 0xFF1A2026.toInt()
+        canvas.drawCircle(x, y, 1.32f, solidFillPaint)
+        solidFillPaint.color = 0xFFEBF0F4.toInt()
+        canvas.drawCircle(x, y, 0.85f, solidFillPaint)
+    }
+
+    private fun drawWheelMotionStreaks(canvas: Canvas) {
+        val factor = ((currentSpeedKmh - 50f) / 110f).coerceIn(0f, 1f)
+        val sweep = 34f + factor * 58f
+        val baseAngle = (wheelDeg * 1.35f) % 360f
+
+        val alphaOuter = ((0.12f + factor * 0.24f) * 255f).roundToInt().coerceIn(0, 255)
+        wheelMotionArcPaint.color = ColorUtils.setAlphaComponent(0xFFF0F4F8.toInt(), alphaOuter)
+        wheelMotionArcPaint.strokeWidth = 1.5f + factor * 1.1f
+        motionArcRect.set(-16.8f, -16.8f, 16.8f, 16.8f)
+        canvas.drawArc(motionArcRect, baseAngle, sweep, false, wheelMotionArcPaint)
+        canvas.drawArc(motionArcRect, (baseAngle + 180f) % 360f, sweep, false, wheelMotionArcPaint)
+
+        val alphaInner = ((0.09f + factor * 0.18f) * 255f).roundToInt().coerceIn(0, 255)
+        wheelMotionArcPaint.color = ColorUtils.setAlphaComponent(0xFFD8E0E7.toInt(), alphaInner)
+        wheelMotionArcPaint.strokeWidth = 1.1f + factor * 0.75f
+        motionArcRect.set(-12.0f, -12.0f, 12.0f, 12.0f)
+        canvas.drawArc(motionArcRect, (baseAngle + 75f) % 360f, sweep * 0.85f, false, wheelMotionArcPaint)
+        canvas.drawArc(motionArcRect, (baseAngle + 255f) % 360f, sweep * 0.85f, false, wheelMotionArcPaint)
+    }
+
+    private fun drawAerodynamicSlipstream(canvas: Canvas) {
+        val intensity = ((currentSpeedKmh - 25f) / 85f).coerceIn(0f, 1f)
+        val speedBoost = ((currentSpeedKmh - 60f) / 100f).coerceIn(0f, 1f)
+
+        val lenScale = 1f + intensity * 0.65f + speedBoost * 0.45f
+        drawAirStreak(canvas, 210f, 11f, 62f * lenScale, 1.25f, 0.28f + intensity * 0.34f)
+        drawAirStreak(canvas, 420f, 24f, 76f * lenScale, 1.15f, 0.22f + intensity * 0.30f)
+        drawAirStreak(canvas, 95f, 38f, 52f * lenScale, 1.05f, 0.20f + intensity * 0.26f)
+        if (currentSpeedKmh >= 60f) {
+            drawAirStreak(canvas, 320f, 52f, 68f * lenScale, 1.0f, 0.16f + speedBoost * 0.24f)
+            drawAirStreak(canvas, 510f, 150f, 58f * lenScale, 1.1f, 0.14f + speedBoost * 0.22f)
+        }
+
+        val t1 = ((slipOffset % SLIP_PERIOD) / SLIP_PERIOD).coerceIn(0f, 1f)
+        val fade1 = sin(t1 * PI).toFloat()
+        val shift1 = -t1 * 34f
+        val curveAlpha1 = ((0.16f + intensity * 0.30f + speedBoost * 0.16f) * fade1 * 255f)
+            .roundToInt()
+            .coerceIn(0, 255)
+        if (curveAlpha1 > 0) {
+            canvas.save()
+            canvas.translate(shift1, 0f)
+            solidStrokePaint.color = ColorUtils.setAlphaComponent(airflowBaseColor, curveAlpha1)
+            solidStrokePaint.strokeWidth = 1.25f + speedBoost * 0.55f
+            canvas.drawPath(slipstreamCurve1, solidStrokePaint)
+            canvas.restore()
+        }
+
+        if (currentSpeedKmh >= 50f) {
+            val t2 = (t1 + 0.5f) % 1f
+            val fade2 = sin(t2 * PI).toFloat()
+            val shift2 = -t2 * 38f
+            val curveAlpha2 = ((0.12f + speedBoost * 0.28f) * fade2 * 255f)
+                .roundToInt()
+                .coerceIn(0, 255)
+            if (curveAlpha2 > 0) {
+                canvas.save()
+                canvas.translate(shift2, 0f)
+                solidStrokePaint.color = ColorUtils.setAlphaComponent(airflowBaseColor, curveAlpha2)
+                solidStrokePaint.strokeWidth = 1.05f + speedBoost * 0.45f
+                canvas.drawPath(slipstreamCurve2, solidStrokePaint)
+                canvas.restore()
+            }
         }
     }
 
@@ -804,251 +1097,99 @@ class MarchShowcaseView @JvmOverloads constructor(
     ) {
         val alpha = (alphaFraction * 255f).roundToInt().coerceIn(0, 255)
         if (alpha <= 0) return
-        val x = ((baseX - airOffset + 100f) % AIR_WRAP_WIDTH + AIR_WRAP_WIDTH) % AIR_WRAP_WIDTH - 100f
+        val x = ((baseX - airOffset + 120f) % AIR_WRAP_WIDTH + AIR_WRAP_WIDTH) % AIR_WRAP_WIDTH - 120f
         solidStrokePaint.color = ColorUtils.setAlphaComponent(airflowBaseColor, alpha)
         solidStrokePaint.strokeWidth = strokeW
         canvas.drawLine(x, y, x + len, y, solidStrokePaint)
     }
 
-    private fun drawGroundShadows(canvas: Canvas) {
-        solidFillPaint.color = floorShadowColor
-        shadowRect.set(296f - 224f, ROAD_Y - 7f, 296f + 224f, ROAD_Y + 7f)
-        canvas.drawOval(shadowRect, solidFillPaint)
-
-        solidFillPaint.color = tireShadowColor
-        shadowRect.set(REAR_WHEEL_CX - 37f, ROAD_Y - 4f, REAR_WHEEL_CX + 37f, ROAD_Y + 4f)
-        canvas.drawOval(shadowRect, solidFillPaint)
-
-        shadowRect.set(FRONT_WHEEL_CX - 37f, ROAD_Y - 4f, FRONT_WHEEL_CX + 37f, ROAD_Y + 4f)
-        canvas.drawOval(shadowRect, solidFillPaint)
-    }
-
-    private fun drawCarBody(canvas: Canvas, lightsOn: Boolean) {
-        // Roof antenna
-        solidStrokePaint.color = 0xFF252B31.toInt()
-        solidStrokePaint.strokeWidth = 1.8f
-        canvas.drawLine(150f, 28f, 134f, 8f, solidStrokePaint)
-        solidFillPaint.color = 0xFFA8B2BC.toInt()
-        canvas.drawCircle(134f, 8f, 1.4f, solidFillPaint)
-
-        // Roof spoiler
-        solidFillPaint.color = 0xFF4B545E.toInt()
-        canvas.drawPath(spoilerPath, solidFillPaint)
-
-        // Main Abu Metalik hatchback silhouette
-        canvas.drawPath(bodyPath, bodyPaint)
-        canvas.drawPath(bodyPath, bodyOutlinePaint)
-
-        // Side skirt & lower front bumper grille/intake
-        solidFillPaint.color = 0xA6252B31.toInt()
-        canvas.drawPath(sideSkirtPath, solidFillPaint)
-        solidFillPaint.color = 0xE0171B1E.toInt()
-        canvas.drawPath(bumperIntakePath, solidFillPaint)
-        solidStrokePaint.color = 0x59565F67
-        solidStrokePaint.strokeWidth = 0.7f
-        canvas.drawLine(507f, 138.5f, 523f, 137f, solidStrokePaint)
-        canvas.drawLine(507f, 142f, 520f, 141f, solidStrokePaint)
-
-        // Clearcoat shoulder & roof highlights
-        canvas.drawPath(shoulderHighlightPath, clearcoatPaint)
-        canvas.drawPath(roofHighlightPath, roofHighlightPaint)
-
-        // Greenhouse windows + interior headrests, sheen & blacked-out B-pillar
-        canvas.drawPath(glassPath, glassFillPaint)
-        canvas.save()
-        canvas.clipPath(glassPath)
-        solidFillPaint.color = 0xA614191D.toInt()
-        scratchRect.set(208f, 46f, 226f, 72f)
-        canvas.drawRoundRect(scratchRect, 6f, 6f, solidFillPaint)
-        scratchRect.set(294f, 44f, 312f, 72f)
-        canvas.drawRoundRect(scratchRect, 6f, 6f, solidFillPaint)
-        solidFillPaint.color = 0x17F2F5F7
-        canvas.drawPath(glassSheen1Path, solidFillPaint)
-        solidFillPaint.color = 0x14F2F5F7
-        canvas.drawPath(glassSheen2Path, solidFillPaint)
-        solidFillPaint.color = 0xFF121518.toInt()
-        canvas.drawPath(bPillarPath, solidFillPaint)
-        canvas.restore()
-        canvas.drawPath(glassPath, glassStrokePaint)
-
-        // Door shutlines, fuel cap, amber fender indicator & chrome door handles
-        canvas.drawLine(264f, 69f, 256f, 138f, shutlinePaint)
-        canvas.drawPath(fenderShutlinePath, shutlinePaint)
-
-        solidStrokePaint.color = 0x520E1216
-        solidStrokePaint.strokeWidth = 0.9f
-        scratchRect.set(142f, 88f, 155f, 99f)
-        canvas.drawRoundRect(scratchRect, 3f, 3f, solidStrokePaint)
-
-        solidFillPaint.color = 0xFFE89A3C.toInt()
-        scratchRect.set(408f - 3.4f, 100f - 1.8f, 408f + 3.4f, 100f + 1.8f)
-        canvas.drawOval(scratchRect, solidFillPaint)
-
-        solidFillPaint.color = 0xFFA8B2BC.toInt()
-        solidStrokePaint.color = 0x470E1216
-        solidStrokePaint.strokeWidth = 0.6f
-        scratchRect.set(282f, 82f, 304f, 86.8f)
-        canvas.drawRoundRect(scratchRect, 2.4f, 2.4f, solidFillPaint)
-        canvas.drawRoundRect(scratchRect, 2.4f, 2.4f, solidStrokePaint)
-        scratchRect.set(196f, 83f, 216f, 87.5f)
-        canvas.drawRoundRect(scratchRect, 2.2f, 2.2f, solidFillPaint)
-        canvas.drawRoundRect(scratchRect, 2.2f, 2.2f, solidStrokePaint)
-
-        // Side mirror
-        solidFillPaint.color = 0xFF75808A.toInt()
-        canvas.drawPath(sideMirrorPath, solidFillPaint)
-        solidStrokePaint.color = 0x42F2F5F7
-        solidStrokePaint.strokeWidth = 0.8f
-        canvas.drawPath(sideMirrorPath, solidStrokePaint)
-
-        // Teardrop Headlight
-        solidFillPaint.color = if (lightsOn) 0xFFFBF3DC.toInt() else 0xFFEFF3F7.toInt()
-        canvas.drawPath(headlightPath, solidFillPaint)
-        solidStrokePaint.color = 0xFF6B757E.toInt()
-        solidStrokePaint.strokeWidth = 0.8f
-        canvas.drawPath(headlightPath, solidStrokePaint)
-
-        solidFillPaint.color = if (lightsOn) 0xFFF5DFA4.toInt() else 0xFFC9D8E4.toInt()
-        scratchRect.set(495f - 8.5f, 91f - 5f, 495f + 8.5f, 91f + 5f)
-        canvas.drawOval(scratchRect, solidFillPaint)
-
-        solidFillPaint.color = if (lightsOn) 0xFFFFF4D1.toInt() else 0xFFF9FAF8.toInt()
-        canvas.drawCircle(497f, 91f, if (lightsOn) 3.4f else 2.8f, solidFillPaint)
-
-        // Contoured Taillight
-        solidFillPaint.color = if (lightsOn) 0xFFD86A6A.toInt() else 0xFFCD4C4C.toInt()
-        canvas.drawPath(taillightPath, solidFillPaint)
-        solidStrokePaint.color = 0xFF5A2020.toInt()
-        solidStrokePaint.strokeWidth = 0.8f
-        canvas.drawPath(taillightPath, solidStrokePaint)
-
-        solidStrokePaint.color = if (lightsOn) 0xF5F2A2A2.toInt() else 0xD6FFE3E3.toInt()
-        solidStrokePaint.strokeWidth = 2f
-        canvas.drawLine(92f, 97f, 112f, 97f, solidStrokePaint)
-    }
-
-    private fun drawWheelAssembly(canvas: Canvas, cx: Float, cy: Float, isFront: Boolean) {
-        canvas.save()
-        canvas.translate(cx, cy)
-
-        // 1. Wheel well backing
-        solidFillPaint.color = 0xFF0E1113.toInt()
-        canvas.drawCircle(0f, 0f, 37f, solidFillPaint)
-
-        // 2. STATIONARY inner brake disc & colored caliper (drawn BEFORE rotating spokes!)
-        canvas.drawCircle(0f, 0f, 18f, rotorPaint)
-        canvas.drawCircle(0f, 0f, 13.5f, rotorSlotPaint)
-        solidFillPaint.color = 0xFF2A3036.toInt()
-        canvas.drawCircle(0f, 0f, 8f, solidFillPaint)
-
-        val caliperPath = if (isFront) frontCaliperPath else rearCaliperPath
-        canvas.drawPath(caliperPath, caliperFillPaint)
-        canvas.drawPath(caliperPath, caliperStrokePaint)
-
-        // 3. ROTATING tire + alloy lip + spokes + hub (+wheelDeg clockwise)
-        canvas.save()
-        canvas.rotate(wheelDeg)
-
-        // Outer tire R = 34
-        solidFillPaint.color = 0xFF1E2226.toInt()
-        canvas.drawCircle(0f, 0f, WHEEL_RADIUS, solidFillPaint)
-        solidFillPaint.color = 0xFF353B41.toInt()
-        canvas.drawPath(treadNotchesPath, solidFillPaint)
-
-        // Inner bead
-        solidFillPaint.color = 0xFF0D1013.toInt()
-        canvas.drawCircle(0f, 0f, 26f, solidFillPaint)
-
-        // Alloy lip
-        canvas.drawCircle(0f, 0f, 23.5f, rimLipPaint)
-        solidStrokePaint.color = 0x73F2F5F7
-        solidStrokePaint.strokeWidth = 0.8f
-        canvas.drawCircle(0f, 0f, 21.8f, solidStrokePaint)
-
-        // Swappable silver wheel spokes
-        val spokesPath = when (wheelStyle) {
-            WheelStyle.TE37 -> te37SpokePath
-            WheelStyle.RPF1 -> rpf1SpokePath
-            WheelStyle.WORK -> workSpokePath
-        }
-        spokeStrokePaint.strokeWidth = when (wheelStyle) {
-            WheelStyle.TE37 -> 0.4f
-            WheelStyle.RPF1 -> 0.35f
-            WheelStyle.WORK -> 0.3f
-        }
-        canvas.drawPath(spokesPath, spokeFillPaint)
-        canvas.drawPath(spokesPath, spokeStrokePaint)
-
-        // Center hub & 4 lug nuts
-        canvas.drawCircle(0f, 0f, 7f, hubFillPaint)
-        solidStrokePaint.color = 0xFF4D565E.toInt()
-        solidStrokePaint.strokeWidth = 0.7f
-        canvas.drawCircle(0f, 0f, 7f, solidStrokePaint)
-        solidFillPaint.color = 0xFF272C31.toInt()
-        canvas.drawCircle(0f, 0f, 3.4f, solidFillPaint)
-
-        solidFillPaint.color = 0xFFF2F5F7.toInt()
-        canvas.drawCircle(0f, -5.1f, 1.05f, solidFillPaint)
-        canvas.drawCircle(5.1f, 0f, 1.05f, solidFillPaint)
-        canvas.drawCircle(0f, 5.1f, 1.05f, solidFillPaint)
-        canvas.drawCircle(-5.1f, 0f, 1.05f, solidFillPaint)
-
-        canvas.restore()
-
-        // 4. Static specular wheel sheen (does not rotate with wheel)
-        canvas.drawCircle(0f, 0f, 24f, wheelSheenPaint)
-
-        canvas.restore()
-    }
-
     private fun applyThemePalette(dark: Boolean) {
-        val glassTop = if (dark) 0xFF28363F.toInt() else 0xFF3F4E57.toInt()
-        val glassBottom = if (dark) 0xFF0D1317.toInt() else 0xFF1A2329.toInt()
-        glassFillPaint.shader = LinearGradient(
-            0f, 23f, 0f, 69f,
-            glassTop,
-            glassBottom,
-            Shader.TileMode.CLAMP
-        )
-
         if (dark) {
-            roadBaseColor = 0x0FECEFE9
-            roadDashColor = 0x57ECEFE9
-            roadCurbColor = 0x26ECEFE9
-            roadEdgeColor = 0x1AECEFE9
-            floorShadowColor = 0x8F0B0E0D.toInt()
-            tireShadowColor = 0xCC090C0B.toInt()
+            roadBaseColor = 0x12ECEFE9
+            roadDashColor = 0x62ECEFE9
+            roadHorizonColor = 0x1EECEFE9
+            roadCurbColor = 0x2EECEFE9
+            roadEdgeColor = 0x22ECEFE9
+            wetRoadSheenColor = 0x1E8CA4B8
+            floorShadowColor = 0x940B0E0D.toInt()
+            tireShadowColor = 0xD2090C0B.toInt()
             sunOuterColor = 0xFF4A2E20.toInt()
             sunInnerColor = 0xFFF4BFA2.toInt()
             cloudBaseColor = 0xFF6E7A74.toInt()
             rainBaseColor = 0xFFB8C1EC.toInt()
-            airflowBaseColor = 0xFF6E7A74.toInt()
+            airflowBaseColor = 0xFF8EA0AD.toInt()
         } else {
-            roadBaseColor = 0x141E2622
-            roadDashColor = 0x571E2622
-            roadCurbColor = 0x291E2622
-            roadEdgeColor = 0x1C1D2420
-            floorShadowColor = 0x2B161C19
-            tireShadowColor = 0x6B0E1210
+            roadBaseColor = 0x161E2622
+            roadDashColor = 0x5E1E2622
+            roadHorizonColor = 0x1E1E2622
+            roadCurbColor = 0x2E1E2622
+            roadEdgeColor = 0x221D2420
+            wetRoadSheenColor = 0x1A5F7382
+            floorShadowColor = 0x33161C19
+            tireShadowColor = 0x780E1210
             sunOuterColor = 0xFFFCE5D8.toInt()
             sunInnerColor = 0xFFD48257.toInt()
             cloudBaseColor = 0xFF7A857F.toInt()
             rainBaseColor = 0xFF6B74B8.toInt()
-            airflowBaseColor = 0xFF7A857F.toInt()
+            airflowBaseColor = 0xFF6D7B84.toInt()
         }
+    }
+
+    private fun buildRotorVentsPath(): Path {
+        val path = Path()
+        val count = 12
+        for (i in 0 until count) {
+            val deg = i * (360f / count)
+            val rad1 = Math.toRadians(deg.toDouble())
+            val rad2 = Math.toRadians((deg + 10.0))
+            val x1 = (cos(rad1) * 9.6).toFloat()
+            val y1 = (sin(rad1) * 9.6).toFloat()
+            val x2 = (cos(rad2) * 15.8).toFloat()
+            val y2 = (sin(rad2) * 15.8).toFloat()
+            path.moveTo(x1, y1)
+            path.lineTo(x2, y2)
+        }
+        return path
     }
 
     private fun buildTreadNotchesPath(): Path {
         val path = Path()
         val tmp = Path()
         val matrix = Matrix()
-        val notchRect = RectF(-1.4f, -33.6f, 1.4f, -29.4f)
-        for (i in 0 until 12) {
-            matrix.setRotate(i * 30f)
+        val notchRect = RectF(-1.25f, -30.7f, 1.25f, -27.6f)
+        for (i in 0 until 16) {
+            matrix.setRotate(i * 22.5f)
             tmp.reset()
-            tmp.addRoundRect(notchRect, 1f, 1f, Path.Direction.CW)
+            tmp.addRoundRect(notchRect, 0.8f, 0.8f, Path.Direction.CW)
             tmp.transform(matrix)
             path.addPath(tmp)
+        }
+        return path
+    }
+
+    private fun buildSidewallMarksPath(): Path {
+        val path = Path()
+        val tmp = Path()
+        val matrix = Matrix()
+        val markRect = RectF(-2.3f, -26.5f, 2.3f, -25.3f)
+        for (i in 0 until 8) {
+            matrix.setRotate(i * 45f + 11f)
+            tmp.reset()
+            tmp.addRoundRect(markRect, 0.55f, 0.55f, Path.Direction.CW)
+            tmp.transform(matrix)
+            path.addPath(tmp)
+        }
+        return path
+    }
+
+    private fun buildWorkLipRivetsPath(): Path {
+        val path = Path()
+        val count = 20
+        for (i in 0 until count) {
+            val rad = Math.toRadians(i * (360.0 / count))
+            val rx = (cos(rad) * 19.9).toFloat()
+            val ry = (sin(rad) * 19.9).toFloat()
+            path.addCircle(rx, ry, 0.52f, Path.Direction.CW)
         }
         return path
     }
@@ -1081,20 +1222,33 @@ class MarchShowcaseView @JvmOverloads constructor(
     companion object {
         private const val SCENE_WIDTH = 600f
         private const val SCENE_HEIGHT = 186f
-        private const val ROAD_Y = 168f
+        private const val ROAD_Y = 166f
 
-        private const val REAR_WHEEL_CX = 162f
-        private const val FRONT_WHEEL_CX = 430f
-        private const val WHEEL_CY = 134f
-        private const val WHEEL_RADIUS = 34f
+        // Calibrated from extracted 900x334 img_nissan_march_k13.png
+        private const val DEFAULT_BITMAP_ASPECT = 900f / 334f
+        private const val CAR_LEFT = 118f
+        private const val CAR_DRAW_W = 356f
+        private const val BASE_WHEEL_RADIUS = 31f
 
-        private const val ROAD_PERIOD = 120f
-        private const val BG_PERIOD = 160f
-        private const val FG_PERIOD = 180f
-        private const val AIR_WRAP_WIDTH = 720f
+        private const val REAR_WHEEL_NX = 0.14836f
+        private const val REAR_WHEEL_NY = 0.90884f
+        private const val FRONT_WHEEL_NX = 0.81366f
+        private const val FRONT_WHEEL_NY = 0.90884f
+        private const val WHEEL_RADIUS_NW = 0.08419f
+        private const val HEADLIGHT_NX = 0.92094f
+        private const val HEADLIGHT_NY = 0.59116f
+        private const val TAILLIGHT_NX = 0.04517f
+        private const val TAILLIGHT_NY = 0.55249f
+
+        private const val HORIZON_PERIOD = 110f
+        private const val CURB_PERIOD = 148f
+        private const val ROAD_PERIOD = 128f
+        private const val ASPHALT_PERIOD = 172f
+        private const val AIR_WRAP_WIDTH = 740f
+        private const val SLIP_PERIOD = 96f
         private const val CLOUD_WRAP_WIDTH = 720f
 
-        private const val SPEED_TO_PX_PER_SEC = 3.8f
+        private const val SPEED_TO_PX_PER_SEC = 9.5f
         private const val MAX_SPEED_KMH = 160f
         private const val SPEED_EPSILON = 0.05f
         private const val RAD_TO_DEG = (180.0 / PI).toFloat()

@@ -2,6 +2,7 @@ package com.avante.launcher.data.db
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.avante.launcher.data.model.AppLanguage
 import com.avante.launcher.data.model.CaliperColor
 import com.avante.launcher.data.model.GreetStyle
 import com.avante.launcher.data.model.HandMode
@@ -76,6 +77,11 @@ class LauncherPrefs(context: Context) {
     )
     val weatherAnimEnabled: StateFlow<Boolean> = _weatherAnimEnabled.asStateFlow()
 
+    private val _appLanguage = MutableStateFlow(
+        readEnum(KEY_APP_LANGUAGE, AppLanguage.INDONESIAN)
+    )
+    val appLanguage: StateFlow<AppLanguage> = _appLanguage.asStateFlow()
+
     fun setThemeMode(mode: ThemeMode) = writeEnum(KEY_THEME_MODE, mode, _themeMode)
 
     fun setDefaultNavApp(target: NavAppTarget) = writeEnum(KEY_DEFAULT_NAV_APP, target, _defaultNavApp)
@@ -110,6 +116,9 @@ class LauncherPrefs(context: Context) {
     fun setWeatherAnimEnabled(enabled: Boolean) =
         writeBoolean(KEY_WEATHER_ANIM_ENABLED, enabled, _weatherAnimEnabled)
 
+    fun setAppLanguage(language: AppLanguage) =
+        writeEnum(KEY_APP_LANGUAGE, language, _appLanguage)
+
     /**
      * Restores all user-configurable launcher preferences to their factory defaults
      * while preserving internal GPS/pinning telemetry state.
@@ -132,6 +141,7 @@ class LauncherPrefs(context: Context) {
             .putString(KEY_LYRIC_SIZE, LyricSize.NORMAL.name)
             .putString(KEY_LYRIC_SOURCE_MODE, LyricSourceMode.MEDIASESSION.name)
             .putBoolean(KEY_WEATHER_ANIM_ENABLED, true)
+            .putString(KEY_APP_LANGUAGE, AppLanguage.INDONESIAN.name)
             .apply()
 
         _themeMode.value = ThemeMode.AUTO
@@ -150,6 +160,7 @@ class LauncherPrefs(context: Context) {
         _lyricSize.value = LyricSize.NORMAL
         _lyricSourceMode.value = LyricSourceMode.MEDIASESSION
         _weatherAnimEnabled.value = true
+        _appLanguage.value = AppLanguage.INDONESIAN
     }
 
     var lastMuteVolume: Int
@@ -245,9 +256,29 @@ class LauncherPrefs(context: Context) {
         private const val KEY_LYRIC_SIZE = "lyric_size"
         private const val KEY_LYRIC_SOURCE_MODE = "lyric_source_mode"
         private const val KEY_WEATHER_ANIM_ENABLED = "weather_anim_enabled"
+        private const val KEY_APP_LANGUAGE = "app_language"
 
         const val DEFAULT_VOLUME_PERCENT = 90
         const val DEFAULT_NICKNAME = "Kizzie"
-        const val DEFAULT_PLATE = "B 1355 UZX"
+        const val DEFAULT_PLATE = "B 1235 ABC"
+
+        /**
+         * Fast static reader for `MainActivity.attachBaseContext` so the chosen locale
+         * (`"id"` or `"en"`) can be applied before `super.onCreate()` without initializing
+         * `LauncherContainer`.
+         */
+        fun readLanguageTag(context: Context): String {
+            val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val raw = sharedPrefs.getString(KEY_APP_LANGUAGE, AppLanguage.INDONESIAN.name)
+                ?: return AppLanguage.INDONESIAN.tag
+            return if (
+                raw.equals(AppLanguage.ENGLISH.name, ignoreCase = true) ||
+                raw.equals(AppLanguage.ENGLISH.tag, ignoreCase = true)
+            ) {
+                AppLanguage.ENGLISH.tag
+            } else {
+                AppLanguage.INDONESIAN.tag
+            }
+        }
     }
 }

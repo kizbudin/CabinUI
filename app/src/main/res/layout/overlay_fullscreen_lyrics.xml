@@ -48,69 +48,29 @@
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <!-- Source Mode Pill Group -->
+            <!-- Static Source Badge Pill -->
             <LinearLayout
                 android:id="@+id/pillSourceGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
-                android:background="@drawable/bg_pill_container_high"
+                android:background="@drawable/bg_pill_secondary_container"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="4dp">
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp">
 
-                <FrameLayout
-                    android:id="@+id/btnSourceMediaSession"
+                <TextView
+                    android:id="@+id/tvSourceMediaSession"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:minWidth="@dimen/touch_min_size"
-                    android:minHeight="@dimen/touch_min_size">
-
-                    <TextView
-                        android:id="@+id/tvSourceMediaSession"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_pill_secondary_container"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:paddingStart="12dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="6dp"
-                        android:text="@string/lyrics_source_ms"
-                        android:textColor="@color/md_on_secondary_container"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <FrameLayout
-                    android:id="@+id/btnSourceFallbackLrc"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:minWidth="@dimen/touch_min_size"
-                    android:minHeight="@dimen/touch_min_size">
-
-                    <TextView
-                        android:id="@+id/tvSourceFallbackLrc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:paddingStart="12dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="6dp"
-                        android:text="@string/lyrics_source_lrc"
-                        android:textColor="@color/md_on_surface_variant"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:text="@string/bitchord_badge_mediasession"
+                    android:textColor="@color/md_on_secondary_container"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <View
@@ -258,25 +218,29 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Scrubber SeekBar (>= 48dp touch target) -->
+                    <!-- Scrubber SeekBar (>= 48dp touch target, 4dp thin rail) -->
                     <SeekBar
                         android:id="@+id/seekFsProgress"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="@dimen/touch_min_size"
-                        android:paddingStart="0dp"
-                        android:paddingEnd="0dp"
-                        android:progressBackgroundTint="@color/track_subtle"
+                        android:layout_height="@dimen/touch_min_size"
+                        android:layout_marginTop="2dp"
+                        android:maxHeight="4dp"
+                        android:minHeight="4dp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:progressBackgroundTint="@color/md_surface_container_high"
+                        android:progressDrawable="@drawable/bg_scrubber_progress"
                         android:progressTint="@color/md_secondary"
                         android:splitTrack="false"
+                        android:thumb="@drawable/bg_scrubber_thumb"
+                        android:thumbOffset="5dp"
                         android:thumbTint="@color/md_secondary" />
 
                     <!-- Elapsed & Duration (Tabular Numerals) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="-6dp"
+                        android:layout_marginTop="-8dp"
                         android:orientation="horizontal">
 
                         <TextView

@@ -24,8 +24,11 @@ android {
 
     defaultConfig {
         applicationId = "com.cabinui.launcher"
-        minSdk = 26
-        targetSdk = 29
+        // AC8257 Android 9 MtkSettingsProvider enforces PUBLIC_SETTINGS for targetSdk >= 23
+        // and throws IllegalArgumentException on OEM custom key "hcnhw/audio_amp_percentage".
+        // Targeting API 22 bypasses that restriction (AGP requires minSdk <= targetSdk).
+        minSdk = 22
+        targetSdk = 22
         versionCode = 1
         versionName = "1.0.0"
 
@@ -70,7 +73,7 @@ android {
     }
 
     lint {
-        // Sideloaded AC8257 Android 9 head unit intentionally targets API 29 (not Google Play).
+        // Sideloaded AC8257 Android 9 head unit intentionally targets API 22 for OEM Settings.System writes (not Google Play).
         disable += "ExpiredTargetSdkVersion"
     }
 
@@ -105,7 +108,7 @@ dependencies {
     // Image Loading
     implementation("io.coil-kt:coil:2.6.0")
 
-    // Networking (Open-Meteo Weather & LRCLIB Lyrics)
+    // Networking (MET Norway Weather & LRCLIB Lyrics)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")

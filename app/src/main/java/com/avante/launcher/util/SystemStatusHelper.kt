@@ -16,6 +16,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -87,7 +88,8 @@ class SystemStatusHelper(
         val hasNotifListener = NotificationManagerCompat
             .getEnabledListenerPackages(appContext)
             .contains(appContext.packageName)
-        val hasWriteSettings = Settings.System.canWrite(appContext)
+        val hasWriteSettings = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            Settings.System.canWrite(appContext)
 
         _systemStatus.value = SystemStatus(
             isWifiConnected = wifiConnected,
@@ -210,6 +212,30 @@ class SystemStatusHelper(
     @Suppress("DEPRECATION")
     private fun queryConnectivity(): ConnectivitySnapshot {
         val cm = connectivityManager ?: return ConnectivitySnapshot(false, "", "Offline", false)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            val info = cm.activeNetworkInfo
+            val isOnline = info?.isConnected == true
+            if (!isOnline || info == null) {
+                return ConnectivitySnapshot(false, "", "Offline", false)
+            }
+            val hasWifi = info.type == ConnectivityManager.TYPE_WIFI
+            val hasCellular = info.type == ConnectivityManager.TYPE_MOBILE
+            val hasEthernet = info.type == ConnectivityManager.TYPE_ETHERNET
+            val ssid = if (hasWifi) readWifiSsid() else ""
+            val networkType = when {
+                hasWifi -> if (ssid.isNotBlank()) ssid else "Wi-Fi"
+                hasCellular -> "4G / Seluler"
+                hasEthernet -> "Ethernet"
+                else -> "Online"
+            }
+            return ConnectivitySnapshot(
+                isWifiConnected = hasWifi,
+                wifiSsid = ssid,
+                networkType = networkType,
+                isOnline = true
+            )
+        }
+
         val activeNetwork = cm.activeNetwork
         val caps = activeNetwork?.let { cm.getNetworkCapabilities(it) }
         val isOnline = caps != null && (
@@ -223,17 +249,7 @@ class SystemStatusHelper(
 
         val hasWifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
         val hasCellular = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-
-        val ssid = if (hasWifi) {
-            runCatching {
-                wifiManager?.connectionInfo?.ssid
-                    ?.trim()
-                    ?.removeSurrounding("\"")
-                    ?.takeUnless { it.isBlank() || it.equals("<unknown ssid>", ignoreCase = true) }
-            }.getOrNull().orEmpty()
-        } else {
-            ""
-        }
+        val ssid = if (hasWifi) readWifiSsid() else ""
 
         val networkType = when {
             hasWifi -> if (ssid.isNotBlank()) ssid else "Wi-Fi"
@@ -248,6 +264,16 @@ class SystemStatusHelper(
             networkType = networkType,
             isOnline = isOnline
         )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readWifiSsid(): String {
+        return runCatching {
+            wifiManager?.connectionInfo?.ssid
+                ?.trim()
+                ?.removeSurrounding("\"")
+                ?.takeUnless { it.isBlank() || it.equals("<unknown ssid>", ignoreCase = true) }
+        }.getOrNull().orEmpty()
     }
 
     @Suppress("DEPRECATION")

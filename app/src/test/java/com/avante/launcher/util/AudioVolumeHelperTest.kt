@@ -1,6 +1,9 @@
 package com.avante.launcher.util
 
+import com.avante.launcher.data.model.VolumeState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AudioVolumeHelperTest {
@@ -69,5 +72,65 @@ class AudioVolumeHelperTest {
         )
         assertEquals(1, restoredLow)
         assertEquals(1, savedLow)
+    }
+
+    @Test
+    fun `resolveStateAfterWrite updates state only when write succeeds`() {
+        val initial = VolumeState(
+            percentage = 90,
+            isMuted = false,
+            lastNonZeroPercentage = 90,
+            canWriteSettings = true,
+            brightness = 128
+        )
+
+        val updated = AudioVolumeHelper.resolveStateAfterWrite(
+            current = initial,
+            targetPct = 45,
+            lastNonZeroPct = 45,
+            writeSucceeded = true
+        )
+        assertEquals(45, updated.percentage)
+        assertFalse(updated.isMuted)
+        assertEquals(45, updated.lastNonZeroPercentage)
+        assertTrue(updated.canWriteSettings)
+        assertEquals(128, updated.brightness)
+
+        val muted = AudioVolumeHelper.resolveStateAfterWrite(
+            current = updated,
+            targetPct = 0,
+            lastNonZeroPct = 45,
+            writeSucceeded = true
+        )
+        assertEquals(0, muted.percentage)
+        assertTrue(muted.isMuted)
+        assertEquals(45, muted.lastNonZeroPercentage)
+    }
+
+    @Test
+    fun `resolveStateAfterWrite does not optimistically update state when write fails`() {
+        val initial = VolumeState(
+            percentage = 90,
+            isMuted = false,
+            lastNonZeroPercentage = 90,
+            canWriteSettings = true,
+            brightness = 128
+        )
+
+        val afterFailedWrite = AudioVolumeHelper.resolveStateAfterWrite(
+            current = initial,
+            targetPct = 20,
+            lastNonZeroPct = 20,
+            writeSucceeded = false
+        )
+        assertEquals(initial, afterFailedWrite)
+        assertEquals(90, afterFailedWrite.percentage)
+        assertFalse(afterFailedWrite.isMuted)
+    }
+
+    @Test
+    fun `constants preserve HCN amplifier key and 150ms echo guard`() {
+        assertEquals("hcnhw/audio_amp_percentage", AudioVolumeHelper.HCN_AUDIO_AMP_KEY)
+        assertEquals(150L, AudioVolumeHelper.LOCAL_WRITE_ECHO_WINDOW_MS)
     }
 }
