@@ -11,6 +11,8 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -93,6 +95,7 @@ class MainActivity : AppCompatActivity() {
     private var lastInlineActiveIndex = -1
     private var lastArtBitmapId = -1
     private var hasPromptedGpsThisSession = false
+    private var lastWriteSettingsToastAtMs = -WRITE_SETTINGS_TOAST_INTERVAL_MS
     private var timeReceiverRegistered = false
     private var appliedHandMode: HandMode = HandMode.RHD
     private var currentColors: PaletteColors? = null
@@ -399,9 +402,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        binding.volumeRailView.onDragEndListener = { finalPct ->
+            val currentVolume = viewModel.volumeState.value
+            if (!canWriteSettings() || finalPct != currentVolume.percentage) {
+                renderVolume(currentVolume)
+            }
+        }
         binding.btnVolumeMute.setOnClickListener {
             if (!viewModel.toggleMute()) {
-                promptWriteSettingsToast()
+                promptWriteSettingsToast(force = true)
+                if (!canWriteSettings()) {
+                    viewModel.openWriteSettings()
+                }
             }
         }
     }
@@ -1368,7 +1380,14 @@ class MainActivity : AppCompatActivity() {
         locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-    private fun promptWriteSettingsToast() {
+    private fun canWriteSettings(): Boolean = Settings.System.canWrite(this)
+
+    private fun promptWriteSettingsToast(force: Boolean = false) {
+        val now = SystemClock.elapsedRealtime()
+        if (!force && now - lastWriteSettingsToastAtMs < WRITE_SETTINGS_TOAST_INTERVAL_MS) {
+            return
+        }
+        lastWriteSettingsToastAtMs = now
         Toast.makeText(this, R.string.volume_permission_needed, Toast.LENGTH_SHORT).show()
     }
 
@@ -1393,6 +1412,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val VOLUME_STEP_PERCENT = 5
+        private const val WRITE_SETTINGS_TOAST_INTERVAL_MS = 2500L
         private const val SCRUBBER_MAX = 1000
         private const val MAPS_LITE_PACKAGE = "com.google.android.apps.mapslite"
 

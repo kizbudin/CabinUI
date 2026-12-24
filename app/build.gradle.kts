@@ -23,7 +23,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.avante.launcher"
+        applicationId = "com.cabinui.launcher"
         minSdk = 26
         targetSdk = 29
         versionCode = 1

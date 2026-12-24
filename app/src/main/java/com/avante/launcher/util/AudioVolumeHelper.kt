@@ -6,6 +6,7 @@ import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import com.avante.launcher.data.db.LauncherPrefs
 import com.avante.launcher.data.model.VolumeState
@@ -37,8 +38,26 @@ class AudioVolumeHelper(
         Settings.System.getUriFor(HCN_AUDIO_AMP_KEY)
     }.getOrNull()
 
+    @Volatile
+    private var lastLocalWriteAtMs: Long = -LOCAL_WRITE_ECHO_WINDOW_MS
+
+    private val pendingObserverRefresh = Runnable {
+        refreshState()
+    }
+
     private val volumeObserver = object : ContentObserver(mainHandler) {
         override fun onChange(selfChange: Boolean) {
+            val elapsedSinceLocalWrite = SystemClock.elapsedRealtime() - lastLocalWriteAtMs
+            if (elapsedSinceLocalWrite in 0L until LOCAL_WRITE_ECHO_WINDOW_MS) {
+                // Coalesce/skip stale echo reads while finger-dragging to prevent UI flicker
+                mainHandler.removeCallbacks(pendingObserverRefresh)
+                mainHandler.postDelayed(
+                    pendingObserverRefresh,
+                    LOCAL_WRITE_ECHO_WINDOW_MS - elapsedSinceLocalWrite
+                )
+                return
+            }
+            mainHandler.removeCallbacks(pendingObserverRefresh)
             refreshState()
         }
     }
@@ -61,7 +80,7 @@ class AudioVolumeHelper(
      * Returns `true` if `WRITE_SETTINGS` is granted and write succeeded.
      */
     fun setVolume(percentage: Int): Boolean {
-        val clamped = percentage.coerceIn(0, 100)
+        val clamped = clampPercentage(percentage)
         if (clamped > 0) {
             prefs.lastMuteVolume = clamped
         }
@@ -72,9 +91,17 @@ class AudioVolumeHelper(
             return false
         }
 
+        val previousWriteAtMs = lastLocalWriteAtMs
+        lastLocalWriteAtMs = SystemClock.elapsedRealtime()
+        mainHandler.removeCallbacks(pendingObserverRefresh)
+
         val wrote = runCatching {
             Settings.System.putInt(contentResolver, HCN_AUDIO_AMP_KEY, clamped)
         }.getOrDefault(false)
+
+        if (!wrote) {
+            lastLocalWriteAtMs = previousWriteAtMs
+        }
 
         _volumeState.value = _volumeState.value.copy(
             percentage = clamped,
@@ -90,7 +117,7 @@ class AudioVolumeHelper(
      */
     fun adjustVolume(delta: Int): Boolean {
         val current = _volumeState.value.percentage
-        return setVolume((current + delta).coerceIn(0, 100))
+        return setVolume(clampPercentage(current + delta))
     }
 
     /**
@@ -98,25 +125,32 @@ class AudioVolumeHelper(
      */
     fun toggleMute(): Boolean {
         val current = _volumeState.value
-        return if (current.isMuted || current.percentage == 0) {
-            val restore = prefs.lastMuteVolume.coerceIn(1, 100)
-            setVolume(restore)
-        } else {
-            prefs.lastMuteVolume = current.percentage.coerceIn(1, 100)
-            setVolume(0)
+        val (targetPct, savedNonZero) = computeMuteToggle(
+            currentPct = current.percentage,
+            isMuted = current.isMuted,
+            lastNonZeroPct = prefs.lastMuteVolume
+        )
+        if (!canWriteSettings()) {
+            _volumeState.value = current.copy(canWriteSettings = false)
+            return false
         }
+        prefs.lastMuteVolume = savedNonZero
+        return setVolume(targetPct)
     }
 
     fun canWriteSettings(): Boolean = Settings.System.canWrite(appContext)
 
     fun release() {
+        mainHandler.removeCallbacks(pendingObserverRefresh)
         runCatching { contentResolver.unregisterContentObserver(volumeObserver) }
     }
 
     private fun readCurrentState(): VolumeState {
-        val pct = runCatching {
-            Settings.System.getInt(contentResolver, HCN_AUDIO_AMP_KEY, DEFAULT_AMP_PERCENT)
-        }.getOrDefault(DEFAULT_AMP_PERCENT).coerceIn(0, 100)
+        val pct = clampPercentage(
+            runCatching {
+                Settings.System.getInt(contentResolver, HCN_AUDIO_AMP_KEY, DEFAULT_AMP_PERCENT)
+            }.getOrDefault(DEFAULT_AMP_PERCENT)
+        )
 
         if (pct > 0) {
             prefs.lastMuteVolume = pct
@@ -139,8 +173,28 @@ class AudioVolumeHelper(
 
     companion object {
         const val HCN_AUDIO_AMP_KEY = "hcnhw/audio_amp_percentage"
+        const val LOCAL_WRITE_ECHO_WINDOW_MS = 150L
         private const val DEFAULT_AMP_PERCENT = 90
         private const val DEFAULT_BRIGHTNESS = 128
+
+        fun clampPercentage(percentage: Int): Int = percentage.coerceIn(0, 100)
+
+        /**
+         * Computes `(targetPercentage, updatedLastNonZeroPercentage)` for a mute toggle.
+         */
+        fun computeMuteToggle(
+            currentPct: Int,
+            isMuted: Boolean,
+            lastNonZeroPct: Int
+        ): Pair<Int, Int> {
+            val clampedCurrent = clampPercentage(currentPct)
+            val clampedSaved = lastNonZeroPct.coerceIn(1, 100)
+            return if (isMuted || clampedCurrent == 0) {
+                clampedSaved to clampedSaved
+            } else {
+                0 to clampedCurrent
+            }
+        }
 
         fun createWriteSettingsIntent(context: Context): Intent {
             return Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {

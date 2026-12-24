@@ -62,6 +62,7 @@ class VolumeRailView @JvmOverloads constructor(
     private var animator: ValueAnimator? = null
 
     var onVolumeChangeListener: ((percentage: Int, fromUser: Boolean) -> Unit)? = null
+    var onDragEndListener: ((finalPercentage: Int) -> Unit)? = null
 
     fun applyPalette(colors: PaletteColors) {
         trackPaint.color = colors.containerHigh
@@ -151,7 +152,7 @@ class VolumeRailView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (height <= 0) return false
+        if (!isEnabled || height <= 0) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 isDragging = true
@@ -162,14 +163,27 @@ class VolumeRailView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                if (!isDragging) {
+                    isDragging = true
+                    animator?.cancel()
+                    animator = null
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
                 updateFromTouchY(event.y)
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
                 updateFromTouchY(event.y)
                 isDragging = false
                 parent?.requestDisallowInterceptTouchEvent(false)
+                onDragEndListener?.invoke(currentPercentage)
                 performClick()
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                isDragging = false
+                parent?.requestDisallowInterceptTouchEvent(false)
+                onDragEndListener?.invoke(currentPercentage)
                 return true
             }
         }
