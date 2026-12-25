@@ -284,7 +284,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Weather
     fun refreshWeather() = container.weatherRepository.refreshWeather(force = true)
 
-    // HCN Amplifier Volume (hcnhw/audio_amp_percentage)
+    // HCN Amplifier Volume (hcnhw/audio_amp_percentage + 3-layer zero-leak mute)
     fun setVolume(percentage: Int): Boolean = container.audioVolumeHelper.setVolume(percentage)
     fun adjustVolume(delta: Int): Boolean = container.audioVolumeHelper.adjustVolume(delta)
     fun toggleMute(): Boolean = container.audioVolumeHelper.toggleMute()

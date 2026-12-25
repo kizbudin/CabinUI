@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id" data-palette="sage" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CabinUI · Launcher head unit Android</title>
+  <meta name="description" content="Launcher head unit Android yang gratis dan open-source. Jam, cuaca BMKG, kecepatan, dan lirik lagu dalam satu layar.">
+  <meta name="theme-color" content="#F4F5F0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Lewati ke konten</a>
+
+  <!-- Floating Open-Canvas Pill Header (zero blur, pure surface elevation) -->
+  <header class="site-header" role="banner">
+    <nav class="nav-pill" aria-label="Navigasi utama">
+      <a class="brand" href="#top" aria-label="Beranda CabinUI">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/>
+            <path d="M7.5 14.5C7.5 11.7 9.6 9.5 12 9.5C14.4 9.5 16.5 11.7 16.5 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="14.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">CabinUI</span>
+      </a>
+
+      <div class="nav-controls">
+        <!-- 4 Material Design 3 Pastel Palette Swatches -->
+        <div class="control-group palette-group" role="group" aria-label="Palet warna">
+          <button type="button" class="swatch-btn is-active" data-palette-btn="sage" aria-label="Palet Sage Mint" aria-pressed="true" title="Sage Mint">
+            <span class="swatch-dot" style="--swatch:#4B8B7B"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-palette-btn="terracotta" aria-label="Palet Earth Terracotta" aria-pressed="false" title="Earth Terracotta">
+            <span class="swatch-dot" style="--swatch:#B56E52"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-palette-btn="sky" aria-label="Palet Sky Breeze" aria-pressed="false" title="Sky Breeze">
+            <span class="swatch-dot" style="--swatch:#5A8DB8"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-palette-btn="rose" aria-label="Palet Rose Quartz" aria-pressed="false" title="Rose Quartz">
+            <span class="swatch-dot" style="--swatch:#B47285"></span>
+          </button>
+        </div>
+
+        <span class="nav-sep" aria-hidden="true"></span>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button type="button" class="pill-toggle" id="theme-toggle" aria-label="Ganti mode Light atau Dark" aria-pressed="false">
+          <span class="icon-sun" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <span class="icon-moon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+          <span class="pill-toggle-label" id="theme-label" data-i18n="theme_light">Light</span>
+        </button>
+
+        <!-- ID / EN Language Toggle -->
+        <button type="button" class="pill-toggle lang-toggle" id="lang-toggle" aria-label="Ganti bahasa ID atau EN">
+          <span class="lang-code" id="lang-label">ID</span>
+        </button>
+
+        <!-- Evergreen Latest Release Download CTA -->
+        <a class="nav-cta" href="https://github.com/kizbudin/CabinUI/releases/latest" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-i18n="nav_download">Download APK</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ================================================================ -->
+    <!-- HERO: Product-First Headline + Interactive UI Showcase           -->
+    <!-- ================================================================ -->
+    <section class="hero" id="top">
+      <div class="ambient-wash ambient-wash--hero" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="spec-badge">
+            <span class="spec-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_badge">Gratis · Open-source</span>
+          </p>
+          <h1 class="hero-title" data-i18n="hero_title">Tampilan head unit yang bersih dan gampang dibaca.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">Jam, cuaca BMKG, kecepatan, dan lirik lagu dalam satu layar.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/kizbudin/CabinUI/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="cta_download">Download APK</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/kizbudin/CabinUI" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/>
+              </svg>
+              <span data-i18n="cta_github">Lihat di GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Realistic Slim Automotive Head Unit Bezel -->
+        <div class="headunit-stage">
+          <div class="headunit-bezel">
+            <div class="bezel-hardware" aria-hidden="true">
+              <span class="bezel-mic"></span>
+              <span class="bezel-label tnum">CabinUI · 1280×800</span>
+              <span class="bezel-led"></span>
+            </div>
+            <div class="headunit-screen">
+              <img
+                id="preview-image"
+                src="assets/home-light.png"
+                alt="Tampilan beranda siang CabinUI"
+                width="1280"
+                height="800"
+                loading="eager"
+                decoding="async"
+              >
+            </div>
+          </div>
+
+          <!-- Instant Pill Tabs to Explore Every UI Screen -->
+          <div class="preview-tabs" role="tablist" aria-label="Pratinjau layar CabinUI">
+            <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="demo" data-src="assets/cabinui-demo.gif" data-i18n="tab_demo">Demo</button>
+            <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="home-light" data-src="assets/home-light.png" data-i18n="tab_home_light">Siang</button>
+            <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="home-dark" data-src="assets/home-dark.png" data-i18n="tab_home_dark">Malam</button>
+            <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="lyrics" data-src="assets/lyrics-fullscreen.png" data-i18n="tab_lyrics">Lirik</button>
+            <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="settings" data-src="assets/settings.png" data-i18n="tab_settings">Setelan</button>
+            <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="apps" data-src="assets/all-apps.png" data-i18n="tab_apps">Aplikasi</button>
+          </div>
+          <p class="preview-caption" id="preview-caption" data-i18n="cap_home_light">Beranda, mode terang.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- UI GALLERY SPOTLIGHT: Show off Real App Screens Up Close         -->
+    <!-- ================================================================ -->
+    <section class="gallery-section" id="showcase">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="gal_title">Tampilan aplikasi</h2>
+          <p class="section-desc" data-i18n="gal_desc">Beberapa layar utama CabinUI.</p>
+        </div>
+
+        <div class="ui-showcase-grid">
+          <figure class="ui-shot">
+            <div class="ui-shot-frame">
+              <img src="assets/lyrics-fullscreen.png" alt="Tampilan lirik layar penuh CabinUI dengan BitChord" width="1280" height="800" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <strong data-i18n="gal_1_title">Lirik layar penuh</strong>
+              <span data-i18n="gal_1_desc">Lirik bergerak mengikuti lagu. Ketuk satu baris untuk lompat ke bagian itu.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="ui-shot">
+            <div class="ui-shot-frame">
+              <img src="assets/settings.png" alt="Menu setelan 5 tab CabinUI" width="1280" height="800" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <strong data-i18n="gal_2_title">Setelan</strong>
+              <span data-i18n="gal_2_desc">Atur warna, mode gelap, bahasa, dan posisi setir dari beranda.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="ui-shot">
+            <div class="ui-shot-frame">
+              <img src="assets/all-apps.png" alt="Daftar semua aplikasi CabinUI dengan fitur Pin dan Unpin" width="1280" height="800" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <strong data-i18n="gal_3_title">Daftar aplikasi</strong>
+              <span data-i18n="gal_3_desc">Cari aplikasi dan sematkan yang sering dipakai ke beranda.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- OPEN-CANVAS FEATURE LEDGER (Core Product Capabilities)           -->
+    <!-- ================================================================ -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="feat_title">Fitur</h2>
+          <p class="section-desc" data-i18n="feat_desc">Dibuat untuk dipakai sambil menyetir.</p>
+        </div>
+
+        <div class="feature-ledger">
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f4_title">Jam dan ganjil-genap</h3>
+              <p data-i18n="f4_desc">Jam berukuran besar, info ganjil-genap Jakarta hari ini, dan sapaan yang bisa diubah.</p>
+            </div>
+          </article>
+
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f2_title">Cuaca BMKG</h3>
+              <p data-i18n="f2_desc">Prakiraan cuaca dari BMKG sesuai lokasi, diperbarui setiap jam. Di luar Indonesia memakai data MET Norway.</p>
+            </div>
+          </article>
+
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f3_title">Musik dan lirik</h3>
+              <p data-i18n="f3_desc">Judul lagu, cover album, dan lirik tampil otomatis dari BitChord. Lirik tetap muncul saat offline.</p>
+            </div>
+          </article>
+
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="8" width="18" height="8" rx="4"/>
+                <line x1="14" y1="10" x2="14" y2="14"/>
+                <line x1="8" y1="12" x2="10" y2="12"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f1_title">Kontrol volume</h3>
+              <p data-i18n="f1_desc">Slider volume ada di bawah pintasan aplikasi. Di posisi 0%, suara benar-benar mati dan lagu otomatis dijeda.</p>
+            </div>
+          </article>
+
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f5_title">Tema dan bahasa</h3>
+              <p data-i18n="f5_desc">Empat pilihan warna, mode gelap otomatis di malam hari, dan pilihan Bahasa Indonesia atau Inggris.</p>
+            </div>
+          </article>
+
+          <article class="ledger-item">
+            <div class="ledger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+            </div>
+            <div class="ledger-body">
+              <h3 data-i18n="f6_title">Ringan</h3>
+              <p data-i18n="f6_desc">Tanpa efek blur, jadi tetap lancar di head unit dengan spesifikasi rendah.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- SIGNATURE INTERACTIVE PEAK: Live Nissan March (K13) Physics      -->
+    <!-- ================================================================ -->
+    <section class="playground-section" id="playground" data-weather="sunny">
+      <div class="ambient-wash ambient-wash--playground" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div class="section-head-copy">
+            <h2 class="section-title" data-i18n="pg_title">Animasi mobil</h2>
+            <p class="section-desc" data-i18n="pg_desc">Animasi yang sama dengan di beranda. Coba ubah kecepatan, velg, atau cuaca.</p>
+          </div>
+          <div class="telemetry-readout" aria-live="polite">
+            <span class="telemetry-speed tnum" id="telemetry-speed">48</span>
+            <span class="telemetry-unit">km/h</span>
+            <span class="telemetry-meta" id="telemetry-meta">TE37 Silver · Cerah</span>
+          </div>
+        </div>
+
+        <!-- Live HTML5 Canvas Stage -->
+        <div class="canvas-stage">
+          <canvas
+            id="march-canvas"
+            width="1200"
+            height="372"
+            aria-label="Animasi interaktif Nissan March K13 di CabinUI"
+          ></canvas>
+          <div class="stage-caption">
+            <span class="stage-tag tnum" id="stage-physics-note" data-i18n="pg_physics_note">Putaran roda mengikuti kecepatan</span>
+            <span class="stage-tag" id="stage-lights-note" data-i18n="lights_auto_day">Lampu: otomatis (siang)</span>
+          </div>
+        </div>
+
+        <!-- Tactile Open-Canvas Control Deck -->
+        <div class="playground-controls">
+          <!-- Speed Slider -->
+          <div class="control-block control-block--speed">
+            <div class="control-label-row">
+              <label for="speed-slider" class="control-label" data-i18n="ctrl_speed">Kecepatan</label>
+              <div class="speed-presets" role="group" aria-label="Preset kecepatan">
+                <button type="button" class="mini-chip" data-speed-preset="0">0</button>
+                <button type="button" class="mini-chip is-active" data-speed-preset="48">48</button>
+                <button type="button" class="mini-chip" data-speed-preset="90">90</button>
+                <button type="button" class="mini-chip" data-speed-preset="140">140</button>
+              </div>
+            </div>
+            <div class="slider-wrap">
+              <input
+                type="range"
+                id="speed-slider"
+                min="0"
+                max="140"
+                step="1"
+                value="48"
+                aria-label="Kecepatan dalam km/h"
+              >
+              <div class="slider-ticks tnum" aria-hidden="true">
+                <span>0</span>
+                <span>35</span>
+                <span>70</span>
+                <span>105</span>
+                <span>140 km/h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rims, Calipers, Weather -->
+          <div class="control-row-selectors">
+            <div class="control-block">
+              <span class="control-label" data-i18n="ctrl_rims">Velg</span>
+              <div class="chip-group" role="group" aria-label="Pilih model velg">
+                <button type="button" class="choice-chip is-active" data-rim="te37" aria-pressed="true">TE37 Silver</button>
+                <button type="button" class="choice-chip" data-rim="rpf1" aria-pressed="false">Enkei RPF1</button>
+                <button type="button" class="choice-chip" data-rim="work" aria-pressed="false">Work RS II</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label" data-i18n="ctrl_calipers">Kaliper Rem</span>
+              <div class="chip-group" role="group" aria-label="Pilih warna kaliper rem">
+                <button type="button" class="choice-chip is-active" data-caliper="red" aria-pressed="true">
+                  <span class="caliper-dot" style="--dot:#D64545" aria-hidden="true"></span>
+                  <span data-i18n="cal_red">Merah</span>
+                </button>
+                <button type="button" class="choice-chip" data-caliper="silver" aria-pressed="false">
+                  <span class="caliper-dot" style="--dot:#AAB3BB" aria-hidden="true"></span>
+                  <span data-i18n="cal_silver">Silver</span>
+                </button>
+                <button type="button" class="choice-chip" data-caliper="mint" aria-pressed="false">
+                  <span class="caliper-dot" style="--dot:#7EB5A6" aria-hidden="true"></span>
+                  <span data-i18n="cal_mint">Mint</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label" data-i18n="ctrl_weather">Cuaca</span>
+              <div class="chip-group" role="group" aria-label="Pilih kondisi cuaca">
+                <button type="button" class="choice-chip is-active" data-weather-btn="sunny" aria-pressed="true" data-i18n="wx_sunny">Cerah</button>
+                <button type="button" class="choice-chip" data-weather-btn="cloudy" aria-pressed="false" data-i18n="wx_cloudy">Berawan</button>
+                <button type="button" class="choice-chip" data-weather-btn="rain" aria-pressed="false" data-i18n="wx_rain">Hujan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- OPEN-CANVAS ARCHITECTURE: Zero-Overlap 3-Row Grid + RHD/LHD      -->
+    <!-- ================================================================ -->
+    <section class="architecture-section" id="architecture">
+      <div class="container">
+        <div class="arch-layout">
+          <div class="arch-copy">
+            <h2 class="section-title" data-i18n="arch_title">Tata letak</h2>
+            <p class="section-desc" data-i18n="arch_desc">Layar dibagi tiga baris. Posisi kolom bisa ditukar untuk mobil setir kiri.</p>
+
+            <div class="drive-toggle-row">
+              <span class="control-label" data-i18n="arch_hand_label">Posisi setir</span>
+              <div class="chip-group" role="group" aria-label="Pilih posisi setir kanan atau kiri">
+                <button type="button" class="choice-chip is-active" id="btn-rhd" aria-pressed="true" data-i18n="arch_rhd">Setir kanan</button>
+                <button type="button" class="choice-chip" id="btn-lhd" aria-pressed="false" data-i18n="arch_lhd">Setir kiri</button>
+              </div>
+            </div>
+
+            <dl class="row-specs tnum">
+              <div class="row-spec-item">
+                <dt data-i18n="arch_r1_t">Baris atas · 48dp</dt>
+                <dd data-i18n="arch_r1">Status GPS, Bluetooth, Wi-Fi, cuaca, dan tombol setelan.</dd>
+              </div>
+              <div class="row-spec-item">
+                <dt data-i18n="arch_r2_t">Baris tengah · 668dp</dt>
+                <dd data-i18n="arch_r2">Kiri: jam, cuaca, dan animasi mobil. Kanan: musik, lirik, pintasan aplikasi, dan volume.</dd>
+              </div>
+              <div class="row-spec-item">
+                <dt data-i18n="arch_r3_t">Baris bawah · 84dp</dt>
+                <dd data-i18n="arch_r3">Beranda, Peta, Lirik, dan Aplikasi.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Interactive Proportional 1280x800 Blueprint -->
+          <div class="blueprint-wrap" aria-label="Skema layout 3 baris CabinUI 1280x800">
+            <div class="blueprint-frame" id="blueprint-frame" data-hand="rhd">
+              <div class="bp-row bp-row-1">
+                <span class="bp-pill">GPS · BT Audio</span>
+                <span class="bp-dim tnum">48dp · <span id="bp-vol-side">RHD</span></span>
+                <span class="bp-pill" data-i18n="bp_status_right">29°C · Light · Setelan</span>
+              </div>
+              <div class="bp-row bp-row-2">
+                <div class="bp-zone bp-cockpit">
+                  <div class="bp-zone-head">
+                    <strong data-i18n="bp_cockpit">Info</strong>
+                    <span class="tnum">548dp</span>
+                  </div>
+                  <p data-i18n="bp_cockpit_sub">Jam · Ganjil-genap · Sapaan · Kecepatan · Cuaca · Mobil</p>
+                </div>
+                <div class="bp-zone bp-media">
+                  <div class="bp-zone-head">
+                    <strong data-i18n="bp_media">Musik &amp; lirik</strong>
+                    <span class="tnum">1fr</span>
+                  </div>
+                  <p data-i18n="bp_media_sub">Lagu · Lirik · Pintasan aplikasi</p>
+                  <div class="bp-vol-bar" aria-hidden="true">
+                    <span class="bp-vol-btn">−</span>
+                    <div class="bp-vol-track">
+                      <span class="bp-vol-fill"></span>
+                    </div>
+                    <span class="bp-vol-btn">+</span>
+                    <span class="bp-vol-pct tnum">74%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bp-row bp-row-3">
+                <div class="bp-dock">
+                  <span class="is-active" data-i18n="dock_home">Beranda</span>
+                  <span data-i18n="dock_maps">Peta</span>
+                  <span data-i18n="dock_lyrics">Lirik</span>
+                  <span>Apps</span>
+                </div>
+                <span class="bp-dim tnum">84dp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- COMPATIBILITY INFO & QUICK WI-FI ADB INSTALL                     -->
+    <!-- ================================================================ -->
+    <section class="install-section" id="install">
+      <div class="container">
+        <div class="install-grid">
+          <!-- Left: Honest Compatibility Info -->
+          <div class="compat-col">
+            <h2 class="section-title" data-i18n="hw_title">Pemasangan</h2>
+
+            <div class="compat-notice" role="note">
+              <div class="compat-notice-head">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <strong data-i18n="hw_warn_title">Kompatibilitas</strong>
+              </div>
+              <p data-i18n="hw_warn_body">Diuji di head unit Avante AC8257 (1280×800, Android 9). Di perangkat lain, tampilan dan kontrol volume mungkin tidak berjalan dengan benar.</p>
+            </div>
+
+            <dl class="hw-specs tnum">
+              <div>
+                <dt data-i18n="spec_unit">Diuji di</dt>
+                <dd>Avante AC8257 (CVD1900-6-DJ-EN)</dd>
+              </div>
+              <div>
+                <dt data-i18n="spec_display">Layar</dt>
+                <dd>1280×800 · 160 dpi</dd>
+              </div>
+              <div>
+                <dt data-i18n="spec_sdk">SDK &amp; ABI</dt>
+                <dd>minSdk 22 · targetSdk 22 · armeabi-v7a / arm64-v8a</dd>
+              </div>
+              <div>
+                <dt data-i18n="spec_appid">Package ID</dt>
+                <dd><code>com.cabinui.launcher</code></dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Right: Copy-to-Clipboard Wi-Fi ADB Install Snippet -->
+          <div class="adb-col">
+            <div class="code-shell">
+              <div class="code-header">
+                <span class="code-title" data-i18n="adb_title">Pasang lewat ADB Wi-Fi</span>
+                <button type="button" class="copy-btn" id="copy-adb-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span id="copy-adb-label" data-i18n="adb_copy">Salin</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="adb-snippet"># 1. Sambungkan ke head unit (ganti IP)
+adb connect 192.168.1.100:5555
+
+# 2. Hapus versi lama (jika ada)
+adb uninstall com.cabinui.launcher
+
+# 3. Kirim dan pasang APK
+adb push cabinui-latest.apk /data/local/tmp/cabinui.apk
+adb shell pm install -r /data/local/tmp/cabinui.apk
+
+# 4. Beri izin volume, lirik, dan lokasi
+adb shell appops set com.cabinui.launcher WRITE_SETTINGS allow
+adb shell cmd notification allow_listener \
+  com.cabinui.launcher/com.avante.launcher.data.media.MediaNotificationListener
+adb shell pm grant com.cabinui.launcher android.permission.ACCESS_FINE_LOCATION
+
+# 5. Jadikan launcher utama
+adb shell cmd package set-home-activity \
+  com.cabinui.launcher/com.avante.launcher.MainActivity
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME</code></pre>
+            </div>
+            <p class="adb-footnote" data-i18n="adb_note">Nama paket com.cabinui.launcher, sedangkan nama kelas memakai com.avante.launcher.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hairline" aria-hidden="true"></div>
+
+    <!-- ================================================================ -->
+    <!-- RESOLVED CLOSING BAND                                            -->
+    <!-- ================================================================ -->
+    <section class="closing-section">
+      <div class="container closing-inner">
+        <div class="closing-copy">
+          <h2 class="closing-title" data-i18n="close_title">Download CabinUI</h2>
+          <p class="closing-desc" data-i18n="close_desc">Gratis dan open-source dengan lisensi MIT.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/kizbudin/CabinUI/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span data-i18n="cta_download">Download APK</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/kizbudin/CabinUI" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="cta_github">Lihat di GitHub</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">CabinUI</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-meta" data-i18n="footer_meta">Launcher head unit Android</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/kizbudin/CabinUI" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/kizbudin/CabinUI/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer_releases">Download APK</a>
+        <a href="https://github.com/kizbudin/CabinUI/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_license">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

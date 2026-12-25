@@ -16,6 +16,7 @@ import com.avante.launcher.util.BrightnessHelper
 import com.avante.launcher.util.SystemStatusHelper
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Application-scoped dependency container wiring Room, Preferences, Retrofit,
@@ -72,14 +73,32 @@ class LauncherContainer private constructor(context: Context) {
         prefs = prefs
     )
 
+    private val pausedMediaByMute = AtomicBoolean(false)
+
     val audioVolumeHelper: AudioVolumeHelper = AudioVolumeHelper(
         context = appContext,
-        prefs = prefs
+        prefs = prefs,
+        onZeroMuteTransition = { muted ->
+            if (muted) {
+                if (mediaController.mediaState.value.isPlaying) {
+                    pausedMediaByMute.set(true)
+                    mediaController.pause()
+                }
+            } else {
+                if (pausedMediaByMute.compareAndSet(true, false) &&
+                    mediaController.mediaState.value.hasActiveSession &&
+                    !mediaController.mediaState.value.isPlaying
+                ) {
+                    mediaController.play()
+                }
+            }
+        }
     )
 
     val brightnessHelper: BrightnessHelper = BrightnessHelper(appContext)
 
     fun release() {
+        pausedMediaByMute.set(false)
         mediaController.release()
         lyricsRepository.release()
         gpsSpeedRepository.release()

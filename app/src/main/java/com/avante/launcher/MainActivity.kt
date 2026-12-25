@@ -18,11 +18,11 @@ import android.provider.Settings
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -450,6 +450,18 @@ class MainActivity : AppCompatActivity() {
             viewModel.showSystemVolumeUi()
             true
         }
+        binding.btnVolumeDown.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            if (!viewModel.adjustVolume(-VOLUME_STEP_PERCENT)) {
+                promptWriteSettingsToast()
+            }
+        }
+        binding.btnVolumeUp.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            if (!viewModel.adjustVolume(VOLUME_STEP_PERCENT)) {
+                promptWriteSettingsToast()
+            }
+        }
     }
 
     private fun setupOverlaysAndDock() {
@@ -668,6 +680,7 @@ class MainActivity : AppCompatActivity() {
         binding.speedWeatherDivider.background = createFadingHairline(colors.outlineVariant, vertical = true)
         binding.mediaHairline1.background = createFadingHairline(colors.outlineVariant, vertical = false)
         binding.mediaHairline2.background = createFadingHairline(colors.outlineVariant, vertical = false)
+        binding.mediaHairline3.background = createFadingHairline(colors.outlineVariant, vertical = false)
         binding.weatherSlotsDivider.setBackgroundColor(colors.outlineVariant)
 
         // Row 1 Top Bar
@@ -746,8 +759,10 @@ class MainActivity : AppCompatActivity() {
             binding.ivAlbumArt.imageTintList = ColorStateList.valueOf(colors.onSecondaryContainer)
         }
 
-        // Volume Rail
+        // Horizontal Volume Bar
+        binding.rowVolumeBar.setBackgroundColor(Color.TRANSPARENT)
         binding.volumeRailView.applyPalette(colors)
+        styleVolumeStepButtons(colors, isMuted = viewModel.volumeState.value.isMuted)
         updateVolumePercentStyle(
             isMuted = viewModel.volumeState.value.isMuted,
             isDragging = isDraggingVolume
@@ -795,28 +810,22 @@ class MainActivity : AppCompatActivity() {
         if (appliedHandMode == handMode) return
         appliedHandMode = handMode
 
-        val gapPx = resources.getDimensionPixelSize(R.dimen.workspace_column_gap)
-        val volumeLp = binding.colVolume.layoutParams as LinearLayout.LayoutParams
-        if (handMode == HandMode.LHD) {
-            volumeLp.marginStart = 0
-            volumeLp.marginEnd = gapPx
-        } else {
-            volumeLp.marginStart = gapPx
-            volumeLp.marginEnd = 0
-        }
-        binding.colVolume.layoutParams = volumeLp
+        val cockpitGapPx = resources.getDimensionPixelSize(R.dimen.cockpit_padding_end)
+        val mediaGapPx = resources.getDimensionPixelSize(R.dimen.workspace_column_gap)
 
         binding.homeStage.removeAllViews()
         if (handMode == HandMode.LHD) {
-            binding.homeStage.addView(binding.colVolume)
-            binding.homeStage.addView(binding.colCockpit)
-            binding.homeStage.addView(binding.cockpitRightHairline)
+            binding.colMedia.setPaddingRelative(0, 0, mediaGapPx, 0)
+            binding.colCockpit.setPaddingRelative(cockpitGapPx, 0, 0, 0)
             binding.homeStage.addView(binding.colMedia)
+            binding.homeStage.addView(binding.cockpitRightHairline)
+            binding.homeStage.addView(binding.colCockpit)
         } else {
+            binding.colCockpit.setPaddingRelative(0, 0, cockpitGapPx, 0)
+            binding.colMedia.setPaddingRelative(mediaGapPx, 0, 0, 0)
             binding.homeStage.addView(binding.colCockpit)
             binding.homeStage.addView(binding.cockpitRightHairline)
             binding.homeStage.addView(binding.colMedia)
-            binding.homeStage.addView(binding.colVolume)
         }
     }
 
@@ -1311,6 +1320,7 @@ class MainActivity : AppCompatActivity() {
         val colors = currentColors
         val strokePx = resources.displayMetrics.density.roundToInt().coerceAtLeast(1)
         if (colors != null) {
+            styleVolumeStepButtons(colors, isMuted = volume.isMuted)
             if (volume.isMuted) {
                 binding.btnVolumeMute.background = PaletteThemeManager.circleDrawable(colors.errorContainer)
                 binding.btnVolumeMute.setImageResource(R.drawable.ic_volume_mute)
@@ -1327,6 +1337,15 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        val stepTextColor = ContextCompat.getColor(
+            this,
+            if (volume.isMuted) R.color.md_on_surface_variant else R.color.md_on_surface
+        )
+        binding.btnVolumeDown.setBackgroundResource(R.drawable.bg_circle_elevated_outline)
+        binding.btnVolumeDown.setTextColor(stepTextColor)
+        binding.btnVolumeUp.setBackgroundResource(R.drawable.bg_circle_elevated_outline)
+        binding.btnVolumeUp.setTextColor(stepTextColor)
+
         if (volume.isMuted) {
             binding.btnVolumeMute.setBackgroundResource(R.drawable.bg_pill_error_container)
             binding.btnVolumeMute.setImageResource(R.drawable.ic_volume_mute)
@@ -1342,6 +1361,22 @@ class MainActivity : AppCompatActivity() {
                 R.color.md_on_surface_variant
             )
         }
+    }
+
+    private fun styleVolumeStepButtons(colors: PaletteColors, isMuted: Boolean) {
+        val strokePx = resources.displayMetrics.density.roundToInt().coerceAtLeast(1)
+        val stepTextColor = if (isMuted) colors.onSurfaceVariant else colors.onSurface
+        val circleBg = {
+            PaletteThemeManager.circleDrawable(
+                fillColor = colors.elevated,
+                strokeColor = colors.outlineVariant,
+                strokeWidthPx = strokePx
+            )
+        }
+        binding.btnVolumeDown.background = circleBg()
+        binding.btnVolumeDown.setTextColor(stepTextColor)
+        binding.btnVolumeUp.background = circleBg()
+        binding.btnVolumeUp.setTextColor(stepTextColor)
     }
 
     private fun updateVolumePercentStyle(isMuted: Boolean, isDragging: Boolean) {

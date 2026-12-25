@@ -22,12 +22,19 @@ import kotlinx.coroutines.flow.asStateFlow
  * `Settings.System "hcnhw/audio_amp_percentage"` (`0..100`, default `90`),
  * as documented in `headunit-specs.txt`.
  *
+ * Implements a 3-layer zero-leak mute on AC8257 (where AK7604 DSP at `amp=0`
+ * still has a quiet gain floor while `STREAM_MUSIC` streams):
+ * 1. `Settings.System "hcnhw/audio_amp_percentage" = 0`
+ * 2. `AudioManager` `STREAM_MUSIC` mute (`ADJUST_MUTE` on API 23+, `setStreamMute` on API 22)
+ * 3. Optional [onZeroMuteTransition] callback so the container can pause/resume active media.
+ *
  * Uses a [ContentObserver] to stay synchronized with external MCU/SWC/system changes
  * and safely guards writes with [canWriteSettings].
  */
 class AudioVolumeHelper(
     context: Context,
-    private val prefs: LauncherPrefs
+    private val prefs: LauncherPrefs,
+    private val onZeroMuteTransition: ((muted: Boolean) -> Unit)? = null
 ) {
 
     private val appContext = context.applicationContext
@@ -77,7 +84,10 @@ class AudioVolumeHelper(
     }
 
     fun refreshState() {
-        _volumeState.value = readCurrentState()
+        val previous = _volumeState.value
+        val next = readCurrentState()
+        _volumeState.value = next
+        handleMuteTransition(wasMuted = previous.isMuted, isNowMuted = next.isMuted)
     }
 
     /**
@@ -116,12 +126,15 @@ class AudioVolumeHelper(
             prefs.lastMuteVolume = clamped
         }
 
-        _volumeState.value = resolveStateAfterWrite(
-            current = _volumeState.value,
+        val previousState = _volumeState.value
+        val nextState = resolveStateAfterWrite(
+            current = previousState,
             targetPct = clamped,
             lastNonZeroPct = prefs.lastMuteVolume,
             writeSucceeded = true
         )
+        _volumeState.value = nextState
+        handleMuteTransition(wasMuted = previousState.isMuted, isNowMuted = nextState.isMuted)
         return true
     }
 
@@ -179,6 +192,36 @@ class AudioVolumeHelper(
     fun release() {
         mainHandler.removeCallbacks(pendingObserverRefresh)
         runCatching { contentResolver.unregisterContentObserver(volumeObserver) }
+    }
+
+    private fun handleMuteTransition(wasMuted: Boolean, isNowMuted: Boolean) {
+        val transition = shouldTriggerMuteTransition(wasMuted = wasMuted, isNowMuted = isNowMuted)
+            ?: return
+        applyStreamMute(transition)
+        runCatching {
+            onZeroMuteTransition?.invoke(transition)
+        }.onFailure { e ->
+            Log.w(TAG, "onZeroMuteTransition($transition) callback failed", e)
+        }
+    }
+
+    private fun applyStreamMute(muted: Boolean) {
+        val manager = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val direction = if (muted) {
+                    AudioManager.ADJUST_MUTE
+                } else {
+                    AudioManager.ADJUST_UNMUTE
+                }
+                manager.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+            } else {
+                @Suppress("DEPRECATION")
+                manager.setStreamMute(AudioManager.STREAM_MUSIC, muted)
+            }
+        }.onFailure { e ->
+            Log.w(TAG, "Failed applying STREAM_MUSIC mute=$muted", e)
+        }
     }
 
     private fun readCurrentState(): VolumeState {
@@ -252,6 +295,20 @@ class AudioVolumeHelper(
                 lastNonZeroPercentage = savedNonZero,
                 canWriteSettings = true
             )
+        }
+
+        /**
+         * Determines whether a volume update crossed the mute boundary:
+         * - `true` when transitioning from unmuted -> muted
+         * - `false` when transitioning from muted -> unmuted
+         * - `null` when mute state is unchanged
+         */
+        fun shouldTriggerMuteTransition(wasMuted: Boolean, isNowMuted: Boolean): Boolean? {
+            return when {
+                !wasMuted && isNowMuted -> true
+                wasMuted && !isNowMuted -> false
+                else -> null
+            }
         }
 
         fun createWriteSettingsIntent(context: Context): Intent {

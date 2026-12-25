@@ -3,6 +3,7 @@ package com.avante.launcher.util
 import com.avante.launcher.data.model.VolumeState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,6 +127,28 @@ class AudioVolumeHelperTest {
         assertEquals(initial, afterFailedWrite)
         assertEquals(90, afterFailedWrite.percentage)
         assertFalse(afterFailedWrite.isMuted)
+    }
+
+    @Test
+    fun `shouldTriggerMuteTransition detects entering and leaving mute`() {
+        assertEquals(
+            true,
+            AudioVolumeHelper.shouldTriggerMuteTransition(wasMuted = false, isNowMuted = true)
+        )
+        assertEquals(
+            false,
+            AudioVolumeHelper.shouldTriggerMuteTransition(wasMuted = true, isNowMuted = false)
+        )
+    }
+
+    @Test
+    fun `shouldTriggerMuteTransition returns null when mute state is unchanged`() {
+        assertNull(
+            AudioVolumeHelper.shouldTriggerMuteTransition(wasMuted = false, isNowMuted = false)
+        )
+        assertNull(
+            AudioVolumeHelper.shouldTriggerMuteTransition(wasMuted = true, isNowMuted = true)
+        )
     }
 
     @Test

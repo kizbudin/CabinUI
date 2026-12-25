@@ -36,5 +36,7 @@ Thumbs.db
 hu/
 headunit-specs.txt
 *.html
+!landing/*.html
+!landing/**/*.html
 *.md
 !README.md

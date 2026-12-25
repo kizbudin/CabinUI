@@ -89,16 +89,24 @@
     <dimen name="shortcut_tile_radius">15dp</dimen>
     <dimen name="shortcut_gap">12dp</dimen>
 
-    <!-- RHD / LHD Side Volume Rail -->
+    <!-- Opsi 3: Horizontal Volume Bar below App Shortcuts -->
+    <dimen name="volume_bar_height">48dp</dimen>
+    <dimen name="volume_mute_size">42dp</dimen>
+    <dimen name="volume_step_btn_size">38dp</dimen>
+    <dimen name="volume_rail_touch_height">42dp</dimen>
+    <dimen name="volume_track_visible_height">22dp</dimen>
+    <dimen name="volume_percent_min_width">50dp</dimen>
+    <dimen name="volume_percent_height">36dp</dimen>
+
+    <!-- Legacy Side Volume Rail Aliases (kept for backwards compatibility) -->
     <dimen name="volume_rail_width">60dp</dimen>
     <dimen name="volume_track_width">46dp</dimen>
     <dimen name="volume_track_height">368dp</dimen>
     <dimen name="volume_track_min_height">220dp</dimen>
     <dimen name="volume_track_max_height">460dp</dimen>
-    <dimen name="volume_grip_width">20dp</dimen>
-    <dimen name="volume_grip_height">4dp</dimen>
-    <dimen name="mute_button_size">46dp</dimen>
-    <dimen name="volume_mute_size">46dp</dimen>
+    <dimen name="volume_grip_width">4dp</dimen>
+    <dimen name="volume_grip_height">15dp</dimen>
+    <dimen name="mute_button_size">42dp</dimen>
 
     <!-- Floating Bottom Pill Dock (Row 3: 84dp) -->
     <dimen name="dock_pill_height">60dp</dimen>

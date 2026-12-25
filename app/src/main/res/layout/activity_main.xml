@@ -232,7 +232,7 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- HOME 3-COLUMN WORKSPACE (RHD: Cockpit | Media | Volume; LHD flips Volume left) -->
+            <!-- HOME 2-COLUMN WORKSPACE (RHD: Cockpit | Media+Volume; LHD: Media+Volume | Cockpit) -->
             <LinearLayout
                 android:id="@+id/homeStage"
                 android:layout_width="match_parent"
@@ -846,7 +846,7 @@
                     android:layout_marginVertical="12dp"
                     android:background="@drawable/divider_hairline_vertical" />
 
-                <!-- MEDIA & LYRICS COLUMN (1fr): BitChord + Inline Lyrics + Open Shortcuts -->
+                <!-- MEDIA, LYRICS, SHORTCUTS & HORIZONTAL VOLUME COLUMN (1fr) -->
                 <LinearLayout
                     android:id="@+id/colMedia"
                     android:layout_width="0dp"
@@ -1046,7 +1046,7 @@
                         android:id="@+id/mediaHairline1"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/hairline_thickness"
-                        android:layout_marginVertical="8dp"
+                        android:layout_marginVertical="6dp"
                         android:background="@drawable/divider_hairline_horizontal" />
 
                     <!-- Inline Live Synced Lyrics Section -->
@@ -1116,10 +1116,10 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:clipToPadding="false"
-                                android:fadingEdgeLength="42dp"
+                                android:fadingEdgeLength="32dp"
                                 android:overScrollMode="never"
-                                android:paddingTop="48dp"
-                                android:paddingBottom="64dp"
+                                android:paddingTop="28dp"
+                                android:paddingBottom="36dp"
                                 android:requiresFadingEdge="vertical" />
 
                             <TextView
@@ -1188,56 +1188,87 @@
                             android:clipToPadding="false"
                             android:overScrollMode="never" />
                     </LinearLayout>
-                </LinearLayout>
 
-                <!-- VOLUME RAIL COLUMN (60dp) — Flips between RHD (right) & LHD (left) -->
-                <LinearLayout
-                    android:id="@+id/colVolume"
-                    android:layout_width="@dimen/volume_rail_width"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="@dimen/workspace_column_gap"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp">
+                    <View
+                        android:id="@+id/mediaHairline3"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hairline_thickness"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="@drawable/divider_hairline_horizontal" />
 
-                    <TextView
-                        android:id="@+id/tvVolumePercent"
-                        style="@style/TextAppearance.Avante.Tabular"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_elevated_outline"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:minWidth="48dp"
-                        android:paddingStart="5dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="5dp"
-                        android:paddingBottom="4dp"
-                        android:text="90%"
-                        android:textColor="@color/md_on_surface"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                    <!-- Opsi 3: Horizontal Volume Bar below App Shortcuts -->
+                    <LinearLayout
+                        android:id="@+id/rowVolumeBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/volume_bar_height"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <com.avante.launcher.ui.home.VolumeRailView
-                        android:id="@+id/volumeRailView"
-                        android:layout_width="48dp"
-                        android:layout_height="0dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
-                        android:layout_weight="1" />
+                        <ImageButton
+                            android:id="@+id/btnVolumeMute"
+                            android:layout_width="@dimen/volume_mute_size"
+                            android:layout_height="@dimen/volume_mute_size"
+                            android:background="@drawable/bg_circle_elevated_outline"
+                            android:contentDescription="@string/cd_volume_mute"
+                            android:longClickable="true"
+                            android:padding="10dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_volume_up" />
 
-                    <ImageButton
-                        android:id="@+id/btnVolumeMute"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_circle_elevated_outline"
-                        android:contentDescription="@string/cd_volume_mute"
-                        android:longClickable="true"
-                        android:padding="12dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_volume_up" />
+                        <TextView
+                            android:id="@+id/btnVolumeDown"
+                            android:layout_width="@dimen/volume_step_btn_size"
+                            android:layout_height="@dimen/volume_step_btn_size"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_circle_elevated_outline"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="−"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="18sp" />
+
+                        <com.avante.launcher.ui.home.VolumeRailView
+                            android:id="@+id/volumeRailView"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/volume_rail_touch_height"
+                            android:layout_marginHorizontal="10dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/btnVolumeUp"
+                            android:layout_width="@dimen/volume_step_btn_size"
+                            android:layout_height="@dimen/volume_step_btn_size"
+                            android:layout_marginEnd="10dp"
+                            android:background="@drawable/bg_circle_elevated_outline"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="+"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:id="@+id/tvVolumePercent"
+                            style="@style/TextAppearance.Avante.Tabular"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/volume_percent_height"
+                            android:background="@drawable/bg_pill_elevated_outline"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:minWidth="@dimen/volume_percent_min_width"
+                            android:paddingHorizontal="10dp"
+                            android:text="90%"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 

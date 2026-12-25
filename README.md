@@ -44,7 +44,7 @@ Designed specifically for the **1280×800** (`160 dpi` / `mdpi`) landscape canva
 
 - **Zero-Overlap 3-Row Grid (`1280×800` Open Canvas)**
   - **Row 1 (`48dp`):** Top status bar with GPS lock state, Bluetooth audio indicator, Wi-Fi/offline status, compact weather pill, `Light` / `Dark` / `Auto` theme toggle, clock, and Settings trigger.
-  - **Row 2 (`668dp`):** Main workspace split cleanly into the left cockpit column (`548dp`), right media & lyrics stage, and a `60dp` **Volume Rail** that repositions automatically between **RHD** and **LHD** layouts.
+  - **Row 2 (`668dp`):** Clean 2-column workspace pairing the **Cockpit** column (`548dp`) with the **Media, Lyrics, App Shortcuts & Horizontal Volume Bar** column (`1fr`). Switching between **RHD** and **LHD** cleanly swaps the Cockpit and Media columns.
   - **Row 3 (`84dp`):** Floating **4-item** bottom pill dock (**Home**, **Maps**, **Lyrics**, **Apps**) with long-press navigation app switching (`Google Maps`, `Maps Lite`, `Waze`). Rear camera switching is handled natively by the AC8257 hardware backcar service (`vendor.autochips.hardware.backcar@1.0`) when shifting into reverse gear (`R`).
   - Uses lightweight `RadialGradient` ambient washes (`AmbientWashController`) instead of expensive `RenderEffect` or `BlurMaskFilter` passes for smooth 60 Hz rendering on PowerVR GE8300.
 
@@ -69,9 +69,9 @@ Designed specifically for the **1280×800** (`160 dpi` / `mdpi`) landscape canva
   - `MediaNotificationListener` (`NotificationListenerService`) and `BitChordMediaController` connect to **BitChord** (`com.music.bitchord`) or any active Android `MediaSession`, featuring flicker-free album art rendering, AndroidX `Palette` pastel accents, a slim `4dp` music scrubber, and `Prev / Play-Pause / Next` controls.
   - Clean **BitChord (`MediaSession`)** lyrics UI powered by `LyricsRepository` (inline `MediaSession` lyrics with offline Room `.lrc` cache keyed by `sha1(artist|title)` and **LRCLIB API** fallback), complete with a `100ms` interpolation ticker, tap-to-seek, inline Home lyrics, and **Fullscreen Lyrics** (`LyricsOverlayController`).
 
-- **Redesigned Vertical Volume Fader (`RHD` / `LHD` HCN Amplifier)**
-  - Ergonomic vertical volume fader (`VolumeRailView`) that automatically swaps between right (`RHD`) and left (`LHD`) edges: `48dp` outlined capsule shell, `4dp` inner inset gradient track, `25%` / `50%` / `75%` tick marks, animated grip pill with `5%` haptic tick feedback, and one-tap Mute/Restore.
-  - Controls the AC8257 hardware amplifier directly via `Settings.System "hcnhw/audio_amp_percentage"` (`0–100`) enabled by `targetSdk = 22`, with `ContentObserver` sync and drag coalescing.
+- **Horizontal Volume Bar & 3-Layer Zero-Leak Mute (HCN Amplifier)**
+  - Ergonomic `50dp` horizontal volume bar anchored directly below **App Shortcuts** (separated by a `1dp` fading hairline): `42dp` Mute circle, `38dp` `−` / `+` `5%` step buttons, `VolumeRailView` (`22dp` M3 pastel fader track inside a `42dp` touch zone with `3dp` inset 2-tone fill, `25%` / `50%` / `75%` vertical ticks, animated vertical grip pill, and `5%` haptic tick feedback), and a bold `tabular-nums` percentage pill. Switching **RHD** / **LHD** cleanly swaps the Cockpit and Media columns.
+  - Controls the AC8257 hardware amplifier directly via `Settings.System "hcnhw/audio_amp_percentage"` (`0–100`) enabled by `targetSdk = 22`, with `ContentObserver` sync, drag coalescing, and a **3-layer zero-leak Mute** (`hcnhw/audio_amp_percentage = 0` + `AudioManager` `STREAM_MUSIC` mute + automatic active media pause/resume) to eliminate AK7604 DSP gain-floor bleed.
 
 - **5-Tab Persistent Settings, Bilingual UI & All Apps Drawer (`Pin / Unpin`)**
   - `SettingsOverlayController` organizes **Theme & Pastel Palette** (including live **Language / Bahasa** switching), **Greeting & Name**, **Vehicle & Plate**, **Ergonomics & Display**, and **AC8257 System** (30fps weather FX toggle, permission shortcuts, and factory reset) inside the `668dp` workspace without covering the top bar or dock.
@@ -88,7 +88,7 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
 
 | Subsystem / Package | AC8257 Firmware Behavior | CabinUI Handling |
 | :--- | :--- | :--- |
-| **Amplifier Volume** | `AudioService` blocks `AudioManager.setStreamVolume(STREAM_MUSIC)` from third-party launchers (`not allow adjust stream volume`), NWD `mcu_system_volume` does not exist, and Android 9 `MtkSettingsProvider` throws `IllegalArgumentException` on custom OEM key `hcnhw/audio_amp_percentage` for apps with `targetSdk >= 23`. | Targets **`minSdk = 22` / `targetSdk = 22`** to bypass `MtkSettingsProvider`'s `PUBLIC_SETTINGS` throw, writing `Settings.System "hcnhw/audio_amp_percentage"` (`0–100`, forwarded by `mcud` to `ExtAudioMuxer`) via `WRITE_SETTINGS` + `ContentObserver`, with SystemUI volume dialog fallback. |
+| **Amplifier Volume & Mute** | `AudioService` blocks `AudioManager.setStreamVolume(STREAM_MUSIC)` from third-party launchers (`not allow adjust stream volume`), NWD `mcu_system_volume` does not exist, Android 9 `MtkSettingsProvider` throws `IllegalArgumentException` on custom OEM key `hcnhw/audio_amp_percentage` for apps with `targetSdk >= 23`, and the AK7604 DSP still leaks quiet audio at `amp = 0` while `STREAM_MUSIC` streams. | Targets **`minSdk = 22` / `targetSdk = 22`** to bypass `MtkSettingsProvider`'s `PUBLIC_SETTINGS` throw, writing `Settings.System "hcnhw/audio_amp_percentage"` (`0–100`, forwarded by `mcud` to `ExtAudioMuxer`) via `WRITE_SETTINGS` + `ContentObserver`, paired with a **3-layer zero-leak Mute** (`amp = 0` + `STREAM_MUSIC` mute + active media pause/resume) and SystemUI volume dialog fallback. |
 | **Display Brightness** | Controlled via `Settings.System.SCREEN_BRIGHTNESS` (`0–255`) with HCN day/night presets (`day_screen_brightness` / `night_screen_brightness`). | `BrightnessHelper` manages manual mode & `screen_brightness` writes gated on `WRITE_SETTINGS`. |
 | **Ambient Light Sensor** | Sensor features are declared in framework manifests, but `dumpsys sensorservice` reports `"No Sensors on the device"`. | **Auto** theme mode uses a reliable time-based schedule (`18:00–04:59` dark) rather than polling non-existent HAL sensors. |
 | **Android 9 `Icon.BITMAP` Crash** | Stock Android 9 SystemUI on this firmware crashes (`getResPackage on Icon typ=BITMAP`) when notifications supply `BITMAP` icons. | CabinUI avoids posting `Icon.TYPE_BITMAP` notifications; all app/notification icons use resource/vector drawables. |
@@ -110,7 +110,7 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
 | **Local Persistence** | Room `2.6.1` (`lyrics_cache`, `pinned_apps`, `weather_cache`) + `SharedPreferences` (`LauncherPrefs`) |
 | **Networking** | Retrofit `2.11.0` · OkHttp `4.12.0` · `kotlinx-serialization-json:1.6.3` (**BMKG** `api.bmkg.go.id` primary in Indonesia + MET Norway `api.met.no` international fallback, 1-hour refresh & LRCLIB) |
 | **Media & Colors** | Coil `2.6.0` · AndroidX Palette `1.0.0` · `MediaSessionManager` + `NotificationListenerService` |
-| **Unit Testing** | JUnit `4.13.2` (**52 unit tests** across 8 JUnit 4 suites covering speed math, LRC parsing, Ganjil/Genap, greetings, BMKG/MET Norway weather mapping, localization, theme/vehicle models & HCN volume helper) |
+| **Unit Testing** | JUnit `4.13.2` (**54 unit tests** across 8 JUnit 4 suites covering speed math, LRC parsing, Ganjil/Genap, greetings, BMKG/MET Norway weather mapping, localization, theme/vehicle models & HCN volume/3-layer mute helper) |
 
 ### Repository Structure
 
@@ -147,7 +147,7 @@ Targeted and verified against **Avante AC8257** (`CVD1900-6-DJ-EN` · MediaTek A
         │   │   │   └── theme/                      # PaletteThemeManager (4 M3 pastel palettes Light/Dark)
         │   │   └── util/                           # AudioVolumeHelper, BrightnessHelper, GanjilGenapHelper, GreetingHelper, SystemStatusHelper
         │   └── res/                                # XML layouts, vector drawables, drawable-nodpi/img_nissan_march_k13.png, Plus Jakarta Sans font, day/night tokens, values & values-en strings
-        └── test/java/com/avante/launcher/          # 52 unit tests across 8 JUnit 4 suites
+        └── test/java/com/avante/launcher/          # 54 unit tests across 8 JUnit 4 suites
 ```
 
 ---
